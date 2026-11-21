@@ -6,10 +6,18 @@ import { addStatsForJob } from "../../../src/domain/job-stats.ts";
 import { jobSchemas } from "../../../src/domain/jobs.ts";
 import { attributeIndex, attributeStats } from "../../../src/domain/optimizer/context.ts";
 import { foodsFor, foodStatsForJob } from "../../../src/domain/optimizer/candidates/foods.ts";
+import { makeGearCandidates } from "../../../src/domain/optimizer/candidates/gear-candidates.ts";
 import { forcedMateriaCapacity, highestMateriaGrade, materiaAttributeStats, materiaForGrade } from "../../../src/domain/optimizer/candidates/materia-rules.ts";
+import { regularMateriaMelds } from "../../../src/domain/optimizer/candidates/materia-enumeration.ts";
+import { fixedCustomEquipmentMelds } from "../../../src/domain/custom-gear-parameters.ts";
 import { applyFood, calculateBaseStats, calculateEffects, concretizeGearStats, effectiveGearSyncLevel } from "../../../src/domain/rules.ts";
 import { createIntegerDamageFactorEvaluator } from "../../../src/domain/search/equipped-effects.ts";
 import { forcedGearId } from "../../../src/domain/types.ts";
+
+function meldIdentity(melds) {
+  return melds.map(({ stat, grade, value }) => [stat, grade, value])
+    .sort((left, right) => left[0].localeCompare(right[0]) || left[1] - right[1] || left[2] - right[2]);
+}
 
 function fixedEquipment({ id, slot, melds }, config, calculationLevel) {
   const forced = config.forcedGear?.[slot];
@@ -23,9 +31,18 @@ function fixedEquipment({ id, slot, melds }, config, calculationLevel) {
       assert.equal(grade, 0);
       customStats[stat] = (customStats[stat] ?? baseStats[stat] ?? 0) + value;
     }
-    if (forced && typeof forced === "object" && "customStats" in forced) {
-      for (const [stat, value] of Object.entries(forced.customStats))
-        assert.equal(customStats[stat] ?? baseStats[stat] ?? 0, value);
+    const forcedCustomStats = forced && typeof forced === "object" && "customStats" in forced
+      ? forced.customStats : undefined;
+    const expected = fixedCustomEquipmentMelds(catalog, config.jobId, forcedCustomStats ?? customStats);
+    assert.deepEqual(meldIdentity(melds), meldIdentity(expected),
+      `装备 ${id} 的${forcedCustomStats === undefined ? "自定义" : "固定"}参数不符`);
+    if (catalog.resistanceWeaponAdjust && forcedCustomStats === undefined) {
+      const adjustment = makeGearCandidates(catalog, slot, config, new Map())[0]?.equipment.resistanceWeaponAdjust;
+      assert.ok(adjustment, `装备 ${id} 缺少义军武器参数约束`);
+      for (const { stat, value } of melds) {
+        assert.ok(value <= (adjustment.statMaximums?.[stat] ?? adjustment.maxEachStat),
+          `装备 ${id} 的 ${stat} 分配超过搜索上限`);
+      }
     }
     return { id, materias: [], customStats };
   }
@@ -50,6 +67,13 @@ function fixedEquipment({ id, slot, melds }, config, calculationLevel) {
     }
     return [stat, grade];
   });
+  if (fixedMelds === undefined) {
+    const resolved = { ...catalog, stats: concretizeGearStats(catalog.stats, jobSchemas[config.jobId]) };
+    const candidates = regularMateriaMelds(resolved, config.jobId, config, calculationLevel);
+    const actual = meldIdentity(melds);
+    assert.ok(candidates.some((candidate) => isDeepStrictEqual(meldIdentity(candidate), actual)),
+      `装备 ${id} 的自动镶嵌不在搜索候选中`);
+  }
   return { id, materias };
 }
 
