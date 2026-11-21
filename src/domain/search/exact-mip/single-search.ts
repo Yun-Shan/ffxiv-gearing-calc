@@ -45,6 +45,7 @@ import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
 import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectSingleGcdIncumbent } from "./single-gcd-incumbent.ts";
+import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
 
 export async function findBestLoadoutExactMip(
   options: ExactMipOptions,
@@ -134,6 +135,7 @@ export async function findBestLoadoutExactMip(
   let foodProductBound: ExactMipSearchStatistics["foodProductBound"];
   let greedyMipStartMs = 0;
   let modelPreparationMs = 0;
+  let singleGcdEnumeration: ExactMipSearchStatistics["singleGcdEnumeration"];
   let prepared: Awaited<ReturnType<typeof prepareExactMipModel>> | undefined;
   if (candidateUpperBoundEnabled) {
     let initialModel = originalModel ?? buildLinearAttributeModel(options);
@@ -225,6 +227,8 @@ export async function findBestLoadoutExactMip(
   if (prepared === undefined) return undefined;
   if (singleGcd && strategyEnabled(options.strategies, "factorReachability")) {
     const projectionStarted = performance.now();
+    const fullOptions = modelOptions;
+    const fullPrepared = prepared;
     const projection = projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive);
     if (projection !== undefined) {
       const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
@@ -237,6 +241,13 @@ export async function findBestLoadoutExactMip(
           reduced.model.foodVariables, selection, food);
         initialMipStart = hint === undefined ? undefined : { selection, food, hint };
       }
+    }
+    const certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared, requireSearchActive);
+    if (certified) {
+      options = modelOptions = certified.options;
+      prepared = certified.prepared;
+      initialMipStart = certified.start;
+      singleGcdEnumeration = certified.statistics;
     }
     requireSearchActive();
     modelPreparationMs += performance.now() - projectionStarted;
@@ -721,6 +732,7 @@ export async function findBestLoadoutExactMip(
       ...(foodProductBound === undefined ? {} : { foodProductBound }),
       materiaFamilies: materiaStatistics,
       solverRuns,
+      ...(singleGcdEnumeration ? { singleGcdEnumeration } : {}),
       incumbentCandidateUpperBoundCuts: incumbentCandidateUpperBoundCuts.size,
       excludedSignatures: excludedSignatures.length,
       signatureBandChecks,
@@ -733,7 +745,7 @@ export async function findBestLoadoutExactMip(
       reachableAttributePruningSkipped: prepared!.reachableAttributePruningSkipped,
       reachableWeaponFactorClassesRemoved: prepared!.reachableWeaponFactorClassesRemoved,
       reachableWeaponPruningSkipped: prepared!.reachableWeaponPruningSkipped,
-      maximumSurrogate,
+      maximumSurrogate: singleGcdEnumeration?.maximumQ ?? maximumSurrogate,
       nextSurrogate,
       memoryUsage: getMemoryUsageSnapshot(),
       ...(prepared!.conditionalResourceSupport === undefined

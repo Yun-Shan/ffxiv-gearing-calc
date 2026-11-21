@@ -15,6 +15,7 @@ import { completeFeasibleMipStart, sparseMipStart } from "./initial-solution.ts"
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { improveSingleGcdHint } from "./single-gcd-hint.ts";
 import { projectSingleGcdIncumbent } from "./single-gcd-incumbent.ts";
+import { certifiedSingleGcdModel, proveSingleGcdSelection } from "./single-gcd-price-proof.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 const stats = ["PDMG", "STR", "CRT", "DET", "DHT", "SKS", "TEN"] as const satisfies readonly Stat[];
@@ -94,6 +95,38 @@ test("a two-slot exchange improves the hint without crossing the hard speed and 
   expect(complete.size).toBe(plan.model.bounds.length);
   expect(complete.get(plan.model.foodVariables[0]!)).toBe(0);
   expect(complete.get(plan.model.foodVariables[1]!)).toBe(1);
+});
+
+test.each(["damage", "dps"] as const)("priced enumeration matches the physical %s optimum across foods and ring identities", async objective => {
+  const ring = (side: 0 | 1, id: number, det: number) => ({
+    ...equipment(id, { STR: 50, DET: det }), ringSlotIndex: side, isUnique: id === 9,
+  });
+  const slots = [
+    [equipment(1, { PDMG: 140, STR: 1000, SKS: 4, TEN: 20 }),
+      equipment(2, { PDMG: 140, STR: 1000, SKS: 7, TEN: 20, DET: 170 })],
+    [equipment(3, { STR: 500, SKS: 6, TEN: 20 }), equipment(4, { STR: 500, SKS: 3, TEN: 20, DET: 120 }),
+      equipment(5, { STR: 500, SKS: 3, DET: 2000 })],
+    ...([0, 1] as const).map(side => [ring(side, 8, 20), ring(side, 9, 100)]),
+  ];
+  const options = optionsFor(slots, [plainFood, bonusFood], { objective });
+  const plan = await prepare(options);
+  const seed = slots.map(slot => slot[0]!);
+  const hint = sparseMipStart(slots, options.foods, plan.model.slotVariables, plan.model.foodVariables, seed, plainFood)!;
+  const result = await proveSingleGcdSelection(options, plan, { selection: seed, food: plainFood, hint }, active);
+  expect(result).toBeDefined();
+  const { selection, food } = result!.start;
+  const actual = factors(getAttributeVector(selection, food, attributeIds, undefined, statIndexes))!;
+  const all = exactValues(options);
+  expect(exactProduct(actual)).toBe(all.reduce((max, row) => row.value > max ? row.value : max, 0n));
+  expect(food).toBe(bonusFood);
+  expect(selection.filter(item => item.itemId === 9)).toHaveLength(1);
+  expect(result!.transitions).toBeGreaterThan(0);
+  const auto = { ...options, strategies: { factorReachability: "auto" as const } };
+  expect(await certifiedSingleGcdModel(auto, plan, { selection: seed, food: plainFood, hint }, auto, plan, active)).toBeUndefined();
+  const certified = await certifiedSingleGcdModel(options, plan, { selection: seed, food: plainFood, hint }, options, plan, active);
+  expect(certified?.options.slots.map(slot => slot[0])).toEqual(selection);
+  const cancel = () => { throw new Error("cancelled"); };
+  await expect(proveSingleGcdSelection(options, plan, { selection: seed, food: plainFood, hint }, cancel)).rejects.toThrow("cancelled");
 });
 
 test("the pair hint rejects duplicate unique rings and can still choose a legal exchange", async () => {

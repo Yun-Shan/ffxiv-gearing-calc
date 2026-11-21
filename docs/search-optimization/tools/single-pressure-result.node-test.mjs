@@ -91,6 +91,12 @@ test("automatic melds must be an actual candidate while explicit locks remain va
   const gears = automaticGear(config, equipment, "SKS");
   const legal = calculate(config, gears);
   checkSinglePressureResult(config, legal);
+  for (const [weapon, message] of [
+    [{ id: 33486, customStats: { CRT: 100 } }, /不支持自定义参数/],
+    [{ id: 33486, melds: [null] }, /强制魔晶石数组长度/],
+  ]) {
+    assert.throws(() => checkSinglePressureResult({ ...config, forcedGear: { weapon } }, legal), message);
+  }
   const ring = legal.gear.find(({ slot }) => slot === "ring");
   assert.ok(ring);
   const ringMeldValue = ring.melds.filter(({ stat }) => stat === "DHT")

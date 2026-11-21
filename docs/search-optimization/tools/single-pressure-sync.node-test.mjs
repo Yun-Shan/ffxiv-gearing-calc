@@ -14,6 +14,8 @@ test("the controlled synchronization and equipment-range pairs change one input 
   const pairs = [
     ["war-sync345-melded-tenacity15", "war-sync345-wide-tenacity", "minItemLevel", 320, 350],
     ["archive-product-w15", "war-sync375-medium-tenacity", "maxItemLevel", 795, 415],
+    ["war-sync375-medium-tenacity", "pld-sync375-medium-tenacity", "jobId", "WAR", "PLD"],
+    ["pld-sync375-medium-tenacity", "pld-sync375-medium-tenacity-fixed-food", "foodId", 0, 49240],
     ["war-sync475-wide-integer-tenacity", "war-sync530-wide-integer-tenacity", "sync", 475, 530],
     ["archive-product-p15", "pld-sync635-wide-tenacity", "sync", 605, 635],
     ["archive-product-p15", "pld-sync660-wide-tenacity", "sync", 605, 660],
@@ -27,6 +29,14 @@ test("the controlled synchronization and equipment-range pairs change one input 
     assert.deepEqual(leftSetting, expected(leftValue));
     assert.deepEqual(rightSetting, expected(rightValue));
   }
+});
+
+test("the frozen automatic-food optimum is attained by the fixed-food counterpart", () => {
+  const automatic = BASELINE.cases["pld-sync375-medium-tenacity"];
+  const fixed = BASELINE.cases["pld-sync375-medium-tenacity-fixed-food"];
+  assert.equal(fixed.config.foodId, 49240);
+  assert.equal(BigInt(automatic.exactObjective.numerator) * BigInt(fixed.exactObjective.denominator),
+    BigInt(fixed.exactObjective.numerator) * BigInt(automatic.exactObjective.denominator));
 });
 
 test("explicit item-level cases exercise each current formula tier and the paired tenacity targets agree", async () => {

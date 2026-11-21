@@ -281,6 +281,49 @@ function rawFoodClasses(
   });
 }
 
+export type RawFactorInterval = { min: number; max: number; q: number; value: number };
+
+/** Invert the same canonical food rows and factor classes used by the integer bound. */
+export function fixedFoodProofDomain(options: Options, prepared: PreparedModel, checkActive: () => void) {
+  if (options.constraints?.maxToughnessMode || prepared.model.resistanceAllocationVariables.length > 0) return;
+  const priced = preparePricedGroups(options, prepared);
+  if (!priced) return;
+  const order = ["weapon", "main", "det", "ten", "crt", "dht", "gcd"];
+  const groups = order.map(name => priced.find(group => group.original.name === name)!);
+  const attributes = groups.flatMap(group => group.attribute === undefined ? [] : [group.attribute]);
+  if (new Set(attributes).size !== attributes.length) return;
+  const equipment = equipmentBounds(options, prepared, groups, groups.map(() => 0n), checkActive);
+  const foods = foodBounds(options, prepared, groups);
+  if (!equipment || !foods) return;
+  const slots = equipment.slots.map(slot => slot.map(choice => choice.min));
+  const raw = { min: groups.map(() => 0), max: groups.map(() => 0) };
+  for (const slot of slots) {
+    for (let axis = 0; axis < groups.length; axis++) {
+      const coordinates = slot.map(vector => vector[axis]!);
+      raw.min[axis] += Math.min(...coordinates);
+      raw.max[axis] += Math.max(...coordinates);
+    }
+  }
+  // Bounds also limit the size of dense lookup tables used by the enumeration.
+  if (raw.max.some(value => !Number.isSafeInteger(value) || value > 16_384)) return;
+  const classes = groups.map(group => group.classes);
+  const branches = foods.flatMap((food, foodIndex) => {
+    checkActive();
+    const rawClasses = rawFoodClasses(classes, food, raw).map(entries => entries.map(
+      ({ min, max, original: { q, value } }): RawFactorInterval => ({ min, max, q, value }),
+    ));
+    if (rawClasses.some(entries => entries.length === 0)) return [];
+    const critical = rawClasses[4]!;
+    const count = Math.min(MAX_PARTITIONS, critical.length);
+    return Array.from({ length: count }, (_, i) => ({
+      foodIndex, classes: rawClasses.map((entries, axis) => axis === 4
+        ? critical.slice(Math.floor(i * critical.length / count), Math.floor((i + 1) * critical.length / count))
+        : entries),
+    }));
+  });
+  return { slots, branches, maximums: raw.max };
+}
+
 function rawSupport(
   slots: readonly (readonly AttributeBounds[])[],
   classes: readonly (readonly PricedClass[])[],

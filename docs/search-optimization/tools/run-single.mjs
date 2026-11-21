@@ -231,7 +231,9 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
     },
     proof: {
       complete: (signatureBandProof || exactBandInfeasibilityProof) && (!config.maximizeTenacity || maximumTenacityProof),
-      method: signatureBandProof
+      method: statistics.singleGcdEnumeration && (signatureBandProof || exactBandInfeasibilityProof)
+        ? "固定食物分区整数枚举与实物见证复核"
+        : signatureBandProof
         ? "签名带 BigInt 上界证明"
         : exactBandInfeasibilityProof
         ? "HiGHS 精确带宽不可行性证明"

@@ -973,6 +973,16 @@ test("consecutive signature, feasibility, ratio and legacy requests reset native
   expect(gaps).toEqual([1024, 0, 1024, 0, 1024, 0]);
 });
 
+test("standalone fixed-tier feasibility tolerance is restored for the next native request", async () => {
+  const native = runtime(modelStatus.optimal, undefined, { retainOptions: true });
+  loader.mockResolvedValue(native);
+  const { solveIntegerModel } = await import("./highs-solver.ts");
+  await solveIntegerModel(request({ workLimitedPreparation: true }));
+  expect(native.native.options.get("mip_feasibility_tolerance")).toBe(1e-8);
+  await solveIntegerModel(request({}));
+  expect(native.native.options.get("mip_feasibility_tolerance")).toBe(1e-6);
+});
+
 test.each(["signature", "feasibility"] as const)("%s visits reject ratio dual callbacks before native loading", async (kind) => {
   const { solveIntegerModel } = await import("./highs-solver.ts");
   await expect(solveIntegerModel(request({ jointObjective: { kind }, objective: new Map(),

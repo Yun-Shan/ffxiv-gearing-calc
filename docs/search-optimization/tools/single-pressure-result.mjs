@@ -6,7 +6,7 @@ import { addStatsForJob } from "../../../src/domain/job-stats.ts";
 import { jobSchemas } from "../../../src/domain/jobs.ts";
 import { attributeIndex, attributeStats } from "../../../src/domain/optimizer/context.ts";
 import { foodsFor, foodStatsForJob } from "../../../src/domain/optimizer/candidates/foods.ts";
-import { makeGearCandidates } from "../../../src/domain/optimizer/candidates/gear-candidates.ts";
+import { forcedValueForSlot, makeGearCandidates } from "../../../src/domain/optimizer/candidates/gear-candidates.ts";
 import { forcedMateriaCapacity, highestMateriaGrade, materiaAttributeStats, materiaForGrade } from "../../../src/domain/optimizer/candidates/materia-rules.ts";
 import { regularMateriaMelds } from "../../../src/domain/optimizer/candidates/materia-enumeration.ts";
 import { fixedCustomEquipmentMelds } from "../../../src/domain/custom-gear-parameters.ts";
@@ -20,10 +20,16 @@ function meldIdentity(melds) {
 }
 
 function fixedEquipment({ id, slot, melds }, config, calculationLevel) {
-  const forced = config.forcedGear?.[slot];
+  const forced = forcedValueForSlot(config, slot);
   const catalog = gearOptionsFor(config, slot).find((candidate) => candidate.id === id);
   assert.ok(catalog, `装备 ${id} 超出已配置的候选范围`);
   assert.equal(forcedGearId(forced) ?? id, id, `装备 ${id} 不满足强制装备限制`);
+  // The public candidate planner validates lock kind, slot count, and positions,
+  // including stored locks whose materia effects are disabled by sync.
+  if (typeof forced === "object") {
+    const candidates = makeGearCandidates(catalog, slot, config, new Map());
+    assert.ok(candidates.length > 0, `装备 ${id} 的锁定配置没有候选`);
+  }
   if (catalog.customParameters || catalog.resistanceWeaponAdjust) {
     const baseStats = concretizeGearStats(catalog.stats, jobSchemas[config.jobId]);
     const customStats = {};

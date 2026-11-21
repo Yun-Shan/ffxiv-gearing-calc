@@ -152,11 +152,11 @@ function lockedRing(
   return locked === undefined ? 0 : selected[locked]!.uniqueRing;
 }
 
-function makeHint(
+export function makeSingleGcdHint(
   options: ExactMipOptions, prepared: Prepared, original: GreedyMipStart,
-  chosen: readonly Candidate[], foodIndex: number,
+  selectedIndexes: readonly number[], foodIndex: number,
 ): GreedyMipStart {
-  const selected = chosen.map(({ index }) => index);
+  const selected = [...selectedIndexes];
   const rings = prepared.model.canonicalRingOrder;
   if (rings) {
     const { firstSlotIndex: a, secondSlotIndex: b, firstRanks, secondRanks } = rings;
@@ -171,6 +171,13 @@ function makeHint(
   const food = options.foods[foodIndex]!;
   const hint = sparseMipStart(options.slots, options.foods, prepared.model.slotVariables, prepared.model.foodVariables, selection, food);
   return hint === undefined ? original : { selection, food, hint };
+}
+
+function makeHint(
+  options: ExactMipOptions, prepared: Prepared, original: GreedyMipStart,
+  chosen: readonly Candidate[], foodIndex: number,
+): GreedyMipStart {
+  return makeSingleGcdHint(options, prepared, original, chosen.map(({ index }) => index), foodIndex);
 }
 
 type PairState = { selected: Candidate[]; raw: number[]; value: number };

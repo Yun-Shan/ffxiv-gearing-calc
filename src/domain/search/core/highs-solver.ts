@@ -46,6 +46,23 @@ function getHighs(): ReturnType<typeof loadHighs> {
 
 const MAX_LP_LINE_LENGTH = 1_000;
 
+/** Continuous proposal only. The caller must certify every rounded price independently. */
+export async function linearPriceProposal(problem: string, columns: readonly string[]): Promise<number[] | undefined> {
+  const highs = await getHighs();
+  let result;
+  try {
+    result = highs.solve(problem, { output_flag: false, solver: "simplex", simplex_iteration_limit: 4_000 });
+  } catch {
+    // A rejected or unsupported continuous model supplies no price proposal.
+    return;
+  }
+  if (result.Status !== "Optimal") return;
+  return columns.map(name => {
+    const column = result.Columns[name];
+    return column && "Primal" in column ? column.Primal : NaN;
+  });
+}
+
 function expressionLines(
   prefixText: string,
   terms: ReadonlyMap<string, number>,
@@ -440,6 +457,7 @@ export async function solveIntegerModel(
     // the unlimited case so an earlier purpose cannot leak its time limit.
     const nativeTimeLimit = remainingNativeSeconds();
     const absoluteGap = validationRequest.jointObjective?.kind === "signature" ? 1024 : 0;
+    const feasibilityTolerance = validationRequest.workLimitedPreparation ? 1e-8 : 1e-6;
     if (nativeTimeLimit === undefined) {
       // The installed wrapper rejects numeric Infinity in options.set, while
       // its native options-file parser supports the explicit infinite limit.
@@ -449,11 +467,13 @@ export async function solveIntegerModel(
       small_matrix_value: 1e-12,
       mip_abs_gap: absoluteGap,
       mip_rel_gap: 0,
+      mip_feasibility_tolerance: feasibilityTolerance,
       mip_max_improving_sols: 2_147_483_647,
       ...(nativeTimeLimit === undefined ? {} : { time_limit: nativeTimeLimit }),
     }));
     requireSmallMatrixValue("before-run");
     if (native.options.get("mip_abs_gap") !== absoluteGap || native.options.get("mip_rel_gap") !== 0 ||
+        native.options.get("mip_feasibility_tolerance") !== feasibilityTolerance ||
         native.options.get("mip_max_improving_sols") !== 2_147_483_647 ||
         native.options.get("time_limit") !== (nativeTimeLimit ?? Number.POSITIVE_INFINITY)) {
       throw new Error("HiGHS 原生证明选项未按本次请求正确复位");

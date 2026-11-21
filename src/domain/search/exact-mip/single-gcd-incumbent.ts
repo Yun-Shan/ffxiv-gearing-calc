@@ -9,7 +9,7 @@ import type { ExactMipOptions } from "./types.ts";
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 type Bound = NonNullable<ReturnType<typeof prepareSingleGcdIncumbentBound>>;
 
-function verifiedScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
+export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
   const { model, groups, factorEvaluator } = prepared;
   const indexes = { main: prepared.mainAttribute, det: prepared.detAttribute, ten: prepared.tenAttribute,
     crt: prepared.crtAttribute, dht: prepared.dhtAttribute, gcd: prepared.speedAttribute };
@@ -55,15 +55,15 @@ export function projectSingleGcdIncumbent(
   });
   if (!start) return;
   let seed = improveSingleGcdHint(options, prepared, start, checkActive);
-  let q = verifiedScore(options, prepared, seed);
+  let q = verifiedSingleGcdScore(options, prepared, seed);
   if (q === undefined && seed !== start) {
     seed = start;
-    q = verifiedScore(options, prepared, seed);
+    q = verifiedSingleGcdScore(options, prepared, seed);
   }
   if (q === undefined) return;
   const broadSeed = improveBroadSingleGcdHint(options, prepared, seed, checkActive);
   if (broadSeed !== seed) {
-    const better = verifiedScore(options, prepared, broadSeed);
+    const better = verifiedSingleGcdScore(options, prepared, broadSeed);
     if (better !== undefined && better > q) {
       seed = broadSeed;
       q = better;
@@ -73,7 +73,7 @@ export function projectSingleGcdIncumbent(
   if (!bound) return;
   const improved = improveReducedSingleGcdHint(options, prepared, seed, bound, checkActive);
   if (improved !== seed) {
-    const better = verifiedScore(options, prepared, improved);
+    const better = verifiedSingleGcdScore(options, prepared, improved);
     if (better !== undefined && better > q) {
       const tighter = prepareSingleGcdIncumbentBound(options, prepared, better - prepared.groups.length, checkActive);
       if (tighter) bound = intersectBounds(bound, tighter);
