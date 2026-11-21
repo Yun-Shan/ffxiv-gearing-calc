@@ -871,6 +871,227 @@
         "denominator": "245"
       },
       "source": "fixed-gcd-work-budget-probe"
+    },
+    "gnb-420-350-795-245-ten1000": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 350,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 420
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1000
+      },
+      "exactObjective": {
+        "numerator": "336491911614237603840",
+        "denominator": "245"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "drk-510-420-795-245-ten1235": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 420,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 510
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1235
+      },
+      "exactObjective": {
+        "numerator": "491300905209175035000",
+        "denominator": "245"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "pld-345-320-795-246-p15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 320,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "gcdChoices": [
+          2.46
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "285476412657300134400",
+        "denominator": "1"
+      },
+      "source": "frozen-09b8770-exhaustive-food-partitions"
+    },
+    "pld-680-540-795-244-ten2100": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 540,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 680
+        },
+        "gcdChoices": [
+          2.44
+        ],
+        "minTenacity": 2100
+      },
+      "exactObjective": {
+        "numerator": "1431940171479923465568",
+        "denominator": "1"
+      },
+      "source": "frozen-09b8770-independent-priced-branch-enumeration"
+    },
+    "repair-mch-655-540-795-235": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "MCH",
+        "minItemLevel": 540,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 655
+        },
+        "gcdChoices": [
+          2.35
+        ]
+      },
+      "exactObjective": {
+        "numerator": "1508205144878163072000",
+        "denominator": "235"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "pld-585-505-795-242-ten1490": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 505,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 585
+        },
+        "gcdChoices": [
+          2.42
+        ],
+        "minTenacity": 1490
+      },
+      "exactObjective": {
+        "numerator": "755942463364600948800",
+        "denominator": "242"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration"
+    },
+    "drk-555-480-795-243-ten1320": {
+      "config": {
+        "jobId": "DRK",
+        "minItemLevel": 480,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 555
+        },
+        "gcdChoices": [
+          2.43
+        ],
+        "minTenacity": 1320
+      },
+      "exactObjective": {
+        "numerator": "615493651993405836000",
+        "denominator": "243"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration"
+    },
+    "pld-645-570-775-247-ten1780": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 570,
+        "maxItemLevel": 775,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 645
+        },
+        "gcdChoices": [
+          2.47
+        ],
+        "minTenacity": 1780
+      },
+      "exactObjective": {
+        "numerator": "1151877798827193084416",
+        "denominator": "1"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration",
+      "sourceEvidence": {
+        "record": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.certificate-96-1-6.json",
+        "recordSha256": "a83c644a19282041b0ebc6eed99db9a62bd3e300845cdd3817959978d9b61ca5",
+        "witnessLogSha256": "cb470c77943a2135350957c290aa79d649c9f0d44424285ac105e3c9018c6f60",
+        "enumeratedWitnesses": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.enumerated-witnesses.json",
+        "enumeratedWitnessesSha256": "edf7e963d73a4a2fcf50cdf20abd6ec2f0643dfbe07a8a2a3299ae8526ef7e44",
+        "originalRun": {
+          "record": ".tmp/round3-pressure/after585-holdout/source/.tmp/single-pressure-bench/runs/20261121T225140705Z/suite.json",
+          "recordSha256": "f83cbfeac0dcba19eedd160a20f15623a9948f03c48a8fdd9bed2b5773fe180b",
+          "caseId": "pld645-pair-fixed-247",
+          "timedOut": true,
+          "watchdogMs": 180000
+        },
+        "certificateCaseId": "pld645-fixed-247"
+      }
     }
   }
 }

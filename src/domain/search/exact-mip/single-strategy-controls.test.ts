@@ -10,6 +10,7 @@ import { exactProduct } from "./factor-model.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { findBestLoadoutExactMip } from "./single-search.ts";
 import * as highs from "../core/highs-solver.ts";
+import * as signatures from "../signature-band.ts";
 import { prepareSignatureFeasibility } from "./signature-feasibility.ts";
 
 const ids = [-1, 1, 2, 3, 4, 5, 6];
@@ -54,6 +55,51 @@ function oracle(options: ExactMipOptions) {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+test("rejects a native optimal status below an attained surrogate score", async () => {
+  const original = highs.solveIntegerModel;
+  const options = fixture({ feasibleSeeds: "on", foodProductBound: "off", factorReachability: "off", candidateUpperBound: "off" });
+  vi.spyOn(highs, "solveIntegerModel").mockImplementationOnce(request => original({
+    ...request, objective: new Map([...request.objective].map(([variable, value]) => [variable, -value])),
+  }));
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("最优代理分低于已核验配装");
+});
+
+test("a verified incumbent contradicts initial native infeasibility even with solver hints disabled", async () => {
+  const options = fixture({ feasibleSeeds: "off", foodProductBound: "on", factorReachability: "off" });
+  const original = highs.solveIntegerModel;
+  vi.spyOn(highs, "solveIntegerModel").mockImplementationOnce(async request => {
+    expect(request.solutionHint).toBeUndefined();
+    const result = await original(request);
+    return { ...result, Status: "Infeasible" };
+  });
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("不可行报告与已核验配装矛盾");
+});
+
+test("checks a claimed maximum tenacity against a feasible physical start", async () => {
+  const original = highs.solveIntegerModel;
+  const options = fixture({ candidateUpperBound: "off" });
+  options.slots = [[equipment(1, [100, 800, 0, 0, 0, 0, 40]), equipment(2, [100, 700, 0, 0, 0, 0, 0])]];
+  options.constraints = { maxToughnessMode: true };
+  vi.spyOn(highs, "solveIntegerModel").mockImplementationOnce(request => original({
+    ...request, objective: new Map([...request.objective].map(([variable, value]) => [variable, -value])),
+  }));
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("最高坚韧低于已核验配装");
+});
+
+test("rejects a later feasible signature above the native initial maximum", async () => {
+  const original = highs.solveIntegerModel;
+  const options = fixture({ feasibleSeeds: "off", foodProductBound: "off", factorReachability: "off", candidateUpperBound: "off" });
+  let initialObjective: Parameters<typeof original>[0]["objective"];
+  vi.spyOn(signatures, "hasStrictlyBetterFactorCombination").mockReturnValue(true);
+  vi.spyOn(highs, "solveIntegerModel")
+    .mockImplementationOnce(request => {
+      initialObjective = request.objective;
+      return original({ ...request, objective: new Map([...request.objective].map(([key, value]) => [key, -value])) });
+    })
+    .mockImplementationOnce(request => original({ ...request, objective: initialObjective }));
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("不满足 surrogate 带宽约束");
+});
 
 const modes: { label: string; strategies?: SearchStrategies }[] = [
   { label: "default" },
@@ -140,43 +186,45 @@ test("all off still rejects cancelled searches and computes the full-domain high
   expect(result.statistics.solverRuns).toBeGreaterThan(1);
 });
 
-test("standalone fixed-tier preparation produces identical native models and hints across clock speeds", async () => {
-  const solve = vi.spyOn(highs, "solveIntegerModel");
-  let now = 0;
-  let step = 1;
-  vi.spyOn(performance, "now").mockImplementation(() => now += step);
-  const run = async () => {
-    solve.mockClear();
-    const options = fixture({ candidateUpperBound: "on", resourceBudgetCandidateBounds: "on", foodProductBound: "on" });
-    delete options.maxSearchMs;
-    options.constraints = { gcdChoices: [2.50] };
-    const result = (await findBestLoadoutExactMip(options, true))!;
-    const requests = solve.mock.calls.map(([request]) => {
-      expect(request.workLimitedPreparation).toBe(true);
-      expect(request.timeLimitMs).toBeUndefined();
-      return [request.variables, request.rows, request.objective, request.solutionHint];
-    });
-    expect(requests.length).toBeGreaterThan(0);
-    const { candidateUpperBound, resourceBudgetCandidateBound, foodProductBound, materiaFamilies } = result.statistics;
-    expect(candidateUpperBound).toBeDefined();
-    expect(resourceBudgetCandidateBound).toBeDefined();
-    return { requests, score: exactValue(options, result.selection, result.food),
-      candidateCount: candidateUpperBound?.candidatesAfter, supports: resourceBudgetCandidateBound?.supportCount,
-      foodWork: foodProductBound?.work, foodStatus: foodProductBound?.execution, familyPoints: materiaFamilies?.preparationPoints };
-  };
-  const first = await run();
-  step = 1_000_000;
-  expect(await run()).toEqual(first);
-});
+test.each([[2.50], [2.48, 2.50], undefined].map(gcdChoices => ({ gcdChoices })))(
+  "standalone preparation produces identical native models and hints across clocks for $gcdChoices", async ({ gcdChoices }) => {
+    const solve = vi.spyOn(highs, "solveIntegerModel");
+    let now = 0;
+    let step = 1;
+    vi.spyOn(performance, "now").mockImplementation(() => now += step);
+    const run = async () => {
+      solve.mockClear();
+      const options = fixture({ candidateUpperBound: "on", resourceBudgetCandidateBounds: "on", foodProductBound: "on" });
+      delete options.maxSearchMs;
+      options.constraints = { gcdChoices };
+      const result = (await findBestLoadoutExactMip(options, true))!;
+      const requests = solve.mock.calls.map(([request]) => {
+        expect(request.workLimitedPreparation).toBe(true);
+        expect(request.timeLimitMs).toBeUndefined();
+        return [request.variables, request.rows, request.objective, request.solutionHint];
+      });
+      expect(requests.length).toBeGreaterThan(0);
+      const { candidateUpperBound, resourceBudgetCandidateBound, foodProductBound, materiaFamilies } = result.statistics;
+      expect(candidateUpperBound).toBeDefined();
+      expect(resourceBudgetCandidateBound).toBeDefined();
+      return { requests, score: exactValue(options, result.selection, result.food),
+        candidateCount: candidateUpperBound?.candidatesAfter, supports: resourceBudgetCandidateBound?.supportCount,
+        foodWork: foodProductBound?.work, foodStatus: foodProductBound?.execution, familyPoints: materiaFamilies?.preparationPoints };
+    };
+    const first = await run();
+    step = 1_000_000;
+    expect(await run()).toEqual(first);
+  });
 
-test("an explicit overall deadline still terminates a standalone fixed-tier search", async () => {
-  const options = fixture();
-  options.constraints = { gcdChoices: [2.50] };
-  options.maxSearchMs = 1;
-  let now = 0;
-  vi.spyOn(performance, "now").mockImplementation(() => ++now);
-  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("未完成最优性证明");
-});
+test.each([{ gcdChoices: [2.50] }, { gcdChoices: [2.45, 2.50] }, { gcdChoices: undefined }])(
+  "an explicit overall deadline terminates a standalone search with $gcdChoices", async ({ gcdChoices }) => {
+    const options = fixture();
+    options.constraints = { gcdChoices };
+    options.maxSearchMs = 1;
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => ++now);
+    await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("未完成最优性证明");
+  });
 
 test.each(["cancel", "timeout"])("an empty speed domain still observes %s from its progress callback", async (action) => {
   const options = fixture();

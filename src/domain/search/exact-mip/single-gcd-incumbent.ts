@@ -4,10 +4,14 @@ import { completeFeasibleMipStart, greedyMipStart, type GreedyMipStart } from ".
 import type { prepareExactMipModel } from "./model-preparation.ts";
 import { prepareSingleGcdIncumbentBound } from "./single-gcd-signature-bound.ts";
 import { improveBroadSingleGcdHint, improveSingleGcdHint, improveReducedSingleGcdHint } from "./single-gcd-hint.ts";
+import { improveRestartedSingleGcdHint } from "./single-gcd-restart.ts";
+import { improveResistanceSingleGcdHint } from "./single-gcd-resistance-hint.ts";
+import { projectSingleGcdPrices } from "./single-gcd-price-projection.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 type Bound = NonNullable<ReturnType<typeof prepareSingleGcdIncumbentBound>>;
+type Projection = { options: ExactMipOptions; start: GreedyMipStart; factorValues: ReadonlyMap<string, ReadonlySet<number>> };
 
 export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
   const { model, groups, factorEvaluator } = prepared;
@@ -40,7 +44,7 @@ function intersectBounds(first: Bound, second: Bound): Bound {
 /** Remove choices only when all their tuples fall below a verified legal incumbent's Q band. */
 export function projectSingleGcdIncumbent(
   options: ExactMipOptions, prepared: Prepared, checkActive: () => void,
-): { options: ExactMipOptions; start: GreedyMipStart; factorValues: ReadonlyMap<string, ReadonlySet<number>> } | undefined {
+): Projection | undefined {
   const { model } = prepared;
   if (options.constraints?.maxToughnessMode || model.gcdChoiceRanges.length !== 1) return;
   const forced = options.strategies?.factorReachability === "on";
@@ -98,5 +102,45 @@ export function projectSingleGcdIncumbent(
   // Rebuilding changes column names and can clip endpoint intervals. Integer
   // factor values identify the surviving classes in the new physical domain.
   const factorValues = new Map(groups.map(group => [group.name, new Set(group.classes.map(entry => entry.value))]));
+  return { options: inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots, foods }), start: seed, factorValues };
+}
+
+/** Price the full allocation domain after validating a physical incumbent on its original rows. */
+export async function projectSingleGcdPricedIncumbent(
+  options: ExactMipOptions, prepared: Prepared, existing: GreedyMipStart | undefined, checkActive: () => void,
+  variableGcd = false,
+): Promise<Projection | undefined> {
+  const { model } = prepared;
+  const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  const adjustable = model.resistanceAllocationVariables.length > 0;
+  const hasOtherRange = [...model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
+  const forced = options.strategies?.factorReachability === "on";
+  // The enumeration joins both rings into physical choices before processing ordinary slots.
+  const ringPairs = options.slots.reduce((pairs, slot) => slot[0]?.ringSlotIndex === undefined ? pairs : pairs * slot.length, 1);
+  if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1) || count > 16_000 ||
+      (!forced && (count < 512 || (!adjustable && hasOtherRange && options.foods.length <= 8 && count <= 8_000 && ringPairs <= 100_000)))) return;
+  const verify = (start: GreedyMipStart) => verifiedSingleGcdScore(options, prepared, start);
+  let seed = existing ?? greedyMipStart(options, model, prepared.useDps, { maxEvaluations: 50_000 },
+    () => { checkActive(); return false; });
+  if (seed) {
+    const ordinary = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, variableGcd);
+    if (ordinary !== seed && (verify(ordinary) ?? -Infinity) > (verify(seed) ?? -Infinity)) seed = ordinary;
+  }
+  if (adjustable) seed = improveResistanceSingleGcdHint(options, prepared, seed, checkActive, verify, variableGcd);
+  if (!seed) return;
+  const q = verify(seed);
+  if (q === undefined) return;
+  const bound = await projectSingleGcdPrices(options, prepared, q - prepared.groups.length, checkActive, variableGcd);
+  if (!bound) return;
+  const slots = options.slots.map((slot, i) => slot.filter((_, k) => bound.slotMasks[i]![k]));
+  const foods = options.foods.filter((_, i) => bound.foodMask[i]);
+  if (!slots.every((slot, i) => slot.includes(seed.selection[i]!)) || !seed.food || !foods.includes(seed.food)) return;
+  const retained = slots.reduce((sum, slot) => sum + slot.length, 0);
+  const factorValues = new Map(bound.groups.map(group => [group.name, new Set(group.classes.map(entry => entry.value))]));
+  if (retained === count && foods.length === options.foods.length &&
+      prepared.groups.every(group => factorValues.get(group.name)!.size === group.classes.length)) return;
+  emitProfileEvent(options.onSolverProgress, "HiGHS", options.job + ":single_gcd_prices", "single-gcd-prices", {
+    candidatesBefore: count, candidatesAfter: retained, foodsBefore: options.foods.length, foodsAfter: foods.length, seedQ: q,
+  });
   return { options: inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots, foods }), start: seed, factorValues };
 }

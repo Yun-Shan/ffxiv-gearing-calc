@@ -13,6 +13,23 @@ function choices(slot: number, values: number[][]): ProofChoice[] {
   return values.map((v, index) => ({ v, picks: [[slot, index]] }));
 }
 
+test("keeps a slower GCD that wins by one DPS unit despite a lower rounded log score", () => {
+  const n = 2_204_647;
+  const point = (raw: number, value: number, sign = 1) => ({ min: raw, max: raw, value, q: sign * roundedLog(value) });
+  // The two exact objectives simplify to n² and (n−1)(n+1).
+  const classes = [
+    [point(0, n * 250), point(1, (n - 1) * 249)], [point(0, n), point(1, n + 1)],
+    ...Array.from({ length: 4 }, () => [point(0, 1)]), [point(0, 250, -1), point(1, 249, -1)],
+  ];
+  const fastQ = roundedLog((n - 1) * 249) + roundedLog(n + 1) - roundedLog(249);
+  const leaves = new Map<number, { q: number; score: bigint }>();
+  const slots = [choices(0, [zero, [1, 1, 0, 0, 0, 0, 1]])];
+  expect(enumeratePricedBranch(slots, classes, zero, () => fastQ - classes.length, budget(), active,
+    (_, values, q) => leaves.set(values[6]!, { q, score: exactProduct(values) / BigInt(values[6]!) }))).toBe(true);
+  expect(leaves.get(249)).toEqual({ q: fastQ, score: BigInt(n) ** 2n - 1n });
+  expect(leaves.get(250)).toEqual({ q: fastQ - 1, score: BigInt(n) ** 2n });
+});
+
 function fixture() {
   return [
     choices(0, [[5, 1, 0, 0, 1, 0, 0], [5, 2, 0, 1, 1, 0, 2], [6, 0, 1, 3, 0, 2, 1]]),
@@ -51,7 +68,8 @@ function reference(raw: number[], classes: RawFactorInterval[][]) {
   return { q, values: matched.map(entry => entry!.value) };
 }
 
-test.each([false, true])("matches exhaustive witnesses with food=%s and signed prices", (food) => {
+test.each([[false, false], [false, true], [true, false], [true, true]])(
+  "matches exhaustive witnesses with food=%s, refinement=%s and signed prices", (food, refineFollowingBranches) => {
   const slots = fixture();
   let witnessCount = 0;
   for (const [critMin, critMax] of [[0, 6], [7, 15]] as const) {
@@ -64,7 +82,7 @@ test.each([false, true])("matches exhaustive witnesses with food=%s and signed p
         return result && result.q >= cutoff ? [[raw.join(","), result]] : [];
       }));
       const visited = new Map();
-      const work = budget();
+      const work = { ...budget(), refineFollowingBranches };
       expect(enumeratePricedBranch(slots, classes, [-7, 3, -8, 9, 4, -4, 18], () => cutoff, work, active,
         (selected, values, q) => {
           const raw = selected.reduce((total, { v }) => sum(total, v), zero);
@@ -77,6 +95,16 @@ test.each([false, true])("matches exhaustive witnesses with food=%s and signed p
     }
   }
   expect(witnessCount).toBeGreaterThan(0);
+});
+
+test("price refinement retains equal-cutoff points on both sides of unreachable scalar sums", () => {
+  const slots = [choices(0, [zero, zero.with(0, 4)]), choices(1, [zero, zero.with(0, 2)])];
+  const classes = zero.map((_, axis) => [{ min: 0, max: axis === 0 ? 6 : 0, q: 5, value: 7 }]);
+  const raw = new Set<number>();
+  expect(enumeratePricedBranch(slots, classes, zero.with(0, -3), () => 35,
+    { ...budget(), refineFollowingBranches: true }, active,
+    selected => raw.add(selected.reduce((total, { v }) => total + v[0]!, 0)))).toBe(true);
+  expect(raw).toEqual(new Set([0, 2, 4, 6]));
 });
 
 test("keeps equal-Q witnesses with a strictly larger original integer product", () => {
@@ -163,5 +191,43 @@ test("leaves a genuinely wide prefix window to the fallback", () => {
   const classes = zero.map((_, axis) => [{ min: 0, max: axis === 3 || axis === 6 ? 2 * n : 0, q: 1, value: 2 }]);
   const visit = vi.fn();
   expect(enumeratePricedBranch(slots, classes, zero, () => 7, budget(), active, visit)).toBe(false);
+  expect(visit).not.toHaveBeenCalled();
+});
+
+test("retries a full frontier with the remaining budget and preserves the sole physical witness", () => {
+  const axes = [0, 1, 2, 4, 5];
+  const slots = axes.map((axis, slot) =>
+    choices(slot, Array.from({ length: 13 }, (_, index) => zero.with(axis, 2 * index))));
+  slots.push(choices(axes.length, Array.from({ length: 14 }, (_, index) =>
+    zero.map((_, axis) => axes.includes(axis) ? 2 * index : 0))));
+
+  // 13^5 distinct even prefixes can reach a high-scoring odd coordinate in the
+  // independent interval relaxation. No physical extension has an odd sum.
+  const classes = zero.map((_, axis) => {
+    if (!axes.includes(axis)) return [{ min: 0, max: 0, value: 1, q: 0 }];
+    return Array.from({ length: 51 }, (_, raw) => {
+      const evenScore = raw === 0 ? 3 : 0;
+      return { min: raw, max: raw, value: raw + 1, q: raw % 2 === 1 ? 100 : evenScore };
+    });
+  });
+  const cutoff = () => 15;
+  const work = { ...budget(), refineFollowingBranches: false };
+  const witnesses: [number, number][][] = [];
+  expect(enumeratePricedBranch(slots, classes, zero, cutoff, work, active, selected => {
+    witnesses.push(selected.flatMap(choice => choice.picks).sort(([left], [right]) => left - right));
+  })).toBe(true);
+  expect(work.refineFollowingBranches).toBe(true);
+  expect(witnesses).toEqual([slots.map((_, slot) => [slot, 0])]);
+
+  const transitionLimit = 110_000_000;
+  const short = { ...budget(), transitions: transitionLimit - work.transitions + 1, refineFollowingBranches: false };
+  expect(enumeratePricedBranch(slots, classes, zero, cutoff, short, active, () => {})).toBe(false);
+  expect(short.refineFollowingBranches).toBe(true);
+
+  const interrupted = { ...budget(), refineFollowingBranches: false };
+  const cancellation = new Error("cancelled at frontier retry");
+  const check = () => { if (interrupted.refineFollowingBranches) throw cancellation; };
+  const visit = vi.fn();
+  expect(() => enumeratePricedBranch(slots, classes, zero, cutoff, interrupted, check, visit)).toThrow(cancellation);
   expect(visit).not.toHaveBeenCalled();
 });

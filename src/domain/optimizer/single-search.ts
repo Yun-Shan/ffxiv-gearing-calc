@@ -10,6 +10,7 @@ import { assembleResult } from "./result-assembly.ts";
 import { throwIfAborted } from "./context.ts";
 import { normalizeOptimizationConfig } from "../config-validation.ts";
 import { normalizeSearchStrategies } from "../search/strategies.ts";
+import { inheritCanonicalEvaluatorCandidateUpperBound } from "../search/exact-mip-candidate-upper-bound.ts";
 
 export async function runOptimizationLocally(
   input: OptimizationConfig,
@@ -18,6 +19,13 @@ export async function runOptimizationLocally(
   const startedAt = performance.now();
   options = { ...options, strategies: normalizeSearchStrategies(options.strategies) };
   const config = normalizeOptimizationConfig(input);
+  const remainingTime = (now?: number) => {
+    throwIfAborted(options.signal);
+    if (config.maxSearchMs === undefined) return;
+    const remaining = config.maxSearchMs - ((now ?? performance.now()) - startedAt);
+    if (remaining <= 0) throw new Error("精确 MIP 搜索达到时限，未完成最优性证明");
+    return remaining;
+  };
   const prepared = prepareSearch(
     config,
     options,
@@ -29,18 +37,24 @@ export async function runOptimizationLocally(
   options.onProgress?.(
     `候选准备完成；装备方案=${prepared.searchedCandidates}；食物候选=${prepared.foods.length}；正在求解配装`,
   );
+  const remaining = remainingTime();
   if (
     prepared.slots.some((slot) => slot.candidates.length === 0) ||
     !prepared.foods.length
   ) {
     return undefined;
   }
-  const singleGcd = config.gcdChoices?.length === 1;
-  const result = await findBestLoadoutExactMip(prepared.options, singleGcd);
-  throwIfAborted(options.signal);
+  const solverOptions = remaining === undefined ? prepared.options : inheritCanonicalEvaluatorCandidateUpperBound(
+    prepared.options, { ...prepared.options, maxSearchMs: remaining },
+  );
+  const result = await findBestLoadoutExactMip(solverOptions, true);
+  remainingTime();
   options.onProgress?.("求解完成，正在还原并复核结果");
+  remainingTime();
   if (result === undefined) return undefined;
   const completed = attachEquivalentGear(assembleResult(result, config, prepared), config, options);
-  completed.statistics.elapsedMs = performance.now() - startedAt;
+  const finishedAt = performance.now();
+  remainingTime(finishedAt);
+  completed.statistics.elapsedMs = finishedAt - startedAt;
   return completed;
 }

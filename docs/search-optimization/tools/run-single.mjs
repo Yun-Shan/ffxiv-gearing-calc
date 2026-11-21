@@ -53,23 +53,27 @@ function processPeakRssBytes() {
 }
 
 function makeConfig() {
-  const pressureConfig = process.env.DATA_TEST_SINGLE_PRESSURE_CONFIG;
+  const fixedPressureConfig = process.env.DATA_TEST_SINGLE_PRESSURE_CONFIG;
+  const variablePressureConfig = process.env.DATA_TEST_VARIABLE_PRESSURE_CONFIG;
+  if (fixedPressureConfig !== undefined && variablePressureConfig !== undefined) {
+    throw new Error("只可提供一种单职业压力验收配置");
+  }
+  const pressureConfig = fixedPressureConfig ?? variablePressureConfig;
   const rawPressureFoodIds = process.env.DATA_TEST_SINGLE_PRESSURE_FOOD_IDS;
   const pressureFoodIds = rawPressureFoodIds === undefined ? undefined : JSON.parse(rawPressureFoodIds);
-  if (rawPressureFoodIds !== undefined && (pressureConfig === undefined || !Array.isArray(pressureFoodIds) ||
+  if (rawPressureFoodIds !== undefined && (fixedPressureConfig === undefined || !Array.isArray(pressureFoodIds) ||
     pressureFoodIds.length === 0 || pressureFoodIds.some((id) => !Number.isSafeInteger(id) || id < 1) ||
     new Set(pressureFoodIds).size !== pressureFoodIds.length)) {
     throw new Error("归档食物候选必须是非空、互不重复的物品 ID 列表，并搭配单职业压力配置");
   }
   if (pressureConfig !== undefined) {
     const input = JSON.parse(pressureConfig);
-    if (input?.gcdChoices?.length !== 1) throw new Error("单职业压力验收需要一个 GCD 档位");
     if (pressureFoodIds !== undefined && input.foodId !== 0) throw new Error("归档食物候选需要自动食物配置");
     const maxSearchMs = parseTimeout();
     const config = { ...input };
     if (maxSearchMs === UNLIMITED_SEARCH_MS) delete config.maxSearchMs;
     else config.maxSearchMs = maxSearchMs;
-    return { config, maxSearchMs, pressureConfig: input, pressureFoodIds };
+    return { config, maxSearchMs, pressureConfig: input, pressureFoodIds, variablePressure: variablePressureConfig !== undefined };
   }
   const jobId = process.env.DATA_TEST_SINGLE_JOB ?? "VPR";
   const schema = jobSchemas[jobId];
@@ -231,7 +235,8 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
     },
     proof: {
       complete: (signatureBandProof || exactBandInfeasibilityProof) && (!config.maximizeTenacity || maximumTenacityProof),
-      method: statistics.singleGcdEnumeration && (signatureBandProof || exactBandInfeasibilityProof)
+      method: (statistics.singleGcdEnumeration || statistics.variableGcdEnumeration) &&
+          (signatureBandProof || exactBandInfeasibilityProof)
         ? "固定食物分区整数枚举与实物见证复核"
         : signatureBandProof
         ? "签名带 BigInt 上界证明"
@@ -275,7 +280,9 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
 
 async function main() {
   const strategies = parseSearchStrategies();
-  const { config, maxSearchMs, pressureConfig, pressureFoodIds } = makeConfig();
+  const { config, maxSearchMs, pressureConfig, pressureFoodIds, variablePressure } = makeConfig();
+  const pressureAudit = pressureConfig === undefined ? undefined : await import("./single-pressure-result.mjs");
+  pressureAudit?.assertPressureConfig(pressureConfig, variablePressure);
   console.log("Node 单职业验收配置：");
   console.log(JSON.stringify({
     ...config,
@@ -301,13 +308,17 @@ async function main() {
   }
 
   const output = summarizeResult(config, result, solverStatuses, peakRssBytes);
-  if (pressureConfig !== undefined) {
-    output.pressure = { config: pressureConfig, legal: false, ...(actualFoodIds !== undefined && { foodIds: actualFoodIds }) };
+  if (pressureAudit !== undefined) {
+    output.pressure = {
+      config: pressureConfig, legal: false,
+      ...(variablePressure && { variablePressure: true }),
+      ...(actualFoodIds !== undefined && { foodIds: actualFoodIds }),
+    };
     try {
       assert.deepEqual(actualFoodIds, pressureFoodIds, "归档食物候选池与配置不同");
       if (pressureFoodIds !== undefined) assert.ok(pressureFoodIds.includes(result.food.id), "配装食物位于归档候选池外");
-      const { checkSinglePressureResult } = await import("./single-pressure-result.mjs");
-      Object.assign(output.pressure, checkSinglePressureResult(pressureConfig, result), { legal: true });
+      const checkResult = variablePressure ? pressureAudit.checkVariablePressureResult : pressureAudit.checkSinglePressureResult;
+      Object.assign(output.pressure, checkResult(pressureConfig, result), { legal: true });
     } catch (error) {
       output.pressure.error = error instanceof Error ? error.message : String(error);
     }

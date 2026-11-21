@@ -94,13 +94,40 @@ describe("single-search coordination", () => {
     const originalOptions = structuredClone(prepared.options);
     await runOptimizationLocally(profile);
 
-    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, false);
+    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true);
     expect(prepared.options).toEqual(originalOptions);
   });
 
-  it("marks a standalone search with one explicitly selected GCD", async () => {
-    await runOptimizationLocally({ ...brdProfile, gcdChoices: [2.5] });
-    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true);
+  it.each([{ gcdChoices: [2.5] }, { gcdChoices: [2.45, 2.5] }])(
+    "marks a standalone search with selected GCDs $gcdChoices", async ({ gcdChoices }) => {
+      await runOptimizationLocally({ ...brdProfile, gcdChoices });
+      expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true);
+    });
+
+  it.each(["候选准备完成", "求解完成"])("observes cancellation in the %s callback before returning", async phase => {
+    const controller = new AbortController();
+    if (phase === "候选准备完成") prepared.foods = [];
+    await expect(runOptimizationLocally(brdProfile, { signal: controller.signal, onProgress: message => {
+      if (message.startsWith(phase)) controller.abort();
+    } })).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("shares the explicit deadline with preparation, the solver and result reconstruction", async () => {
+    let now = 100;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    mocks.prepareSearch.mockImplementationOnce(() => { now += 35; return prepared; });
+    mocks.findBestLoadoutExactMip.mockImplementationOnce(async () => {
+      now += 50;
+      return { statistics: {} };
+    });
+    mocks.assembleResult.mockReturnValueOnce({ statistics: {} });
+    mocks.attachEquivalentGear.mockImplementationOnce(result => { now += 16; return result; });
+    try {
+      await expect(runOptimizationLocally({ ...brdProfile, maxSearchMs: 100 })).rejects.toThrow("达到时限");
+      expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith({ ...prepared.options, maxSearchMs: 65 }, true);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("returns before solving when prepared gear or food candidates are empty", async () => {

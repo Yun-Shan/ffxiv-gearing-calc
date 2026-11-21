@@ -1,5 +1,6 @@
 import type { EquipInfo } from "../types.ts";
 import type { FoodInfo } from "../types.ts";
+import type { CustomizableStat } from "../../types.ts";
 import type { ExactMipOptions } from "./types.ts";
 import type { buildLinearAttributeModel } from "./attribute-model.ts";
 import { getAttributeVector } from "./attributes.ts";
@@ -12,6 +13,8 @@ export type GreedyMipStart = {
   hint: Map<string, number>;
   selection: EquipInfo[];
   food: FoodInfo | undefined;
+  /** Allocation amounts by selection slot and stat, independent of model column names. */
+  resistanceAllocations?: ReadonlyMap<number, ReadonlyMap<CustomizableStat, number>>;
 };
 
 export function sparseMipStart(
@@ -212,18 +215,30 @@ export function completeFeasibleMipStart(
 
     const values = new Map<string, number>(model.bounds.map(({ name }) => [name, 0]));
     const rawAttributes = new Array<number>(model.rawVariables.length).fill(0);
+    const selectedCandidates: number[] = [];
     for (let slotIndex = 0; slotIndex < options.slots.length; slotIndex++) {
       const candidateIndex = options.slots[slotIndex]!.indexOf(greedyStart.selection[slotIndex]!);
       if (candidateIndex < 0 || model.slotVariables[slotIndex]?.[candidateIndex] === undefined) {
         return reject();
       }
       values.set(model.slotVariables[slotIndex]![candidateIndex]!, 1);
+      selectedCandidates.push(candidateIndex);
       const equipmentAttributes = model.fixedEquipmentAttributes[slotIndex]?.[candidateIndex];
       if (equipmentAttributes === undefined || equipmentAttributes.length !== rawAttributes.length) {
         return reject();
       }
       for (let attribute = 0; attribute < rawAttributes.length; attribute++) {
         rawAttributes[attribute] += equipmentAttributes[attribute]!;
+      }
+    }
+    for (const [slot, amounts] of greedyStart.resistanceAllocations ?? []) {
+      if (!Number.isSafeInteger(slot) || selectedCandidates[slot] === undefined) return reject();
+      for (const [stat, amount] of amounts) {
+        const allocation = model.resistanceAllocationVariables.find(entry => entry.slotIndex === slot &&
+          entry.candidateIndex === selectedCandidates[slot] && entry.stat === stat);
+        if (!allocation || !Number.isSafeInteger(amount) || amount < 0 || amount > allocation.maxValue) return reject();
+        values.set(allocation.variable, amount);
+        rawAttributes[allocation.attributeIndex] += amount;
       }
     }
 

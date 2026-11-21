@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { Stat } from "../../types.ts";
-import { createDamageGcdVectorEvaluator } from "../equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, equippedSpeedRangeForGcd } from "../equipped-effects.ts";
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import { completeFeasibleMipStart, sparseMipStart } from "./initial-solution.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
@@ -125,4 +125,43 @@ test("keeps the seed when the lookup exceeds its memory bound or highest tenacit
   expect(improveRestartedSingleGcdHint({
     ...options, constraints: { gcdChoices: [2.5], maxToughnessMode: true },
   }, prepared, start, () => {})).toBe(start);
+});
+
+test.each([
+  { mode: "multiple GCDs", itemId: 4, changesFood: true },
+  { mode: "speed cap", itemId: 3, changesFood: false },
+  { mode: "unrestricted", itemId: 5, changesFood: false },
+])("restarts with $mode and a constant zero-coordinate tenacity factor", async ({ mode, itemId, changesFood }) => {
+  const indexes = new Map(statIndexes);
+  indexes.delete("TEN");
+  const gcdToSpeedRange = (gcd: number) => equippedSpeedRangeForGcd("DRG", 100, gcd);
+  const slow = gcdToSpeedRange(2.5)!;
+  const gap = gcdToSpeedRange(2.49)!;
+  const fast = gcdToSpeedRange(2.47)!;
+  const gapSpeed = Math.floor((gap.min + gap.max) / 2);
+  const weapon = gear(1, { PDMG: 90, STR: 1500 });
+  const ordinary = gear(2, { SKS: slow.min });
+  const options: ExactMipOptions = {
+    job: "DRG", jobLevel: 100, clanIndex: 0, attributeIds, statIndexes: indexes, objective: "dps",
+    speedAttributeId: 7, gcdToSpeedRange,
+    constraints: mode === "multiple GCDs" ? { gcdChoices: [2.47, 5, 2.5, 4], speedMax: fast.min }
+      : mode === "speed cap" ? { speedMax: fast.min } : undefined,
+    evaluationFunction: createDamageGcdVectorEvaluator("DRG", 100, indexes),
+    strategies: { factorReachability: "on" },
+    slots: [[weapon], [ordinary, gear(3, { SKS: gapSpeed, DET: 1_200 }), gear(4, { SKS: fast.min - 1, DET: 600 }),
+      gear(5, { SKS: fast.max + 1, DET: 1_500 })]],
+    foods: [plain, speedFood],
+  };
+  const { prepared, start } = await prepare(options, [weapon, ordinary]);
+  expect(prepared.tenAttribute).toBeUndefined();
+  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {})).toBe(start);
+  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true);
+  expect(next.selection[1]?.itemId).toBe(itemId);
+  expect(next.food).toBe(changesFood ? speedFood : plain);
+  const { model, groups, factorEvaluator, mainAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute,
+    speedAttribute } = prepared;
+  const validated = completeFeasibleMipStart(options, model, groups, factorEvaluator, next, {
+    main: mainAttribute, det: detAttribute, ten: tenAttribute, crt: crtAttribute, dht: dhtAttribute, gcd: speedAttribute,
+  });
+  expect(validated.size).toBe(model.bounds.length);
 });

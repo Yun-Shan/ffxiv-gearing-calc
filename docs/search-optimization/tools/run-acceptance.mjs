@@ -13,6 +13,7 @@ import { compareHistoricalTiming, evaluateOptimizationTarget } from "./timing-ac
 import { EXISTING_MIP_CASE_IDS, MIP_CASES } from "./mip-acceptance-cases.mjs";
 import { SINGLE_PRESSURE_CASES } from "./single-pressure-cases.mjs";
 import { ARCHIVED_SINGLE_PRESSURE_CASES } from "./single-pressure-archive.mjs";
+import { VARIABLE_PRESSURE_CASES } from "./variable-pressure-cases.mjs";
 import { TIMING_BASELINE } from "./timing-baseline.mjs";
 import ACCEPTANCE_BASELINE from "./acceptance-baseline.json" with { type: "json" };
 import SINGLE_PRESSURE_BASELINE from "./single-pressure-baseline.json" with { type: "json" };
@@ -22,15 +23,18 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, "../../..");
 const RUNS_ROOT = path.join(ROOT, "docs", "search-optimization", "acceptance-runs");
 const SINGLE_PRESSURE_RUNS_ROOT = path.join(ROOT, ".tmp", "single-pressure-bench", "runs");
+const VARIABLE_PRESSURE_RUNS_ROOT = path.join(ROOT, ".tmp", "variable-pressure-bench", "runs");
 const DEFAULT_TIMEOUT_MS = 300_000;
 const CHILD_HEAP_CAP_MIB = 2_560;
 const TARGET_MS_PER_JOB = 30_000;
 const SINGLE_PRESSURE_TARGET_MS = 60_000;
+const VARIABLE_PRESSURE_TARGET_MS = 180_000;
 let interruptedSignal = null;
 let activeChild;
 let forceTerminationTimer;
 
 function optimizationTargetMs(caseItem) {
+  if (caseItem.variablePressure) return VARIABLE_PRESSURE_TARGET_MS;
   return caseItem.singleConfig ? SINGLE_PRESSURE_TARGET_MS : caseItem.jobs.length * TARGET_MS_PER_JOB;
 }
 
@@ -55,6 +59,7 @@ const ALL_NON_WEAPON_SLOTS = [
 
 const ACCEPTANCE_BASELINE_PATH = "docs/search-optimization/tools/acceptance-baseline.json";
 const SINGLE_PRESSURE_BASELINE_PATH = "docs/search-optimization/tools/single-pressure-baseline.json";
+const VARIABLE_PRESSURE_BASELINE_PATH = "docs/search-optimization/tools/variable-pressure-baseline.json";
 
 function currentSoloThresholds(caseId, scores) {
   return Object.fromEntries(Object.entries(scores).map(([job, minimum]) => [job, {
@@ -275,6 +280,14 @@ function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
+function variablePressureInputSha256(config, dataSha256) {
+  const input = JSON.stringify({ config, dataSha256 }, (_, value) => {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]));
+  });
+  return sha256(input);
+}
+
 function printUsage() {
   console.log(`用法：node docs/search-optimization/tools/run-acceptance.mjs [选项]
 
@@ -286,7 +299,8 @@ function printUsage() {
   --timeout-ms N|unlimited                每案最长运行时间，默认 ${DEFAULT_TIMEOUT_MS}
   --single-pressure                       运行固定单档 GCD 单职业压力矩阵，目标 60 秒
   --archive-pressure                      复跑归档中的固定单档 GCD 单职业场景，目标 60 秒
-  --reference FILE                        与单职业压力矩阵参考 suite.json 逐案比较精确目标
+  --variable-pressure                     运行单职业多档或不限 GCD 压力矩阵，目标 180 秒
+  --reference FILE                        与对应单职业压力矩阵的 suite.json 逐案比较精确目标
   --help                                  显示帮助
 
 优化目标为每职业 30 秒。已有九轮历史的场景另行检查耗时劣化。
@@ -298,7 +312,7 @@ unshared-equipment、shared-food、independent-food、gcd-constrained、objectiv
 
 function parseArgs(argv) {
   const options = { caseIds: [], strategies: [], jobCount: undefined, list: false, help: false,
-    timeoutMs: DEFAULT_TIMEOUT_MS, singlePressure: false, archivePressure: false, reference: undefined };
+    timeoutMs: DEFAULT_TIMEOUT_MS, singlePressure: false, archivePressure: false, variablePressure: false, reference: undefined };
   const valueOptions = new Map([
     ["--case", "case"], ["--job-count", "jobCount"], ["--strategy", "strategy"],
     ["--timeout-ms", "timeoutMs"], ["--reference", "reference"],
@@ -308,6 +322,7 @@ function parseArgs(argv) {
     if (argument === "--list") { options.list = true; continue; }
     if (argument === "--single-pressure") { options.singlePressure = true; continue; }
     if (argument === "--archive-pressure") { options.archivePressure = true; continue; }
+    if (argument === "--variable-pressure") { options.variablePressure = true; continue; }
     if (argument === "--help" || argument === "-h") { options.help = true; continue; }
     const equalIndex = argument.indexOf("=");
     const name = equalIndex < 0 ? argument : argument.slice(0, equalIndex);
@@ -330,12 +345,27 @@ function parseArgs(argv) {
       }
     } else if (key === "reference") options.reference = value;
   }
-  if (options.singlePressure && options.archivePressure) throw new Error("请单独选择 --single-pressure 或 --archive-pressure");
+  if ([options.singlePressure, options.archivePressure, options.variablePressure].filter(Boolean).length > 1) {
+    throw new Error("请单独选择 --single-pressure、--archive-pressure 或 --variable-pressure");
+  }
   options.singlePressure ||= options.archivePressure;
-  if (options.reference && !options.singlePressure) throw new Error("--reference 仅适用于单职业压力验收");
+  if (options.reference && !options.singlePressure && !options.variablePressure) {
+    throw new Error("--reference 仅适用于单职业压力验收");
+  }
   options.caseIds = [...new Set(options.caseIds)];
   options.strategies = [...new Set(options.strategies)];
   return options;
+}
+
+function formatVariablePressureLimits(config) {
+  const { gcdChoices, speedMin, speedMax, minTenacity, toughnessMinPercent, maximizeTenacity, forcedGear } = config;
+  const parts = [`GCD=${gcdChoices?.map((tier) => tier.toFixed(2)).join(",") ?? "不限"}`];
+  if (speedMin !== undefined || speedMax !== undefined) parts.push(`速度=${speedMin ?? "不限"}–${speedMax ?? "不限"}`);
+  if (minTenacity !== undefined) parts.push(`坚韧≥${minTenacity}`);
+  if (toughnessMinPercent !== undefined) parts.push(`减伤≥${toughnessMinPercent}%`);
+  if (maximizeTenacity) parts.push("最高坚韧");
+  if (forcedGear) parts.push(`强制装备=${JSON.stringify(forcedGear)}`);
+  return parts.join(" | ");
 }
 
 function formatCase(caseItem) {
@@ -354,12 +384,14 @@ function formatCase(caseItem) {
     ? ` | soloObjectiveScore=${caseItem.jobs.map((job) => `${job}>=${caseItem.soloObjectiveScoreThresholds[job]?.minimum ?? "NO_HISTORY_MATCH"}`).join(",")}`
     : "";
   const required = caseItem.requiredStrategies ? ` | requiredStrategies=${JSON.stringify(caseItem.requiredStrategies)}` : "";
-  const gcd = caseItem.singleConfig ? ` | GCD=${caseItem.singleConfig.gcdChoices[0].toFixed(2)}` : "";
+  const gcd = caseItem.variablePressure ? ` | ${formatVariablePressureLimits(caseItem.singleConfig)}`
+    : caseItem.singleConfig ? ` | GCD=${caseItem.singleConfig.gcdChoices[0].toFixed(2)}` : "";
   return `${caseItem.id} | ${caseItem.jobs.join("+")} | ${caseItem.minItemLevel}-${caseItem.maxItemLevel} ${sync} | common=${common} | food=${caseItem.foodStrategy} | ${caseItem.objective}${gcd} | ${expected}${soloScores} | history=${history}${caseItem.historyLabel ? ` (${caseItem.historyLabel})` : ""}${required} | target=${optimizationTargetMs(caseItem)}ms`;
 }
 
 function selectCases(options) {
-  const cases = options.archivePressure ? ARCHIVED_SINGLE_PRESSURE_CASES : options.singlePressure ? SINGLE_PRESSURE_CASES : CASES;
+  const cases = options.variablePressure ? VARIABLE_PRESSURE_CASES
+    : options.archivePressure ? ARCHIVED_SINGLE_PRESSURE_CASES : options.singlePressure ? SINGLE_PRESSURE_CASES : CASES;
   const caseById = new Map(cases.map((caseItem) => [caseItem.id, caseItem]));
   const unknown = options.caseIds.filter((id) => !caseById.has(id));
   if (unknown.length) throw new Error(`未知场景 ID：${unknown.join(", ")}`);
@@ -450,7 +482,7 @@ async function strategyFiles() {
     .filter((file) => RUNTIME_SOURCE_EXTENSION.test(file) && !TEST_SOURCE_FILE.test(path.basename(file)) &&
       !file.split(path.sep).includes("__tests__"));
   const packageFiles = PACKAGE_MANIFEST_FILES.map((file) => path.join(ROOT, file));
-  const baselinePaths = [ACCEPTANCE_BASELINE_PATH, SINGLE_PRESSURE_BASELINE_PATH];
+  const baselinePaths = [ACCEPTANCE_BASELINE_PATH, SINGLE_PRESSURE_BASELINE_PATH, VARIABLE_PRESSURE_BASELINE_PATH];
   const allFiles = [...new Set([...packageFiles, ...runtimeFiles, ...baselinePaths.map((file) => path.join(ROOT, file))])]
     .sort((left, right) => left.localeCompare(right));
   const available = [];
@@ -604,7 +636,8 @@ function childEnvironment(caseItem, timeoutMs, searchStrategies) {
   }
   env.DATA_TEST_JOB_CONSTRAINTS = JSON.stringify(caseItem.jobConstraints ?? {});
   if (caseItem.singleConfig) {
-    env.DATA_TEST_SINGLE_PRESSURE_CONFIG = JSON.stringify(caseItem.singleConfig);
+    const configName = caseItem.variablePressure ? "DATA_TEST_VARIABLE_PRESSURE_CONFIG" : "DATA_TEST_SINGLE_PRESSURE_CONFIG";
+    env[configName] = JSON.stringify(caseItem.singleConfig);
     env.DATA_TEST_SINGLE_TIMEOUT_MS = "unlimited";
     if (caseItem.pressureFoodIds !== undefined)
       env.DATA_TEST_SINGLE_PRESSURE_FOOD_IDS = JSON.stringify(caseItem.pressureFoodIds);
@@ -780,6 +813,10 @@ async function runChild(caseItem, runDir, timeoutMs, inputIntegrityBaseline, sea
     jobs: caseItem.jobs,
     itemLevelRange: [caseItem.minItemLevel, caseItem.maxItemLevel],
     ...(caseItem.singleConfig && { singleConfig: caseItem.singleConfig }),
+    ...(caseItem.variablePressure && {
+      variablePressure: true,
+      inputSha256: variablePressureInputSha256(caseItem.singleConfig, inputIntegrityBaseline.generatedData.sha256),
+    }),
     ...(caseItem.pressureFoodIds && { pressureFoodIds: caseItem.pressureFoodIds }),
     ...(caseItem.syncLevel === undefined ? {} : { syncLevel: caseItem.syncLevel }),
     objective: caseItem.objective,
@@ -854,7 +891,7 @@ async function runChild(caseItem, runDir, timeoutMs, inputIntegrityBaseline, sea
       writeFile(stderrPath, "", { flag: "wx" }),
     ]);
     const checks = [
-      ...validateCase(caseItem, undefined, null, false),
+      ...validateCase(caseItem, undefined, null, false, caseItem.variablePressure ? referenceObjective : undefined),
       {
         name: "runtime-inputs-match-suite-baseline-before-case",
         passed: false,
@@ -889,6 +926,7 @@ async function runChild(caseItem, runDir, timeoutMs, inputIntegrityBaseline, sea
       strategy: describeStrategy(caseItem, undefined),
       solverProfiles: [],
       checks,
+      ...(caseItem.variablePressure && { resultPassed: false }),
       passed: false,
       stdoutLog: `cases/${caseItem.id}/stdout.log`,
       stderrLog: `cases/${caseItem.id}/stderr.log`,
@@ -1091,8 +1129,9 @@ function exactRatioAtLeast(actual, minimum) {
   }
 }
 
-async function singlePressureReferences(file, cases, dataSha256) {
+async function pressureReferences(file, cases, dataSha256, variableBaseline) {
   const references = new Map();
+  const variablePressure = variableBaseline !== undefined;
   function addReference(caseItem, exactObjective, maximumTenacity, source) {
     assert.match(exactObjective?.numerator, /^[1-9][0-9]*$/);
     assert.match(exactObjective?.denominator, /^[1-9][0-9]*$/);
@@ -1106,40 +1145,63 @@ async function singlePressureReferences(file, cases, dataSha256) {
     }
     references.set(caseItem.id, { exactObjective, ...(maximumTenacity !== undefined && { maximumTenacity }), source });
   }
-  const historicalCustomB = ACCEPTANCE_BASELINE.cases["custom-b"];
-  for (const caseItem of cases) {
-    if (caseItem.archiveExpectedObjective === undefined) continue;
-    assert.equal(dataSha256, caseItem.baselineEvidence.dataSha256, `归档场景要求使用相同的游戏数据：${caseItem.id}`);
-    addReference(caseItem, caseItem.archiveExpectedObjective, undefined, caseItem.baselineEvidence.record);
-  }
-  if (dataSha256 === ACCEPTANCE_BASELINE.dataSha256) {
-    const customB = cases.find(({ id }) => id === "custom-b");
-    if (customB) {
-      assert.deepEqual({ excludedSources: [], forcedGear: {}, ...customB.singleConfig }, historicalCustomB.configuration.jobs[0]);
-      addReference(customB, historicalCustomB.exact.single, undefined, ACCEPTANCE_BASELINE_PATH);
+  if (variablePressure) {
+    assert.equal(variableBaseline.schemaVersion, 1, "多档或不限 GCD 基准版本无效");
+    if (dataSha256 === variableBaseline.dataSha256) {
+      for (const caseItem of cases) {
+        const record = variableBaseline.cases[caseItem.id];
+        if (record === undefined) continue;
+        assert.deepEqual(caseItem.singleConfig, record.config, `多档或不限 GCD 基准的场景输入不同：${caseItem.id}`);
+        addReference(caseItem, record.exactObjective, record.maximumTenacity, {
+          record: VARIABLE_PRESSURE_BASELINE_PATH,
+          jsonPointer: `/cases/${caseItem.id}`,
+          evidence: record.source,
+        });
+      }
     }
-  }
-  if (dataSha256 === SINGLE_PRESSURE_BASELINE.dataSha256) {
-    assert.equal(SINGLE_PRESSURE_BASELINE.schemaVersion, 1);
+  } else {
+    const historicalCustomB = ACCEPTANCE_BASELINE.cases["custom-b"];
     for (const caseItem of cases) {
-      const record = SINGLE_PRESSURE_BASELINE.cases[caseItem.id];
-      if (record === undefined) continue;
-      assert.deepEqual(caseItem.singleConfig, record.config, `固定精确目标的场景输入不同：${caseItem.id}`);
-      addReference(caseItem, record.exactObjective, record.maximumTenacity, SINGLE_PRESSURE_BASELINE_PATH);
+      if (caseItem.archiveExpectedObjective === undefined) continue;
+      assert.equal(dataSha256, caseItem.baselineEvidence.dataSha256, `归档场景要求使用相同的游戏数据：${caseItem.id}`);
+      addReference(caseItem, caseItem.archiveExpectedObjective, undefined, caseItem.baselineEvidence.record);
+    }
+    if (dataSha256 === ACCEPTANCE_BASELINE.dataSha256) {
+      const customB = cases.find(({ id }) => id === "custom-b");
+      if (customB) {
+        assert.deepEqual({ excludedSources: [], forcedGear: {}, ...customB.singleConfig }, historicalCustomB.configuration.jobs[0]);
+        addReference(customB, historicalCustomB.exact.single, undefined, ACCEPTANCE_BASELINE_PATH);
+      }
+    }
+    if (dataSha256 === SINGLE_PRESSURE_BASELINE.dataSha256) {
+      assert.equal(SINGLE_PRESSURE_BASELINE.schemaVersion, 1);
+      for (const caseItem of cases) {
+        const record = SINGLE_PRESSURE_BASELINE.cases[caseItem.id];
+        if (record === undefined) continue;
+        assert.deepEqual(caseItem.singleConfig, record.config, `固定精确目标的场景输入不同：${caseItem.id}`);
+        addReference(caseItem, record.exactObjective, record.maximumTenacity, SINGLE_PRESSURE_BASELINE_PATH);
+      }
     }
   }
   if (file === undefined) return references;
 
-  const reference = JSON.parse(await readFile(file, "utf8"));
-  assert.equal(reference.options?.singlePressure, true, "参考结果须由单职业压力矩阵运行器产生");
+  const referenceBytes = await readFile(file);
+  const reference = JSON.parse(referenceBytes.toString("utf8"));
+  const mode = variablePressure ? "variablePressure" : "singlePressure";
+  assert.equal(reference.options?.[mode], true, "参考结果须使用相同的单职业压力矩阵模式");
   assert.equal(reference.gameData?.sha256, dataSha256, "参考结果的游戏数据哈希不同");
+  const source = variablePressure ? { record: file, sha256: sha256(referenceBytes) } : file;
   for (const caseItem of cases) {
     const record = reference.cases.find(({ id }) => id === caseItem.id);
     if (record === undefined) continue;
     assert.deepEqual(record.scenario?.singleConfig, caseItem.singleConfig, `参考场景输入不同：${caseItem.id}`);
     assert.deepEqual(record.scenario?.pressureFoodIds, caseItem.pressureFoodIds, `参考场景食物池不同：${caseItem.id}`);
     if (record.resultPassed !== true) continue;
-    addReference(caseItem, record.exactObjective, record.maximumTenacity, file);
+    if (variablePressure) {
+      const inputSha256 = variablePressureInputSha256(caseItem.singleConfig, dataSha256);
+      assert.equal(record.scenario.inputSha256, inputSha256, `参考场景输入指纹不同：${caseItem.id}`);
+    }
+    addReference(caseItem, record.exactObjective, record.maximumTenacity, source);
   }
   return references;
 }
@@ -1158,7 +1220,8 @@ function validateCase(caseItem, result, exitCode, timedOut, reference) {
       error: result?.pressure?.error ?? null,
     }, {
       name: "single-pressure-config-matches",
-      passed: isDeepStrictEqual(result?.pressure?.config, caseItem.singleConfig),
+      passed: isDeepStrictEqual(result?.pressure?.config, caseItem.singleConfig) &&
+        (!caseItem.variablePressure || result?.pressure?.variablePressure === true),
     });
     if (reference !== undefined) checks.push({
       name: "single-pressure-exact-objective-equals-reference",
@@ -1330,7 +1393,7 @@ function formatCaseProgress(record, index, total) {
 }
 
 function renderMarkdown(suite) {
-  if (suite.options.singlePressure) return renderSinglePressureMarkdown(suite);
+  if (suite.options.singlePressure || suite.options.variablePressure) return renderSinglePressureMarkdown(suite);
   const outcomes = summarizeOutcomes(suite.cases);
   const rows = suite.cases.map((record) => {
     const target = record.optimizationTarget;
@@ -1370,20 +1433,23 @@ function renderMarkdown(suite) {
 
 function renderSinglePressureMarkdown(suite) {
   const { cases, resultPassed, accepted, optimizationTarget } = summarizeOutcomes(suite.cases);
+  const variablePressure = suite.options.variablePressure;
   const rows = suite.cases.map((record) => {
     const proof = record.checks?.find(({ name }) => name === "proof-complete")?.passed === true;
     const legal = record.checks?.find(({ name }) => name === "single-pressure-loadout-recalculated")?.passed === true;
     const legality = record.measuredSearchMs === null ? "无结果" : legal ? "通过" : "未通过";
     const comparisons = record.checks?.filter(({ name }) => name.endsWith("-equals-reference")) ?? [];
-    const exact = comparisons.length ? (comparisons.every(({ passed }) => passed) ? "一致" : "未通过") : "无可比参考";
+    const exact = variablePressure && record.measuredSearchMs === null && record.scenario?.expected?.exactObjective
+      ? "未比较"
+      : comparisons.length ? (comparisons.every(({ passed }) => passed) ? "一致" : "未通过") : "无可比参考";
     return `| ${record.id} | ${formatSeconds(record.measuredSearchMs)} | ${record.optimizationTarget?.label ?? "未完成"} | ${legality} | ${proof ? "完整" : "未完成"} | ${exact} |`;
   });
   return [
-    "# 单职业固定 GCD 压力验收",
+    variablePressure ? "# 单职业多档或不限 GCD 压力验收" : "# 单职业固定 GCD 压力验收",
     "",
     `- 游戏数据 \`${suite.gameData.version}\`，SHA-256 \`${suite.gameData.sha256}\`。`,
     `- Node ${suite.runtime.node.version}（${suite.runtime.platform}/${suite.runtime.architecture}），CPU ${suite.runtime.cpu.model ?? "unknown"}。`,
-    `- 领域耗时使用 statistics.elapsedMs。60 秒目标达标 ${optimizationTarget.met}/${cases}，完整结果通过 ${resultPassed}/${cases}，综合通过 ${accepted}/${cases}。`,
+    `- 领域耗时使用 statistics.elapsedMs。${suite.options.targetMsPerJob / 1_000} 秒目标达标 ${optimizationTarget.met}/${cases}，完整结果通过 ${resultPassed}/${cases}，综合通过 ${accepted}/${cases}。`,
     `- 每场启动独立进程。外部看门狗 ${suite.options.timeoutMs === null ? "不限时" : `${suite.options.timeoutMs} ms`}，领域搜索不限时。`,
     "",
     "| 场景 | 搜索耗时 | 时限判定 | 配装重算 | 最优性证明 | 精确目标参考 |",
@@ -1391,6 +1457,7 @@ function renderSinglePressureMarkdown(suite) {
     ...rows,
     "",
     "逐案配置、日志、精确目标、校验和阶段剖析见 cases 目录，完整运行信息和输入哈希见 suite.json。",
+    ...(variablePressure ? ["每案的 inputSha256 绑定原始单职业配置与游戏数据 SHA-256。"] : []),
     "",
   ].join("\n");
 }
@@ -1401,7 +1468,10 @@ async function main() {
   const selected = selectCases(options);
   if (options.list) { for (const caseItem of selected) console.log(formatCase(caseItem)); return; }
   const searchStrategies = parseSearchStrategies();
-  const run = await createRunDirectory(options.singlePressure ? SINGLE_PRESSURE_RUNS_ROOT : RUNS_ROOT);
+  const pressure = options.singlePressure || options.variablePressure;
+  const runsRoot = options.variablePressure ? VARIABLE_PRESSURE_RUNS_ROOT
+    : options.singlePressure ? SINGLE_PRESSURE_RUNS_ROOT : RUNS_ROOT;
+  const run = await createRunDirectory(runsRoot);
   console.log(`搜索性能验收记录：${path.relative(ROOT, run.path).split(path.sep).join("/")}`);
   console.log(`将按顺序执行 ${selected.length} 个场景；原始 stdout/stderr 仅写入本次记录目录。`);
 
@@ -1411,9 +1481,15 @@ async function main() {
   const strategySources = await createStrategySnapshot(run.path);
   const dataSnapshot = await createDataSnapshot(run.path);
   const gameData = await readDataMetadata(dataSnapshot.sourceBytes);
-  const referenceObjectives = options.singlePressure
-    ? await singlePressureReferences(options.reference, selected, gameData.sha256)
+  const variableBaseline = options.variablePressure
+    ? JSON.parse(await readFile(path.join(run.path, "strategy-snapshot", VARIABLE_PRESSURE_BASELINE_PATH), "utf8"))
+    : undefined;
+  const referenceObjectives = pressure
+    ? await pressureReferences(options.reference, selected, gameData.sha256, variableBaseline)
     : new Map();
+  if (options.variablePressure) {
+    for (const { id } of selected) assert.ok(referenceObjectives.has(id), `场景缺少同条件精确目标参考：${id}`);
+  }
   delete dataSnapshot.sourceBytes;
   const inputIntegrityBaseline = makeInputIntegrityBaseline(strategySources, dataSnapshot);
   const suite = {
@@ -1429,9 +1505,12 @@ async function main() {
       strategies: options.strategies,
       searchStrategies,
       timeoutMs: options.timeoutMs,
-      ...(options.singlePressure
-        ? { singlePressure: true, ...(options.archivePressure && { archivePressure: true }),
-          reference: options.reference ?? null, targetMsPerJob: SINGLE_PRESSURE_TARGET_MS }
+      ...(pressure
+        ? {
+          ...(options.variablePressure ? { variablePressure: true }
+            : { singlePressure: true, ...(options.archivePressure && { archivePressure: true }) }),
+          reference: options.reference ?? null, targetMsPerJob: optimizationTargetMs(selected[0]),
+        }
         : { targetMsPerJob: TARGET_MS_PER_JOB, historicalComparisonRule: "historical-best-vs-nine-round-average-and-range" }),
     },
     gameData,
@@ -1476,6 +1555,11 @@ async function main() {
           jobs: caseItem.jobs,
           itemLevelRange: [caseItem.minItemLevel, caseItem.maxItemLevel],
           ...(caseItem.singleConfig && { singleConfig: caseItem.singleConfig }),
+          ...(caseItem.variablePressure && {
+            variablePressure: true,
+            inputSha256: variablePressureInputSha256(caseItem.singleConfig, gameData.sha256),
+            expected: referenceObjectives.get(caseItem.id) ?? { exactObjective: null },
+          }),
           ...(caseItem.pressureFoodIds && { pressureFoodIds: caseItem.pressureFoodIds }),
           ...(caseItem.syncLevel === undefined ? {} : { syncLevel: caseItem.syncLevel }),
           objective: caseItem.objective,
@@ -1505,7 +1589,8 @@ async function main() {
       suite.cases.push(failed);
       const failedDir = path.join(run.path, "cases", caseItem.id);
       await mkdir(failedDir, { recursive: true });
-      await writeFileJson(path.join(failedDir, "config.json"), { ...caseItem, execution: failed.scenario.execution });
+      await writeFileJson(path.join(failedDir, "config.json"), caseItem.variablePressure
+        ? failed.scenario : { ...caseItem, execution: failed.scenario.execution });
       await writeFileJson(path.join(failedDir, "result.json"), { ...failed, output: null });
       for (const logName of ["stdout.log", "stderr.log"]) {
         try { await writeFile(path.join(failedDir, logName), "", { flag: "wx" }); }
@@ -1528,7 +1613,7 @@ async function main() {
   await writeFile(path.join(run.path, "suite.md"), renderMarkdown(suite), "utf8");
   const outcomes = summarizeOutcomes(suite.cases);
   const history = outcomes.historicalComparison;
-  const historySummary = options.singlePressure ? ""
+  const historySummary = pressure ? ""
     : `，历史 优化${history.optimized}/提示${history["optimized-with-warning"]}/无影响${history["no-impact"]}/劣化${history.regression}/无法比较${history.unavailable}`;
   console.log(`验收${suite.passed ? "通过" : "未通过"}：完整结果通过 ${outcomes.resultPassed}/${outcomes.cases}，时限达标 ${outcomes.optimizationTarget.met}/${outcomes.cases}${historySummary}；记录 ${suite.runDirectory}`);
   if (!suite.passed) process.exitCode = 1;

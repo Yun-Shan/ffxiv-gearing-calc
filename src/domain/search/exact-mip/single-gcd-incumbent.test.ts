@@ -3,6 +3,7 @@ import type { Stat } from "../../types.ts";
 import {
   createDamageGcdVectorEvaluator,
   createIntegerDamageFactorEvaluator,
+  equippedSpeedRangeForGcd,
 } from "../equipped-effects.ts";
 import {
   hasCanonicalEvaluatorCandidateUpperBound,
@@ -14,7 +15,7 @@ import { exactProduct } from "./factor-model.ts";
 import { completeFeasibleMipStart, sparseMipStart } from "./initial-solution.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { improveSingleGcdHint } from "./single-gcd-hint.ts";
-import { projectSingleGcdIncumbent } from "./single-gcd-incumbent.ts";
+import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
 import { certifiedSingleGcdModel, proveSingleGcdSelection } from "./single-gcd-price-proof.ts";
 import type { ExactMipOptions } from "./types.ts";
 
@@ -168,6 +169,38 @@ test("the verified incumbent projection preserves all tied exact optimum identit
   expect(rebuilt!.groups.every((group) =>
     group.classes.every(({ value }) => projected!.factorValues.get(group.name)?.has(value) === true),
   )).toBe(true);
+});
+
+test("explicit pricing can certify a small domain skipped by the automatic size gate", async () => {
+  const strong = equipment(1, { PDMG: 140, STR: 1_000, SKS: 10, TEN: 40 });
+  const weak = equipment(2, { PDMG: 75, STR: 500, SKS: 10, TEN: 40 });
+  const options = optionsFor([[strong, weak]], [plainFood]);
+  const prepared = await prepare(options);
+  const automatic = { ...options, strategies: { factorReachability: "auto" as const } };
+  expect(await projectSingleGcdPricedIncumbent(automatic, prepared, undefined, active)).toBeUndefined();
+  const priced = await projectSingleGcdPricedIncumbent(options, prepared, undefined, active);
+  expect(priced?.options.slots).toEqual([[strong]]);
+  expect(priced?.start.selection).toEqual([strong]);
+});
+
+test.each([
+  { objective: "damage" as const, tiers: [2.5, 2.44], winner: 1 },
+  { objective: "dps" as const, tiers: [2.5, 2.44], winner: 2 },
+  { objective: "dps" as const, tiers: undefined, winner: 3 },
+])("the complete variable-GCD proof selects the physical $objective winner with $tiers", async ({ objective, tiers, winner }) => {
+  const speedRange = (gcd: number) => equippedSpeedRangeForGcd("WAR", 100, gcd, 0);
+  const gear = [
+    equipment(1, { PDMG: 140, STR: 1500, DET: 80 }),
+    equipment(2, { PDMG: 140, STR: 1500, SKS: speedRange(2.44)!.min }),
+    equipment(3, { PDMG: 140, STR: 1900, SKS: speedRange(2.47)!.min }),
+  ];
+  const options = optionsFor([gear], [plainFood], { objective, constraints: { gcdChoices: tiers }, gcdToSpeedRange: speedRange });
+  const plan = await prepare(options);
+  const selection = [gear[0]!];
+  const hint = sparseMipStart(options.slots, options.foods, plan.model.slotVariables, plan.model.foodVariables, selection, plainFood)!;
+  const seed = { selection, food: plainFood, hint };
+  const result = await proveSingleGcdSelection(options, plan, seed, active, true);
+  expect(result?.start.selection[0]?.itemId).toBe(winner);
 });
 
 test("highest tenacity and automatic small models keep the full proof domain", async () => {

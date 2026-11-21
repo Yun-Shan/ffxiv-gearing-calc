@@ -1,16 +1,19 @@
+import type { GcdSpeedRange } from "../search-types.ts";
 import type { prepareExactMipModel } from "./model-preparation.ts";
+import { variableGcdSpeedRanges } from "./single-gcd-speed-ranges.ts";
 import type { ExactMipOptions, FactorClass, FactorGroup } from "./types.ts";
 
 type ProductionModel = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 type PreparedModel = Pick<ProductionModel, "groups" | "weaponAttribute" | "mainAttribute" |
   "detAttribute" | "tenAttribute" | "crtAttribute" | "dhtAttribute" | "speedAttribute"> & {
-    model: Pick<ProductionModel["model"], "gcdChoiceRanges" | "ranges" | "fixedEquipmentAttributes" |
+    model: Pick<ProductionModel["model"], "gcdChoiceRanges" | "gcdChoiceVariables" | "finalVariables" |
+      "ranges" | "fixedEquipmentAttributes" |
       "equipmentAttributes" | "resistanceAllocationVariables" | "rawMinimums" | "foodBonuses" | "rows" | "slotVariables">;
   };
 type Options = Pick<ExactMipOptions, "attributeIds" | "constraints" | "foods" | "speedAttributeId">;
-type PricedClass = { original: FactorClass; min: number; max: number };
+export type PricedClass = { original: FactorClass; min: number; max: number };
 type PricedGroup = { original: FactorGroup; attribute: number | undefined; classes: PricedClass[] };
-type AttributeBounds = { min: number[]; max: number[]; allocationTotal?: number };
+export type AttributeBounds = { min: number[]; max: number[]; allocationTotal?: number };
 type AllocationMetadata = { limits: Map<number, number>; variables: Set<string>; total: number | undefined };
 type RationalFoodBonus = { base: bigint; numerator: bigint; denominator: bigint; cap: bigint };
 type FoodBounds = AttributeBounds & { bonuses: (RationalFoodBonus | undefined)[] };
@@ -32,14 +35,25 @@ function nonnegativeInteger(value: number | undefined): value is number {
   return value !== undefined && Number.isSafeInteger(value) && value >= 0;
 }
 
-function preparePricedGroups(options: Options, prepared: PreparedModel): PricedGroup[] | undefined {
-  const [requestedGcd] = options.constraints?.gcdChoices ?? [];
-  const [speed] = prepared.model.gcdChoiceRanges;
-  if (options.constraints?.gcdChoices?.length !== 1 || prepared.model.gcdChoiceRanges.length !== 1 ||
-    requestedGcd === undefined || !Number.isFinite(requestedGcd) || requestedGcd <= 0 ||
-    options.speedAttributeId === undefined || options.attributeIds[prepared.speedAttribute] !== options.speedAttributeId ||
-    speed === undefined || !nonnegativeInteger(speed.min) || !nonnegativeInteger(speed.max) || speed.min > speed.max) return;
-  const fixedGcd = Math.round(requestedGcd * 100);
+function preparePricedGroups(
+  options: Options, prepared: PreparedModel, checkActive: () => void, variableGcd = false,
+): PricedGroup[] | undefined {
+  let speedRanges: readonly GcdSpeedRange[];
+  let fixedGcd: number | undefined;
+  if (variableGcd) {
+    const ranges = variableGcdSpeedRanges(options, prepared.model, prepared.speedAttribute, checkActive);
+    if (!ranges?.length) return;
+    speedRanges = ranges;
+  } else {
+    const [requestedGcd] = options.constraints?.gcdChoices ?? [];
+    const [speed] = prepared.model.gcdChoiceRanges;
+    if (options.constraints?.gcdChoices?.length !== 1 || prepared.model.gcdChoiceRanges.length !== 1 ||
+      requestedGcd === undefined || !Number.isFinite(requestedGcd) || requestedGcd <= 0 ||
+      options.speedAttributeId === undefined || options.attributeIds[prepared.speedAttribute] !== options.speedAttributeId ||
+      speed === undefined || !nonnegativeInteger(speed.min) || !nonnegativeInteger(speed.max) || speed.min > speed.max) return;
+    speedRanges = [speed];
+    fixedGcd = Math.round(requestedGcd * 100);
+  }
   const attributesByName = new Map([
     ["weapon", prepared.weaponAttribute], ["main", prepared.mainAttribute], ["det", prepared.detAttribute],
     ["ten", prepared.tenAttribute], ["crt", prepared.crtAttribute], ["dht", prepared.dhtAttribute],
@@ -54,19 +68,38 @@ function preparePricedGroups(options: Options, prepared: PreparedModel): PricedG
     const range = attribute === undefined ? undefined : prepared.model.ranges.get(attribute);
     const rangeMin = Math.ceil(range?.min ?? -Infinity);
     const rangeMax = Math.floor(range?.max ?? Infinity);
-    const minimum = original.name === "gcd" ? Math.max(speed.min, rangeMin) : rangeMin;
-    const maximum = original.name === "gcd" ? Math.min(speed.max, rangeMax) : rangeMax;
+    if (variableGcd && ((range?.min !== undefined && !Number.isSafeInteger(rangeMin)) ||
+      (range?.max !== undefined && !Number.isSafeInteger(rangeMax)))) return;
     const classes: PricedClass[] = [];
-    for (const entry of original.classes) {
+    let previousEnd = -1;
+    let firstSpeedRange = 0;
+    for (const [index, entry] of original.classes.entries()) {
+      if (variableGcd && (index & 4095) === 0) checkActive();
       // An auxiliary contribution makes a factor coordinate differ from the
       // associated final attribute. Only the direct-coordinate model is used here.
       if (entry.auxiliary !== undefined || !nonnegativeInteger(entry.min) || !nonnegativeInteger(entry.max) ||
-        entry.min > entry.max || !Number.isSafeInteger(entry.q)) return;
-      const min = Math.max(minimum, entry.min);
-      const max = Math.min(maximum, entry.max);
+        entry.min > entry.max || !Number.isSafeInteger(entry.q) ||
+        (variableGcd && (entry.min <= previousEnd || !Number.isSafeInteger(entry.value) || entry.value <= 0))) return;
+      previousEnd = entry.max;
+      const min = Math.max(rangeMin, entry.min);
+      const max = Math.min(rangeMax, entry.max);
       if (min > max) continue;
-      if (!nonnegativeInteger(min) || !nonnegativeInteger(max) || (original.name === "gcd" && entry.value !== fixedGcd)) return;
-      classes.push({ original: entry, min, max });
+      if (!nonnegativeInteger(min) || !nonnegativeInteger(max)) return;
+      if (original.name !== "gcd") {
+        classes.push({ original: entry, min, max });
+        continue;
+      }
+      if (variableGcd) {
+        while (firstSpeedRange < speedRanges.length && speedRanges[firstSpeedRange]!.max < min) firstSpeedRange++;
+      }
+      for (let i = firstSpeedRange; i < speedRanges.length && speedRanges[i]!.min <= max; i++) {
+        const speed = speedRanges[i]!;
+        const first = Math.max(speed.min, min);
+        const last = Math.min(speed.max, max);
+        if (first > last) continue;
+        if (fixedGcd !== undefined && entry.value !== fixedGcd) return;
+        classes.push({ original: entry, min: first, max: last });
+      }
     }
     if (classes.length === 0) return;
     groups.push({ original, attribute, classes });
@@ -227,11 +260,20 @@ function signedSupport(bounds: AttributeBounds, prices: readonly number[], order
   return value;
 }
 
-function classSupport(entry: PricedClass, price: number): number {
+export function supportingAttributePoint(bounds: AttributeBounds, prices: readonly number[], order: readonly number[]) {
+  if (bounds.allocationTotal === undefined) {
+    return prices.map((price, axis) => price >= 0 ? bounds.max[axis]! : bounds.min[axis]!);
+  }
+  const point = [...bounds.min];
+  allocationSupport(bounds, prices, order, point);
+  return point;
+}
+
+export function classSupport(entry: PricedClass, price: number): number {
   return entry.original.q - price * (price >= 0 ? entry.min : entry.max);
 }
 
-function retainChoices(
+export function retainChoices(
   choices: readonly AttributeBounds[],
   mask: Uint8Array,
   prices: readonly number[],
@@ -251,7 +293,7 @@ function retainChoices(
   });
 }
 
-function rawFoodClasses(
+export function rawFoodClasses(
   classes: readonly (readonly PricedClass[])[],
   food: FoodBounds,
   raw: AttributeBounds,
@@ -281,31 +323,48 @@ function rawFoodClasses(
   });
 }
 
-export type RawFactorInterval = { min: number; max: number; q: number; value: number };
-
-/** Invert the same canonical food rows and factor classes used by the integer bound. */
-export function fixedFoodProofDomain(options: Options, prepared: PreparedModel, checkActive: () => void) {
-  if (options.constraints?.maxToughnessMode || prepared.model.resistanceAllocationVariables.length > 0) return;
-  const priced = preparePricedGroups(options, prepared);
+export function fixedFoodPriceDomain(
+  options: Options, prepared: PreparedModel, checkActive: () => void, variableGcd = false,
+) {
+  if (options.constraints?.maxToughnessMode) return;
+  const priced = preparePricedGroups(options, prepared, checkActive, variableGcd);
   if (!priced) return;
   const order = ["weapon", "main", "det", "ten", "crt", "dht", "gcd"];
   const groups = order.map(name => priced.find(group => group.original.name === name)!);
   const attributes = groups.flatMap(group => group.attribute === undefined ? [] : [group.attribute]);
-  if (new Set(attributes).size !== attributes.length) return;
-  const equipment = equipmentBounds(options, prepared, groups, groups.map(() => 0n), checkActive);
+  if (new Set(attributes).size !== attributes.length ||
+    (variableGcd && [...prepared.model.ranges.keys()].some(axis => !attributes.includes(axis)))) return;
+  const maximums = groups.map(() => 0n);
+  const equipment = equipmentBounds(options, prepared, groups, maximums, checkActive);
   const foods = foodBounds(options, prepared, groups);
   if (!equipment || !foods) return;
-  const slots = equipment.slots.map(slot => slot.map(choice => choice.min));
-  const raw = { min: groups.map(() => 0), max: groups.map(() => 0) };
-  for (const slot of slots) {
+  // Leave room for the exclusive endpoint used by the food preimage search.
+  if (maximums.some(value => value >= BigInt(Number.MAX_SAFE_INTEGER))) return;
+  const raw = { min: groups.map(() => 0), max: maximums.map(Number) };
+  for (const slot of equipment.slots) {
+    checkActive();
     for (let axis = 0; axis < groups.length; axis++) {
-      const coordinates = slot.map(vector => vector[axis]!);
-      raw.min[axis] += Math.min(...coordinates);
-      raw.max[axis] += Math.max(...coordinates);
+      let minimum = Infinity;
+      for (const choice of slot) minimum = Math.min(minimum, choice.min[axis]!);
+      raw.min[axis] += minimum;
     }
   }
+  return { groups, ...equipment, foods, raw };
+}
+
+export type RawFactorInterval = { min: number; max: number; q: number; value: number };
+
+/** Invert the same canonical food rows and factor classes used by the integer bound. */
+export function fixedFoodProofDomain(
+  options: Options, prepared: PreparedModel, checkActive: () => void, variableGcd = false,
+) {
+  if (prepared.model.resistanceAllocationVariables.length > 0) return;
+  const domain = fixedFoodPriceDomain(options, prepared, checkActive, variableGcd);
+  if (!domain) return;
+  const { groups, foods, raw } = domain;
   // Bounds also limit the size of dense lookup tables used by the enumeration.
-  if (raw.max.some(value => !Number.isSafeInteger(value) || value > 16_384)) return;
+  if (raw.max.some(value => value > 16_384)) return;
+  const slots = domain.slots.map(slot => slot.map(choice => choice.min));
   const classes = groups.map(group => group.classes);
   const branches = foods.flatMap((food, foodIndex) => {
     checkActive();
@@ -331,6 +390,7 @@ function rawSupport(
   order: readonly number[] | undefined,
   gradient?: number[],
   factorMaximums?: number[],
+  slotMaximizers?: AttributeBounds[],
 ): number {
   let total = 0;
   for (const slot of slots) {
@@ -344,6 +404,7 @@ function rawSupport(
       }
     }
     total += maximum;
+    slotMaximizers?.push(maximizer);
     if (gradient !== undefined) {
       const coupled = maximizer.allocationTotal !== undefined && order !== undefined;
       for (const [axis, price] of prices.entries()) {
@@ -369,6 +430,18 @@ function rawSupport(
     if (factorMaximums !== undefined) factorMaximums[axis] = maximum;
   }
   return total;
+}
+
+export function fixedFoodPriceSupport(
+  slots: readonly (readonly AttributeBounds[])[],
+  classes: readonly (readonly PricedClass[])[],
+  prices: readonly number[],
+) {
+  const order = positivePriceOrder(prices);
+  const factorMaximums: number[] = [];
+  const slotMaximizers: AttributeBounds[] = [];
+  const upper = rawSupport(slots, classes, prices, order, undefined, factorMaximums, slotMaximizers);
+  return { upper, order, factorMaximums, slotMaximizers };
 }
 
 function refineFixedFoodSelections(
@@ -496,7 +569,7 @@ function prepareSingleGcdBound(
 ): BoundResult | undefined {
   checkActive();
   if (!Number.isSafeInteger(qMinimum)) return;
-  const groups = preparePricedGroups(options, prepared);
+  const groups = preparePricedGroups(options, prepared, checkActive);
   if (groups === undefined) return;
   const attributeAxes = groups.flatMap((group, axis) => group.attribute === undefined ? [] : [axis]);
   if (new Set(attributeAxes.map((axis) => groups[axis]!.attribute)).size !== attributeAxes.length) return;

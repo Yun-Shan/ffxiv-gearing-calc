@@ -15,6 +15,9 @@ test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-
   const ids = lines.map((line) => line.split(" | ")[0]);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, SINGLE_PRESSURE_CASES.map(({ id }) => id));
+  assert.ok(ids.includes("pld-585-505-795-242-ten1490"), "the i585 fixed-GCD regression must be present");
+  assert.ok(ids.includes("drk-555-480-795-243-ten1320"), "the i555 fixed-GCD regression must be present");
+  assert.ok(ids.includes("pld-645-570-775-247-ten1780"), "the i645 fixed-GCD regression must be present");
   for (const [index, { singleConfig, jobs }] of SINGLE_PRESSURE_CASES.entries()) {
     assert.deepEqual(jobs, [singleConfig.jobId]);
     assert.equal(singleConfig.gcdChoices.length, 1);

@@ -67,6 +67,7 @@ export type ExactMipSearchStatistics = {
   /** Original factor classes excluded from the fixed-GCD proof band by integer bounds. */
   singleGcdBandClassesRemoved?: number;
   singleGcdEnumeration?: { branches: number; transitions: number; maximumQ: number };
+  variableGcdEnumeration?: { branches: number; transitions: number; maximumQ: number };
   variables: number;
   constraints: number;
   reachableFactorClassesRemoved?: number;

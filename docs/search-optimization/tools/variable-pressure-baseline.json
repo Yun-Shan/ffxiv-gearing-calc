@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+  "cases": {
+    "pld-pair-dps": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "gcdChoices": [
+          2.47,
+          2.5
+        ],
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "3180688717536946571640",
+        "denominator": "247"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "record": "docs/search-optimization/tools/single-pressure-baseline.json",
+        "caseIds": [
+          "pld-unsynced-wide-gcd",
+          "pld-unsynced-slowest-gcd"
+        ],
+        "winningGcd": 2.47
+      }
+    },
+    "pld-pair-damage": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "gcdChoices": [
+          2.47,
+          2.5
+        ],
+        "objective": "damage"
+      },
+      "exactObjective": {
+        "numerator": "3209258626655413201632",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "record": "docs/search-optimization/tools/single-pressure-baseline.json",
+        "caseIds": [
+          "pld-unsynced-wide-gcd",
+          "pld-unsynced-slowest-gcd"
+        ],
+        "winningGcd": 2.5
+      }
+    },
+    "brd-free": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BRD",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "3872625243601920000000",
+        "denominator": "232"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/brd-free.json",
+        "recordSha256": "226e623593908b66a238deb0e2f577f9ab8acfa140cafc5c4e454d8db5654c3a",
+        "elapsedMs": 197768.6124
+      }
+    },
+    "pld375-dense": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 350,
+        "maxItemLevel": 415,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.47,
+          2.48,
+          2.49,
+          2.5
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "310246565033846704536",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/pld375-dense.json",
+        "recordSha256": "b18e09fd390714836455ceb57ba46091fcb31b2b3e8381f8c753109ef16bcc03",
+        "elapsedMs": 27999.8124
+      }
+    },
+    "gnb405-sparse": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "GNB",
+        "minItemLevel": 350,
+        "maxItemLevel": 480,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 405
+        },
+        "gcdChoices": [
+          2.45,
+          2.47,
+          2.5
+        ],
+        "minTenacity": 1050
+      },
+      "exactObjective": {
+        "numerator": "344026760673421875000",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/gnb405-sparse.json",
+        "recordSha256": "cdd9ef8d5619c1ce0ed2d1f4d9121a82a1b6e3db5d30702b36aa7487500680ba",
+        "elapsedMs": 173644.3563
+      }
+    },
+    "gnb625-free": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "GNB",
+        "minItemLevel": 580,
+        "maxItemLevel": 655,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 625
+        },
+        "minTenacity": 1750
+      },
+      "exactObjective": {
+        "numerator": "982807386401432162466",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/gnb625-free.json",
+        "recordSha256": "00e8b4c328d38d8049f18a32fa2e86970d54b065fc3360864a4f8099a797e0db",
+        "elapsedMs": 40938.9676
+      }
+    },
+    "war785-max": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "gcdChoices": [
+          2.46,
+          2.47,
+          2.48,
+          2.49,
+          2.5
+        ]
+      },
+      "exactObjective": {
+        "numerator": "2893895120429798031360",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3654,
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/war785-max.json",
+        "recordSha256": "1764f8a51832116723f9c7a8f80071aa1428aafc91c64c44d196d49cb76c5ea8",
+        "elapsedMs": 17108.9711
+      }
+    },
+    "war-free-max": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "damage"
+      },
+      "exactObjective": {
+        "numerator": "3021374998460221228800",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3696,
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/war-free-max.json",
+        "recordSha256": "65653de07e99e6aec0e55f857d9f6757a61d02ba207a97c232e989e2bb5b5e4e",
+        "elapsedMs": 9532.7767
+      }
+    },
+    "whm785-dense": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WHM",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "gcdChoices": [
+          2.41,
+          2.42,
+          2.43,
+          2.44,
+          2.45,
+          2.46,
+          2.47
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3819096566608426368000",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/whm785-dense.json",
+        "recordSha256": "c830e261c0b6b4c78396f18f07e484a6c59606e74847285a83d849df931bf0c8",
+        "elapsedMs": 2512.7366
+      }
+    },
+    "vpr735-sparse": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "VPR",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 735
+        },
+        "gcdChoices": [
+          2.04,
+          2.08,
+          2.12,
+          2.5
+        ]
+      },
+      "exactObjective": {
+        "numerator": "2692124059277952000000",
+        "denominator": "204"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/vpr735-sparse.json",
+        "recordSha256": "8271d35d9eb3b7657b10477a24969009eaae105fc4671fbac96ef0d9eac9d720",
+        "elapsedMs": 22472.9447
+      }
+    },
+    "blm80-relic": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BLM",
+        "minItemLevel": 500,
+        "maxItemLevel": 535,
+        "objective": "damage",
+        "sync": {
+          "kind": "jobLevel",
+          "value": 80
+        },
+        "gcdChoices": [
+          2.43,
+          2.45,
+          2.47
+        ],
+        "forcedGear": {
+          "weapon": 33471
+        }
+      },
+      "exactObjective": {
+        "numerator": "746385754427870400000",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/blm80-relic.json",
+        "recordSha256": "9d06b65a1790288a935954e88e9e2d8ad21303d42c498ab3589bacfc63279111",
+        "elapsedMs": 5718.0238
+      }
+    },
+    "rdm665-speed-window": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "RDM",
+        "minItemLevel": 580,
+        "maxItemLevel": 695,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 665
+        },
+        "speedMin": 940,
+        "speedMax": 1310
+      },
+      "exactObjective": {
+        "numerator": "1570400495502499584000",
+        "denominator": "234"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/baseline/rdm665-speed-window.json",
+        "recordSha256": "9eb50773adbf084e30e232a699211294fa6b060c3042425fdb5f5f4f6fe63846",
+        "elapsedMs": 14438.5775
+      }
+    },
+    "war-catalog-free": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "2987000793000000000000",
+        "denominator": "228"
+      },
+      "source": {
+        "method": "independent-integer-bound-and-exhaustive-enumeration",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/reference-split/war-catalog-free.certificate-128-4-6.json",
+        "recordSha256": "059a0e0956c355a1e568abc4eda994a7fff1219cbf6dc34e979edf7542c6a1f8",
+        "foodCount": 17,
+        "winningGcd": 2.28
+      }
+    },
+    "pld550-ten-speed": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 430,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 550
+        },
+        "speedMin": 570,
+        "minTenacity": 1220
+      },
+      "exactObjective": {
+        "numerator": "596472649664564211840",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "independent-integer-bound-and-exhaustive-enumeration",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/variable/reference-split/pld550-ten-speed.certificate-96-1-6.json",
+        "recordSha256": "69af856778b9785b7e98f694134c26d15204ed0dbe2a3ab23cfd905aaba62244",
+        "foodCount": 17,
+        "winningGcd": 2.47
+      }
+    },
+    "pld595-disjoint-ten": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 515,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 595
+        },
+        "gcdChoices": [
+          2.43,
+          2.48
+        ],
+        "minTenacity": 1580
+      },
+      "exactObjective": {
+        "numerator": "791910737145581015040",
+        "denominator": "243"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "record": ".tmp/round3-pressure/fixed-final-41/.tmp/single-pressure-bench/runs/20261121T222728396Z/suite.json",
+        "recordSha256": "b6ecdee54dfdc3b66303608e1cb95714ead351c6559f4b50c287b21dd9ff25e0",
+        "fixedGcdOptima": [
+          {
+            "caseId": "audit-pld595-pair-fixed-243",
+            "gcd": 2.43,
+            "exactObjective": {
+              "numerator": "791910737145581015040",
+              "denominator": "243"
+            },
+            "resultSha256": "487fe24659dbbbb4bf50156aa71a3efeef424fd304b08ae4739be4bf360f9072"
+          },
+          {
+            "caseId": "audit-pld595-pair-fixed-248",
+            "gcd": 2.48,
+            "exactObjective": {
+              "numerator": "806144903891131140000",
+              "denominator": "248"
+            },
+            "resultSha256": "8d0589467d3a8e2b8ba460eba004d5b423f921981677812e52309b12352f47b3"
+          }
+        ],
+        "winningGcd": 2.43
+      }
+    },
+    "pld585-disjoint-ten-control": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 505,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 585
+        },
+        "gcdChoices": [
+          2.42,
+          2.48
+        ],
+        "minTenacity": 1490
+      },
+      "exactObjective": {
+        "numerator": "755942463364600948800",
+        "denominator": "242"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "fixedGcdOptima": [
+          {
+            "caseId": "pld585-fixed-242",
+            "gcd": 2.42,
+            "exactObjective": {
+              "numerator": "755942463364600948800",
+              "denominator": "242"
+            },
+            "record": ".tmp/round3-pressure/fixed/pld585-fixed-certificate/pld585-fixed-242.certificate-96-1-6.json",
+            "recordSha256": "9c0a718a61e4e006be7ced5eb1aa89a5496daa113090c6dbdf3d39c44524fb08",
+            "witnessLogSha256": "5acd194eb0e7da1d9dcc8a7d0dd89c74f91fef971482b9268aa5b2342caa9bd6"
+          },
+          {
+            "caseId": "post-pld585-speed-gap-fixed-248",
+            "gcd": 2.48,
+            "exactObjective": {
+              "numerator": "770964610778539996500",
+              "denominator": "248"
+            },
+            "record": ".tmp/round3-pressure/fixed-final-41/.tmp/single-pressure-bench/runs/20261121T223639755Z/suite.json",
+            "recordSha256": "e6e01c621bd5777324de6cfae9922fcd733ad29ec2c9db807ffd5902620b3193",
+            "resultSha256": "66a8035eb7c67e7cba6b2ce83d4772aa062af627e3d54d3c6900c49e6349b95d"
+          }
+        ],
+        "winningGcd": 2.42
+      }
+    },
+    "drk555-disjoint-ten-control": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "DRK",
+        "minItemLevel": 480,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 555
+        },
+        "gcdChoices": [
+          2.43,
+          2.49
+        ],
+        "minTenacity": 1320
+      },
+      "exactObjective": {
+        "numerator": "615493651993405836000",
+        "denominator": "243"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "fixedGcdOptima": [
+          {
+            "caseId": "drk555-fixed-243",
+            "gcd": 2.43,
+            "exactObjective": {
+              "numerator": "615493651993405836000",
+              "denominator": "243"
+            },
+            "record": ".tmp/round3-pressure/fixed/drk555-fixed-certificate/drk555-fixed-243.certificate-96-4-6.json",
+            "recordSha256": "9726767e63925357f3fac92318dfb6a0c72143e64120ca160ffc736317941f65",
+            "witnessLogSha256": "db66fa93cc0a753abd640a57eb012a57c406dde205bc9ed8cfc29d1d8a2aa56d"
+          },
+          {
+            "caseId": "drk555-pair-fixed-249",
+            "gcd": 2.49,
+            "exactObjective": {
+              "numerator": "628192870873048230750",
+              "denominator": "249"
+            },
+            "measuredSearchMs": 3431.4614,
+            "record": ".tmp/round3-pressure/after585-holdout/source/.tmp/single-pressure-bench/runs/20261121T224903812Z/suite.json",
+            "recordSha256": "7eefec2eb89d98e6d4001a2e29c70900b13c09b62492cc40111a00c856aae05a",
+            "resultSha256": "159e7bcc10d9714afd675c467eaaebb54deb3ff8c8c332838037019d09993d85"
+          }
+        ],
+        "winningGcd": 2.43
+      }
+    },
+    "pld645-disjoint-ten": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 570,
+        "maxItemLevel": 775,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 645
+        },
+        "gcdChoices": [
+          2.4,
+          2.47
+        ],
+        "minTenacity": 1780
+      },
+      "exactObjective": {
+        "numerator": "1151877798827193084416",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "exact-max-over-fixed-gcd-optima",
+        "fixedGcdOptima": [
+          {
+            "caseId": "pld645-pair-fixed-240",
+            "gcd": 2.4,
+            "exactObjective": {
+              "numerator": "1129973258746656315810",
+              "denominator": "1"
+            },
+            "measuredSearchMs": 5759.3286,
+            "record": ".tmp/round3-pressure/after585-holdout/source/.tmp/single-pressure-bench/runs/20261121T225140705Z/suite.json",
+            "recordSha256": "f83cbfeac0dcba19eedd160a20f15623a9948f03c48a8fdd9bed2b5773fe180b",
+            "resultSha256": "2907cac038ac174c6c69c107a5f05ec8ac58e7bb0d6f0f3059d506575535e86f"
+          },
+          {
+            "caseId": "pld645-fixed-247",
+            "gcd": 2.47,
+            "exactObjective": {
+              "numerator": "1151877798827193084416",
+              "denominator": "1"
+            },
+            "record": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.certificate-96-1-6.json",
+            "recordSha256": "a83c644a19282041b0ebc6eed99db9a62bd3e300845cdd3817959978d9b61ca5",
+            "witnessLogSha256": "cb470c77943a2135350957c290aa79d649c9f0d44424285ac105e3c9018c6f60",
+            "enumeratedWitnesses": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.enumerated-witnesses.json",
+            "enumeratedWitnessesSha256": "edf7e963d73a4a2fcf50cdf20abd6ec2f0643dfbe07a8a2a3299ae8526ef7e44",
+            "originalRun": {
+              "record": ".tmp/round3-pressure/after585-holdout/source/.tmp/single-pressure-bench/runs/20261121T225140705Z/suite.json",
+              "recordSha256": "f83cbfeac0dcba19eedd160a20f15623a9948f03c48a8fdd9bed2b5773fe180b",
+              "caseId": "pld645-pair-fixed-247",
+              "timedOut": true,
+              "watchdogMs": 180000
+            }
+          }
+        ],
+        "winningGcd": 2.47
+      }
+    },
+    "gnb710-raw-speed-window": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "GNB",
+        "minItemLevel": 595,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 710
+        },
+        "speedMin": 790,
+        "speedMax": 1150,
+        "minTenacity": 2020
+      },
+      "exactObjective": {
+        "numerator": "1891092916005481361250",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "independent-integer-bound-and-exhaustive-enumeration",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/round3-pressure/fixed/gnb710-fixed-certificate/gnb710-raw-speed-window.certificate-128-4-6.json",
+        "recordSha256": "14d9d33f8fa4f96ef14b275c4c168aa5b5a06718ff642546941c854d3d68900a",
+        "foodCount": 17,
+        "winningGcd": 2.45
+      }
+    }
+  }
+}

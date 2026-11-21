@@ -1,11 +1,13 @@
 import type { RawFactorInterval } from "./single-gcd-signature-bound.ts";
+import { refinePricedBranch } from "./refine-priced-branch.ts";
+import { tightenPricedCoordinate } from "./priced-coordinate-support.ts";
 
 export type ProofChoice = { v: number[]; picks: [number, number][] };
 type PriceChoice = ProofChoice & { full: number; other: number; code?: string };
 type Window = { minTenacity: number; maxTenacity: number; minSpeed: number; maxSpeed: number; stride: number };
 type Layer = { support: Float64Array; window: Window; envelope: Float64Array[] };
 type State = { raw: number[]; other: number; path: string };
-type Budget = { setup: number; transitions: number; buckets?: number };
+type Budget = { setup: number; transitions: number; buckets?: number; refineFollowingBranches?: boolean };
 type Visit = (choices: ProofChoice[], values: number[], q: number) => void;
 type Spend = (kind: "setup" | "transitions" | "buckets", amount: number) => void;
 
@@ -21,6 +23,7 @@ const MAX_STATES = 250_000;
 const BUDGET = { setup: 1_500_000_000, transitions: 110_000_000, buckets: 400_000_000 };
 
 class Abandon extends Error {}
+class WindowLimit extends Error {}
 
 function coordinateMaximums(slots: readonly (readonly ProofChoice[])[], spend: Spend): number[] {
   const totals = new Array<number>(AXIS_COUNT).fill(0);
@@ -176,7 +179,7 @@ function prepareSuffix(
     const window = windowForSuffix(minimumFinal, maximumFinal, prefixMin, prefixMax, suffixMinimum, suffixMaximum);
     if (window.minTenacity > window.maxTenacity || window.minSpeed > window.maxSpeed) return;
     memoryCells += size(window);
-    if (memoryCells > MAX_CELLS) throw new Abandon();
+    if (memoryCells > MAX_CELLS) throw new WindowLimit();
     layouts.push({
       window, residualMinimum: OTHER_AXES.map(axis => suffixMinimum[axis]!),
       residualMaximum: OTHER_AXES.map(axis => suffixMaximum[axis]!),
@@ -247,6 +250,18 @@ export function enumeratePricedBranch(
   slots: readonly (readonly ProofChoice[])[], classes: readonly (readonly RawFactorInterval[])[], prices: readonly number[],
   minimumQ: () => number, budget: Budget, checkActive: () => void, visit: Visit,
 ): boolean {
+  if (!budget.refineFollowingBranches) {
+    const result = enumerate(slots, classes, prices, minimumQ, budget, checkActive, visit, false);
+    if (result !== "capacity-limit") return result;
+    budget.refineFollowingBranches = true;
+  }
+  return enumerate(slots, classes, prices, minimumQ, budget, checkActive, visit, true) === true;
+}
+
+function enumerate(
+  slots: readonly (readonly ProofChoice[])[], classes: readonly (readonly RawFactorInterval[])[], prices: readonly number[],
+  minimumQ: () => number, budget: Budget, checkActive: () => void, visit: Visit, refine: boolean,
+): boolean | "capacity-limit" {
   try {
     checkActive();
     if (slots.length === 0 || slots.length > MAX_GROUPS || slots.some(slot => slot.length === 0)) return false;
@@ -265,6 +280,18 @@ export function enumeratePricedBranch(
     const cutoffLimit = validatePrices(classes, prices, maxima);
     let cutoff = minimumQ();
     if (!Number.isSafeInteger(cutoff) || Math.abs(cutoff) > cutoffLimit) return false;
+    if (refine) {
+      const domain = refinePricedBranch(slots, classes, prices, cutoff, maxima, work => spend("setup", work));
+      if (!domain) return true;
+      ({ slots, classes } = domain);
+      for (let pass = 0; pass < 2; pass++) {
+        for (const axis of [SPEED, TENACITY, 4, 2, 5, 1, 0]) {
+          const supported = tightenPricedCoordinate(slots, classes, prices, cutoff, axis, work => spend("setup", work));
+          if (supported === undefined) return true;
+          if (supported) ({ slots, classes } = supported);
+        }
+      }
+    }
     const limits = classes.map(entries => entries.at(-1)!.max);
     const maxTenacity = limits[TENACITY]!, maxSpeed = limits[SPEED]!;
     const groups = priceChoices(slots, classes, prices, maxTenacity, maxSpeed, cutoff, spend);
@@ -337,7 +364,10 @@ export function enumeratePricedBranch(
             } else {
               const key = stateRaw.join(",");
               if (!next.has(key)) {
-                if (next.size >= MAX_STATES) return false;
+                if (next.size >= MAX_STATES) {
+                  spend("transitions", visited);
+                  return "capacity-limit";
+                }
                 next.set(key, { raw: [...stateRaw], other, path: state.path + choice.code! });
               }
             }
@@ -351,6 +381,7 @@ export function enumeratePricedBranch(
     checkActive();
     return true;
   } catch (error) {
+    if (error instanceof WindowLimit) return "capacity-limit";
     if (!(error instanceof Abandon)) throw error;
     return false;
   }

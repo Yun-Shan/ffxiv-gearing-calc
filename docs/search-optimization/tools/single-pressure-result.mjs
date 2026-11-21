@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
+import { assertOptimizationConfig } from "../../../src/domain/config-validation.ts";
 import { calculateFixedGearset } from "../../../src/domain/fixed-gearset.ts";
 import { calculationJobLevelFor, gearOptionsFor, slotsForJob } from "../../../src/domain/gear-options.ts";
 import { addStatsForJob } from "../../../src/domain/job-stats.ts";
@@ -10,7 +11,7 @@ import { forcedValueForSlot, makeGearCandidates } from "../../../src/domain/opti
 import { forcedMateriaCapacity, highestMateriaGrade, materiaAttributeStats, materiaForGrade } from "../../../src/domain/optimizer/candidates/materia-rules.ts";
 import { regularMateriaMelds } from "../../../src/domain/optimizer/candidates/materia-enumeration.ts";
 import { fixedCustomEquipmentMelds } from "../../../src/domain/custom-gear-parameters.ts";
-import { applyFood, calculateBaseStats, calculateEffects, concretizeGearStats, effectiveGearSyncLevel } from "../../../src/domain/rules.ts";
+import { applyFood, calculateBaseStats, calculateEffects, concretizeGearStats, effectiveGearSyncLevel, getSpeedStat } from "../../../src/domain/rules.ts";
 import { createIntegerDamageFactorEvaluator } from "../../../src/domain/search/equipped-effects.ts";
 import { forcedGearId } from "../../../src/domain/types.ts";
 
@@ -96,8 +97,28 @@ function nonzeroStats(stats) {
   return Object.fromEntries(Object.entries(stats).filter(([, value]) => value !== 0));
 }
 
-/** Recalculate the returned loadout outside the measured search interval. */
+export function assertPressureConfig(config, variablePressure = false) {
+  if (!variablePressure && (!Array.isArray(config?.gcdChoices) || config.gcdChoices.length !== 1)) {
+    throw new Error("单职业压力验收需要一个 GCD 档位");
+  }
+  assertOptimizationConfig(config);
+  if (variablePressure && config.gcdChoices?.length === 1) {
+    throw new Error("单职业多档或不限 GCD 压力验收需要至少两个 GCD 档位或省略档位列表");
+  }
+}
+
 export function checkSinglePressureResult(config, result) {
+  assertPressureConfig(config);
+  return checkPressureResult(config, result);
+}
+
+export function checkVariablePressureResult(config, result) {
+  assertPressureConfig(config, true);
+  return checkPressureResult(config, result);
+}
+
+/** Recalculate the returned loadout outside the measured search interval. */
+function checkPressureResult(config, result) {
   const food = checkSinglePressureFood(config, result.food);
   const level = calculationJobLevelFor(config);
   assert.equal(result.calculationLevel, level, "计算等级不满足指定同步");
@@ -129,8 +150,11 @@ export function checkSinglePressureResult(config, result) {
   const effects = calculateEffects({ stats, job: schema, level, weaponDamage: stats[weaponStat] ?? 0, clanIndex: config.clanIndex });
   assert.deepEqual(stats, result.stats);
   assert.deepEqual(effects, result.effects);
-  assert.equal(effects.gcd, config.gcdChoices[0], "GCD 不满足指定档位");
+  if (config.gcdChoices !== undefined) assert.ok(config.gcdChoices.includes(effects.gcd), "GCD 不满足指定档位");
   assert.equal(result.gcdTier, effects.gcd);
+  const speedStat = getSpeedStat(schema);
+  if (config.speedMin !== undefined) assert.ok(stats[speedStat] >= config.speedMin, `${speedStat} 不满足速度下限`);
+  if (config.speedMax !== undefined) assert.ok(stats[speedStat] <= config.speedMax, `${speedStat} 不满足速度上限`);
   if (config.minTenacity !== undefined) assert.ok(stats.TEN >= config.minTenacity);
   if (config.toughnessMinPercent !== undefined)
     assert.ok(Math.round(effects.tenMitigation * 1000) >= Math.round(config.toughnessMinPercent * 10));
@@ -138,7 +162,9 @@ export function checkSinglePressureResult(config, result) {
     assert.ok(Number.isSafeInteger(result.maximumTenacity), "最高坚韧结果缺少原始整数值");
     assert.equal(stats.TEN, result.maximumTenacity, "坚韧未达到证明的最大值");
   }
-  assert.equal(result.score, config.objective === "dps" ? effects.damage / effects.gcd : effects.damage);
+  const damagePerSecond = effects.damage / effects.gcd;
+  assert.equal(result.damagePerSecond, damagePerSecond);
+  assert.equal(result.score, config.objective === "dps" ? damagePerSecond : effects.damage);
 
   const total = attributeStats.map((stat) => (stats[stat] ?? 0) - (base[stat] ?? 0));
   const factors = createIntegerDamageFactorEvaluator(config.jobId, level, attributeIndex, config.clanIndex)(total);

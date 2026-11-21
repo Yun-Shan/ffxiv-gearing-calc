@@ -128,6 +128,10 @@ export const SINGLE_PRESSURE_CASES = [
   singleCase("war-sync345-wide-tenacity", "战士同步 345，选装下限改为 350，同条件范围对照", {
     ...warriorSync345,
   }, "control"),
+  singleCase("pld-345-320-795-246-p15", "骑士同步 345，选装 320–795，GCD 2.46，最低减伤 15%", {
+    ...archiveProductDefaults, jobId: "PLD", minItemLevel: 320,
+    sync: { kind: "itemLevel", value: 345 }, gcdChoices: [2.46], toughnessMinPercent: 15,
+  }),
   singleCase("war-sync375-medium-tenacity", "与 W15 同条件，搜索品级上限改为 415", {
     ...archiveProductWarrior, maxItemLevel: 415, toughnessMinPercent: 15,
   }),
@@ -145,11 +149,27 @@ export const SINGLE_PRESSURE_CASES = [
     ...archiveProductDefaults, jobId: "GNB", minItemLevel: 350, maxItemLevel: 480,
     sync: { kind: "itemLevel", value: 405 }, gcdChoices: [2.47], minTenacity: 1050,
   }),
+  singleCase("gnb-420-350-795-245-ten1000", "绝枪战士同步 420，选装 350–795，GCD 2.45，面板坚韧至少 1000，DPS", {
+    ...archiveProductDefaults, jobId: "GNB", minItemLevel: 350, objective: "dps",
+    sync: { kind: "itemLevel", value: 420 }, gcdChoices: [2.45], minTenacity: 1000,
+  }),
   singleCase("war-sync475-wide-integer-tenacity", "战士同步 475，固定 GCD 2.47 与原始坚韧下限，DPS", {
     ...warriorLevel80RawTenacity, sync: { kind: "itemLevel", value: 475 },
   }),
+  singleCase("drk-510-420-795-245-ten1235", "暗黑骑士同步 510，选装 420–795，GCD 2.45，面板坚韧至少 1235，DPS", {
+    ...archiveProductDefaults, jobId: "DRK", minItemLevel: 420, objective: "dps",
+    sync: { kind: "itemLevel", value: 510 }, gcdChoices: [2.45], minTenacity: 1235,
+  }),
   singleCase("war-sync530-wide-integer-tenacity", "与同步 475 的战士宽域只改变同步品级", {
     ...warriorLevel80RawTenacity, sync: { kind: "itemLevel", value: 530 },
+  }),
+  singleCase("drk-555-480-795-243-ten1320", "暗黑骑士同步 555，选装 480–795，GCD 2.43，面板坚韧至少 1320，DPS", {
+    jobId: "DRK", minItemLevel: 480, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 555 }, gcdChoices: [2.43], minTenacity: 1320,
+  }),
+  singleCase("pld-585-505-795-242-ten1490", "骑士同步 585，选装 505–795，GCD 2.42，面板坚韧至少 1490，DPS", {
+    jobId: "PLD", minItemLevel: 505, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 585 }, gcdChoices: [2.42], minTenacity: 1490,
   }),
   singleCase("pld-sync605-fixed-food-integer-tenacity", "骑士同步 605，固定圆蛤羹及等价原始坚韧门槛，DPS", {
     ...archiveProductPaladin, objective: "dps", foodId: 49248, minTenacity: 1825,
@@ -161,8 +181,20 @@ export const SINGLE_PRESSURE_CASES = [
   singleCase("pld-sync635-wide-tenacity", "与 P15 同条件，只将同步品级改为 635", {
     ...archiveProductPaladin, sync: { kind: "itemLevel", value: 635 }, toughnessMinPercent: 15,
   }),
+  singleCase("pld-645-570-775-247-ten1780", "骑士同步 645，选装 570–775，GCD 2.47，面板坚韧至少 1780，伤害期望", {
+    jobId: "PLD", minItemLevel: 570, maxItemLevel: 775, objective: "damage",
+    sync: { kind: "itemLevel", value: 645 }, gcdChoices: [2.47], minTenacity: 1780,
+  }),
+  singleCase("repair-mch-655-540-795-235", "机工士同步 655，选装 540–795，GCD 2.35，DPS", {
+    ...archiveProductDefaults, jobId: "MCH", minItemLevel: 540, objective: "dps",
+    sync: { kind: "itemLevel", value: 655 }, gcdChoices: [2.35],
+  }),
   singleCase("pld-sync660-wide-tenacity", "与 P15 同条件，只将同步品级改为 660", {
     ...archiveProductPaladin, sync: { kind: "itemLevel", value: 660 }, toughnessMinPercent: 15,
+  }),
+  singleCase("pld-680-540-795-244-ten2100", "骑士同步 680，选装 540–795，GCD 2.44，面板坚韧至少 2100", {
+    ...archiveProductDefaults, jobId: "PLD", minItemLevel: 540,
+    sync: { kind: "itemLevel", value: 680 }, gcdChoices: [2.44], minTenacity: 2100,
   }),
   singleCase("war-sync765-wide-max-tenacity", "战士同步 765，固定 GCD 2.47，求最高坚韧后优化伤害", {
     ...warriorLevel100MaximumTenacity, sync: { kind: "itemLevel", value: 765 },

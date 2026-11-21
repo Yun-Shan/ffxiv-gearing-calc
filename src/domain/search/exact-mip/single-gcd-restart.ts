@@ -2,6 +2,7 @@ import { applyFoodParameter } from "./attributes.ts";
 import type { GreedyMipStart } from "./initial-solution.ts";
 import type { prepareExactMipModel } from "./model-preparation.ts";
 import { makeSingleGcdHint } from "./single-gcd-hint.ts";
+import { ascendingSpeedDistance, variableGcdSpeedRanges } from "./single-gcd-speed-ranges.ts";
 import type { ExactMipOptions, FactorClass } from "./types.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
@@ -43,30 +44,37 @@ function shuffle(values: number[], random: () => number): void {
 /** Local search proposes a stronger seed. The caller validates it against the complete original model. */
 export function improveRestartedSingleGcdHint(
   options: ExactMipOptions, prepared: Prepared, start: GreedyMipStart, checkActive: () => void,
+  variableGcd = false,
 ): GreedyMipStart {
   const { model, groups } = prepared;
-  const gcd = model.gcdChoiceRanges[0];
   const candidateCount = options.slots.reduce((sum, slot) => sum + slot.length, 0);
-  if (options.constraints?.gcdChoices?.length !== 1 || options.constraints.maxToughnessMode ||
-    options.equipmentAttributeExtractor !== undefined || model.gcdChoiceRanges.length !== 1 || gcd === undefined ||
+  if (options.constraints?.maxToughnessMode || options.equipmentAttributeExtractor !== undefined ||
     options.foods.length === 0 || options.slots.length < 2 || candidateCount > MAX_CANDIDATES ||
     options.strategies?.factorReachability === "off" ||
     (options.strategies?.factorReachability !== "on" && candidateCount < 512)) return start;
+  if (!variableGcd && (options.constraints?.gcdChoices?.length !== 1 || model.gcdChoiceRanges.length !== 1)) return start;
+  const speedRanges = variableGcd
+    ? variableGcdSpeedRanges(options, model, prepared.speedAttribute, checkActive) : model.gcdChoiceRanges;
+  if (speedRanges?.[0] === undefined) return start;
 
   const axisByGroup = new Map([
     ["weapon", prepared.weaponAttribute], ["main", prepared.mainAttribute], ["det", prepared.detAttribute],
     ["ten", prepared.tenAttribute], ["crt", prepared.crtAttribute], ["dht", prepared.dhtAttribute],
     ["gcd", prepared.speedAttribute],
   ]);
-  const attributes = groups.map(group => axisByGroup.get(group.name));
-  if (attributes.length !== 7 || attributes.some(axis => axis === undefined) ||
-    new Set(attributes).size !== attributes.length || [...model.ranges.keys()].some(axis => !attributes.includes(axis)) ||
-    groups.some(group => group.classes.length === 0 ||
-      group.classes.some(entry => entry.auxiliary !== undefined || !Number.isSafeInteger(entry.q)))) return start;
+  const axes = groups.map(group => axisByGroup.get(group.name));
+  const definedAxes = axes.filter(axis => axis !== undefined);
+  if (groups.length !== axisByGroup.size || new Set(groups.map(group => group.name)).size !== groups.length ||
+    new Set(definedAxes).size !== definedAxes.length || [...model.ranges.keys()].some(axis => !definedAxes.includes(axis)) ||
+    groups.some(({ name, classes }, index) => !axisByGroup.has(name) || classes.length === 0 ||
+      (axes[index] === undefined && (!variableGcd || classes.length !== 1 || classes[0]!.min !== 0 || classes[0]!.max !== 0)) ||
+      classes.some(entry => entry.auxiliary !== undefined || !Number.isSafeInteger(entry.q)))) return start;
+  if (variableGcd && groups.some(({ classes }) => classes.some(({ min, max }, i) =>
+    !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 0 || min > max ||
+    (i > 0 && min <= classes[i - 1]!.max)))) return start;
   const scoreMagnitude = groups.reduce((sum, group) =>
     sum + group.classes.reduce((maximum, entry) => Math.max(maximum, Math.abs(entry.q)), 0), 0);
   if (!Number.isSafeInteger(scoreMagnitude)) return start;
-  const axes = attributes as number[];
   const initialFood = options.foods.indexOf(start.food!);
   const selectedIndexes = options.slots.map((slot, index) => slot.indexOf(start.selection[index]!));
   if (initialFood < 0 || selectedIndexes.includes(-1) || start.selection.some(item => item.resistanceAllocation?.length)) return start;
@@ -80,7 +88,7 @@ export function improveRestartedSingleGcdHint(
     if (model.fixedEquipmentAttributes[slotIndex]?.length !== slot.length || slot.length === 0) return start;
     for (const [candidateIndex, item] of slot.entries()) {
       const vector = model.fixedEquipmentAttributes[slotIndex]![candidateIndex]!;
-      const attributes = axes.map(axis => vector[axis]!);
+      const attributes = axes.map(axis => axis === undefined ? 0 : vector[axis]!);
       if (attributes.some(value => !Number.isSafeInteger(value) || value < 0)) return start;
       attributes.forEach((value, axis) => { maxima[axis] = Math.max(maxima[axis]!, value); });
       candidates.push({ attributes, itemId: item.itemId, unique: item.isUnique === true });
@@ -96,10 +104,11 @@ export function improveRestartedSingleGcdHint(
     for (const [index, axis] of axes.entries()) {
       checkActive();
       const group = groups[index]!;
-      const parameter = food.baseParams.find(entry => entry.baseParamId === options.attributeIds[axis]);
-      const range = model.ranges.get(axis);
-      const min = Math.max(range?.min ?? 0, axis === prepared.speedAttribute ? gcd.min : 0);
-      const max = Math.min(range?.max ?? Infinity, axis === prepared.speedAttribute ? gcd.max : Infinity);
+      const parameter = axis === undefined ? undefined : food.baseParams.find(entry => entry.baseParamId === options.attributeIds[axis]);
+      const range = axis === undefined ? undefined : model.ranges.get(axis);
+      const speedDistance = axis === prepared.speedAttribute ? ascendingSpeedDistance(speedRanges) : undefined;
+      const min = Math.max(0, range?.min ?? 0);
+      const max = range?.max ?? Infinity;
       const entries = rawMaximums[index]! + 1;
       const heuristic = new Float64Array(entries);
       const legal = new Float64Array(entries).fill(-Infinity);
@@ -109,7 +118,7 @@ export function improveRestartedSingleGcdHint(
         const value = parameter ? applyFoodParameter(raw, parameter) : raw;
         while (position + 1 < group.classes.length && value > group.classes[position]!.max) position++;
         const current = group.classes[position]!;
-        const violation = Math.max(0, min - value, value - max);
+        const violation = Math.max(speedDistance?.(value) ?? 0, min - value, value - max);
         // Interpolation and a penalty let a coordinate pass move through a
         // temporarily infeasible point. Only actual classes provide a score
         // for accepting a seed.
