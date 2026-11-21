@@ -139,3 +139,64 @@ test("all off still rejects cancelled searches and computes the full-domain high
   expect(result.maximumToughness).toBe(0);
   expect(result.statistics.solverRuns).toBeGreaterThan(1);
 });
+
+test("standalone fixed-tier preparation produces identical native models and hints across clock speeds", async () => {
+  const solve = vi.spyOn(highs, "solveIntegerModel");
+  let now = 0;
+  let step = 1;
+  vi.spyOn(performance, "now").mockImplementation(() => now += step);
+  const run = async () => {
+    solve.mockClear();
+    const options = fixture({ candidateUpperBound: "on", resourceBudgetCandidateBounds: "on", foodProductBound: "on" });
+    delete options.maxSearchMs;
+    options.constraints = { gcdChoices: [2.50] };
+    const result = (await findBestLoadoutExactMip(options, true))!;
+    const requests = solve.mock.calls.map(([request]) => {
+      expect(request.workLimitedPreparation).toBe(true);
+      expect(request.timeLimitMs).toBeUndefined();
+      return [request.variables, request.rows, request.objective, request.solutionHint];
+    });
+    expect(requests.length).toBeGreaterThan(0);
+    const { candidateUpperBound, resourceBudgetCandidateBound, foodProductBound, materiaFamilies } = result.statistics;
+    expect(candidateUpperBound).toBeDefined();
+    expect(resourceBudgetCandidateBound).toBeDefined();
+    return { requests, score: exactValue(options, result.selection, result.food),
+      candidateCount: candidateUpperBound?.candidatesAfter, supports: resourceBudgetCandidateBound?.supportCount,
+      foodWork: foodProductBound?.work, foodStatus: foodProductBound?.execution, familyPoints: materiaFamilies?.preparationPoints };
+  };
+  const first = await run();
+  step = 1_000_000;
+  expect(await run()).toEqual(first);
+});
+
+test("an explicit overall deadline still terminates a standalone fixed-tier search", async () => {
+  const options = fixture();
+  options.constraints = { gcdChoices: [2.50] };
+  options.maxSearchMs = 1;
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => ++now);
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("未完成最优性证明");
+});
+
+test.each(["cancel", "timeout"])("an empty speed domain still observes %s from its progress callback", async (action) => {
+  const options = fixture();
+  options.constraints = { gcdChoices: [2.50] };
+  options.gcdToSpeedRange = () => ({ min: 1, max: 1 });
+  let cancelled = false;
+  let now = 0;
+  options.isCancelled = () => cancelled;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  options.onSolverProgress = event => {
+    if (!event.model.endsWith("single_gcd_domain")) return;
+    if (action === "cancel") cancelled = true;
+    else now = options.maxSearchMs!;
+  };
+  vi.stubEnv("FFXIV_PROFILE_TIMING", "1");
+  try {
+    const result = findBestLoadoutExactMip(options, true);
+    if (action === "cancel") await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    else await expect(result).rejects.toThrow("未完成最优性证明");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

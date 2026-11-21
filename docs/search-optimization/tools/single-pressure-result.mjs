@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
+import { calculateFixedGearset } from "../../../src/domain/fixed-gearset.ts";
+import { calculationJobLevelFor, gearOptionsFor, slotsForJob } from "../../../src/domain/gear-options.ts";
+import { addStatsForJob } from "../../../src/domain/job-stats.ts";
+import { jobSchemas } from "../../../src/domain/jobs.ts";
+import { attributeIndex, attributeStats } from "../../../src/domain/optimizer/context.ts";
+import { foodsFor, foodStatsForJob } from "../../../src/domain/optimizer/candidates/foods.ts";
+import { forcedMateriaCapacity, highestMateriaGrade, materiaAttributeStats, materiaForGrade } from "../../../src/domain/optimizer/candidates/materia-rules.ts";
+import { applyFood, calculateBaseStats, calculateEffects, concretizeGearStats, effectiveGearSyncLevel } from "../../../src/domain/rules.ts";
+import { createIntegerDamageFactorEvaluator } from "../../../src/domain/search/equipped-effects.ts";
+import { forcedGearId } from "../../../src/domain/types.ts";
+
+function fixedEquipment({ id, slot, melds }, config, calculationLevel) {
+  const forced = config.forcedGear?.[slot];
+  const catalog = gearOptionsFor(config, slot).find((candidate) => candidate.id === id);
+  assert.ok(catalog, `装备 ${id} 超出已配置的候选范围`);
+  assert.equal(forcedGearId(forced) ?? id, id, `装备 ${id} 不满足强制装备限制`);
+  if (catalog.customParameters || catalog.resistanceWeaponAdjust) {
+    const baseStats = concretizeGearStats(catalog.stats, jobSchemas[config.jobId]);
+    const customStats = {};
+    for (const { stat, grade, value } of melds) {
+      assert.equal(grade, 0);
+      customStats[stat] = (customStats[stat] ?? baseStats[stat] ?? 0) + value;
+    }
+    if (forced && typeof forced === "object" && "customStats" in forced) {
+      for (const [stat, value] of Object.entries(forced.customStats))
+        assert.equal(customStats[stat] ?? baseStats[stat] ?? 0, value);
+    }
+    return { id, materias: [], customStats };
+  }
+
+  const fixedMelds = forced && typeof forced === "object" && "melds" in forced ? forced.melds : undefined;
+  const ordered = [...melds].sort(fixedMelds
+    ? (left, right) => left.slotIndex - right.slotIndex
+    : (left, right) => right.grade - left.grade);
+  const synced = effectiveGearSyncLevel(catalog, calculationLevel, config.sync) !== undefined;
+  assert.equal(ordered.length, synced ? 0 : forcedMateriaCapacity(catalog),
+    `装备 ${id} 的镶嵌孔数不符`);
+  const automaticStats = materiaAttributeStats(config.jobId);
+  const materias = ordered.map(({ stat, value, grade, slotIndex }, index) => {
+    const fixed = fixedMelds?.[index];
+    if (fixedMelds) assert.equal(slotIndex, index);
+    if (fixed) {
+      assert.deepEqual({ stat, value, grade }, { stat: fixed.stat, value: fixed.value, grade: fixed.grade });
+    } else {
+      assert.ok(automaticStats.includes(stat), `装备 ${id} 的魔晶石属性 ${stat} 不在自动候选中`);
+      assert.equal(grade, highestMateriaGrade(catalog.level, index <= catalog.materiaSlots));
+      assert.equal(value, materiaForGrade(stat, grade).value);
+    }
+    return [stat, grade];
+  });
+  return { id, materias };
+}
+
+export function checkSinglePressureFood(config, result) {
+  const candidate = foodsFor(config).find((food) =>
+    food.id === result.id && food.level === result.level &&
+    isDeepStrictEqual(food.stats, result.stats) && isDeepStrictEqual(food.statRates, result.statRates),
+  );
+  assert.ok(candidate, "食物不在搜索候选中");
+  return candidate;
+}
+
+function nonzeroStats(stats) {
+  return Object.fromEntries(Object.entries(stats).filter(([, value]) => value !== 0));
+}
+
+/** Recalculate the returned loadout outside the measured search interval. */
+export function checkSinglePressureResult(config, result) {
+  const food = checkSinglePressureFood(config, result.food);
+  const level = calculationJobLevelFor(config);
+  assert.equal(result.calculationLevel, level, "计算等级不满足指定同步");
+  const gear = [...result.gear];
+  assert.deepEqual(gear.map(({ slot }) => slot).sort(), slotsForJob(config.jobId).sort(), "配装槽位不符");
+  // The fixed input assigns its first and second rings in input order.
+  gear.sort((left, right) => Number(left.slot === "ring2") - Number(right.slot === "ring2"));
+  const fixed = calculateFixedGearset({
+    jobId: config.jobId,
+    jobLevel: config.sync?.kind === "jobLevel" ? config.sync.value : level,
+    sync: config.sync,
+    gears: gear.map((item) => fixedEquipment(item, config, level)),
+    foodId: result.food.id,
+  });
+  const returnedStats = new Map(gear.map(({ slot, finalStats }) => [slot, finalStats]));
+  for (const { id, slot, finalStats } of fixed.gear) {
+    // Custom parameter candidates and fixed input may store an explicit zero differently.
+    assert.deepEqual(nonzeroStats(returnedStats.get(slot)), nonzeroStats(finalStats),
+      `装备 ${id} 的最终属性与重算值不符`);
+  }
+  const schema = jobSchemas[config.jobId];
+  const base = calculateBaseStats(schema, level, config.clanIndex);
+  // The share input has no clan field. Reuse its physical gear validation, then
+  // apply the configured clan to the verified gear and food using domain rules.
+  const unbuffed = addStatsForJob(schema, base, ...fixed.gear.map(({ finalStats }) => finalStats));
+  const applicableFood = foodStatsForJob(food, config.jobId);
+  const stats = applyFood(unbuffed, applicableFood.stats, applicableFood.statRates);
+  const weaponStat = schema.mainStat === "INT" || schema.mainStat === "MND" ? "MDMG" : "PDMG";
+  const effects = calculateEffects({ stats, job: schema, level, weaponDamage: stats[weaponStat] ?? 0, clanIndex: config.clanIndex });
+  assert.deepEqual(stats, result.stats);
+  assert.deepEqual(effects, result.effects);
+  assert.equal(effects.gcd, config.gcdChoices[0], "GCD 不满足指定档位");
+  assert.equal(result.gcdTier, effects.gcd);
+  if (config.minTenacity !== undefined) assert.ok(stats.TEN >= config.minTenacity);
+  if (config.toughnessMinPercent !== undefined)
+    assert.ok(Math.round(effects.tenMitigation * 1000) >= Math.round(config.toughnessMinPercent * 10));
+  if (config.maximizeTenacity) {
+    assert.ok(Number.isSafeInteger(result.maximumTenacity), "最高坚韧结果缺少原始整数值");
+    assert.equal(stats.TEN, result.maximumTenacity, "坚韧未达到证明的最大值");
+  }
+  assert.equal(result.score, config.objective === "dps" ? effects.damage / effects.gcd : effects.damage);
+
+  const total = attributeStats.map((stat) => (stats[stat] ?? 0) - (base[stat] ?? 0));
+  const factors = createIntegerDamageFactorEvaluator(config.jobId, level, attributeIndex, config.clanIndex)(total);
+  assert.ok(factors);
+  assert.equal(factors.gcdCentiseconds, Math.round(effects.gcd * 100));
+  const numerator = [factors.weaponDamage, factors.mainStat, factors.determination, factors.tenacity,
+    factors.critical, factors.directHit].reduce((product, factor) => product * BigInt(factor), 1n);
+  const denominator = config.objective === "dps" ? BigInt(factors.gcdCentiseconds) : 1n;
+  assert.ok(numerator > 0n && denominator > 0n);
+  return {
+    exactObjective: { numerator: String(numerator), denominator: String(denominator) },
+    ...(config.maximizeTenacity ? { maximumTenacity: result.maximumTenacity } : {}),
+  };
+}

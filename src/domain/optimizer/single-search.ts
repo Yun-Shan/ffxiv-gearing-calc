@@ -35,7 +35,8 @@ export async function runOptimizationLocally(
   ) {
     return undefined;
   }
-  const result = await findBestLoadoutExactMip(prepared.options);
+  const singleGcd = config.gcdChoices?.length === 1;
+  const result = await findBestLoadoutExactMip(prepared.options, singleGcd);
   throwIfAborted(options.signal);
   options.onProgress?.("求解完成，正在还原并复核结果");
   if (result === undefined) return undefined;

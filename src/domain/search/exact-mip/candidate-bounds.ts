@@ -24,6 +24,30 @@ export type CandidateUpperBoundResult = {
   elapsedMs: number;
 };
 
+type CandidateBoundLimit = number | { maxWork: number };
+type CandidateBoundBudget = {
+  deterministic: boolean;
+  reserve: (work: number) => boolean;
+  deadlineReached: () => boolean;
+};
+
+function boundBudget(limit: CandidateBoundLimit): CandidateBoundBudget | undefined {
+  if (typeof limit === "number") {
+    return { deterministic: false, reserve: () => true, deadlineReached: () => performance.now() >= limit };
+  }
+  let remaining = limit.maxWork;
+  if (!Number.isSafeInteger(remaining) || remaining < 0) return undefined;
+  return {
+    deterministic: true,
+    deadlineReached: () => false,
+    reserve: work => {
+      if (!Number.isSafeInteger(work) || work < 0 || work > remaining) return false;
+      remaining -= work;
+      return true;
+    },
+  };
+}
+
 export function candidateUpperBoundAttributeIndexes(
   options: ExactMipOptions,
   model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
@@ -59,7 +83,19 @@ export function maximumFoodBonusTables(
   options: ExactMipOptions,
   model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
   attributeIndexes: readonly number[],
-  deadline: number,
+  limit: CandidateBoundLimit,
+  isCancelled: () => boolean,
+): Map<number, Float64Array> | undefined {
+  const budget = boundBudget(limit);
+  return budget === undefined || (budget.deterministic && isCancelled()) ? undefined
+    : buildMaximumFoodBonusTables(options, model, attributeIndexes, budget, isCancelled);
+}
+
+function buildMaximumFoodBonusTables(
+  options: ExactMipOptions,
+  model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
+  attributeIndexes: readonly number[],
+  budget: CandidateBoundBudget,
   isCancelled: () => boolean,
 ): Map<number, Float64Array> | undefined {
   const maxFoodEvaluations = 20_000_000;
@@ -71,6 +107,10 @@ export function maximumFoodBonusTables(
     const attributeId = options.attributeIds[attribute];
     if (!Number.isSafeInteger(maximumRaw) || maximumRaw! < 0 || attributeId === undefined ||
       maximumRaw! >= 2_000_000) return undefined;
+    const requiredEvaluations = (maximumRaw! + 1) * options.foods.length;
+    if (!Number.isSafeInteger(requiredEvaluations) || requiredEvaluations > maxFoodEvaluations - foodEvaluations ||
+      !budget.reserve(requiredEvaluations)) return undefined;
+    foodEvaluations += requiredEvaluations;
     const parameters = options.foods.map((food) => {
       const matches = food.baseParams.filter((param) => param.baseParamId === attributeId);
       if (matches.length > 1) return undefined;
@@ -88,14 +128,9 @@ export function maximumFoodBonusTables(
       }
     });
     if (parameters.some((parameter) => parameter === undefined)) return undefined;
-    const requiredEvaluations = (maximumRaw! + 1) * parameters.length;
-    if (!Number.isSafeInteger(requiredEvaluations) || requiredEvaluations > maxFoodEvaluations - foodEvaluations) {
-      return undefined;
-    }
-    foodEvaluations += requiredEvaluations;
     const table = new Float64Array(maximumRaw! + 1);
     for (let raw = 0; raw <= maximumRaw!; raw++) {
-      if ((raw & 1023) === 0 && (isCancelled() || performance.now() >= deadline)) return undefined;
+      if ((raw & 1023) === 0 && (isCancelled() || budget.deadlineReached())) return undefined;
       let maximumBonus = 0;
       for (const parameter of parameters) {
         if (parameter === null || parameter === undefined) continue;
@@ -129,7 +164,7 @@ export function pruneCandidatesByIncumbentUpperBound(
   factorEvaluator: IntegerDamageFactorEvaluator,
   useDps: boolean,
   incumbent: GreedyMipStart,
-  deadline: number,
+  limit: CandidateBoundLimit,
   isCancelled: () => boolean,
 ): CandidateUpperBoundResult | undefined {
   if (options.strategies?.candidateUpperBound === "off") return undefined;
@@ -137,6 +172,8 @@ export function pruneCandidatesByIncumbentUpperBound(
     options.equipmentAttributeExtractor !== undefined ||
     options.constraints?.maxToughnessMode === true ||
     incumbent.selection.length !== options.slots.length) return undefined;
+  const budget = boundBudget(limit);
+  if (budget === undefined || (budget.deterministic && isCancelled())) return undefined;
   const startedAt = performance.now();
   const incumbentAttributes = getAttributeVector(
     incumbent.selection,
@@ -149,7 +186,11 @@ export function pruneCandidatesByIncumbentUpperBound(
   if (!safeDamageFactors(incumbentFactors)) return undefined;
   const attributeIndexes = candidateUpperBoundAttributeIndexes(options, model);
   if (attributeIndexes === undefined) return undefined;
-  const foodBonusTables = maximumFoodBonusTables(options, model, attributeIndexes, deadline, isCancelled);
+  const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  const vectorCount = model.equipmentAttributes.reduce((sum, slot) => sum + slot.length, 0);
+  // Reserve the full maxima and per-candidate passes before producing a bound.
+  if (!budget.reserve((count + vectorCount) * attributeIndexes.length + count)) return undefined;
+  const foodBonusTables = buildMaximumFoodBonusTables(options, model, attributeIndexes, budget, isCancelled);
   if (foodBonusTables === undefined) return undefined;
 
   let maximumsProcessed = 0;
@@ -157,7 +198,7 @@ export function pruneCandidatesByIncumbentUpperBound(
     const maximums = new Array<number>(attributeIndexes.length).fill(0);
     for (const candidate of model.equipmentAttributes[slotIndex] ?? []) {
       if ((maximumsProcessed++ & 255) === 0 &&
-        (isCancelled() || performance.now() >= deadline)) return undefined;
+        (isCancelled() || budget.deadlineReached())) return undefined;
       for (let index = 0; index < attributeIndexes.length; index++) {
         const value = candidate[attributeIndexes[index]!]!;
         if (!Number.isSafeInteger(value)) return undefined;
@@ -188,7 +229,8 @@ export function pruneCandidatesByIncumbentUpperBound(
     candidatesBefore += slot.length;
     for (let candidateIndex = 0; candidateIndex < slot.length; candidateIndex++) {
       const candidate = slot[candidateIndex]!;
-      if ((processed++ & 63) === 0 && (isCancelled() || performance.now() >= deadline)) {
+      if ((processed++ & 63) === 0 && (isCancelled() || budget.deadlineReached())) {
+        if (budget.deterministic) return undefined;
         kept.push(...slot.slice(candidateIndex));
         break;
       }
@@ -233,6 +275,7 @@ export function pruneCandidatesByIncumbentUpperBound(
     prunedSlots.push(kept);
     candidateUpperFactorsBySlot.push(upperFactorsByCandidate);
   }
+  if (budget.deterministic && isCancelled()) return undefined;
   return {
     slots: prunedSlots,
     candidateUpperFactorsBySlot,
@@ -263,7 +306,7 @@ export function prepareResourceBudgetCandidateBounds(
   model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
   groups: readonly FactorGroup[],
   resourceAttributeIndexes: ReadonlyMap<string, number | undefined>,
-  deadline: number,
+  limit: CandidateBoundLimit,
   isCancelled: () => boolean,
   includeAllCandidates = false,
 ): ResourceBudgetCandidateBoundResult | undefined {
@@ -271,6 +314,8 @@ export function prepareResourceBudgetCandidateBounds(
   const mode = options.strategies?.resourceBudgetCandidateBounds;
   const profile = mode === "off" ? "disabled" : mode === "on" ? "weighted" : options.resourceBudgetCandidateProfile ?? "default";
   if (profile === "disabled") return undefined;
+  const workLimit = boundBudget(limit);
+  if (workLimit === undefined || (workLimit.deterministic && isCancelled())) return undefined;
   includeAllCandidates ||= mode === "on";
   const resourceAxes = (["main", "weapon", "det", "ten", "crt", "dht", "gcd"] as const).flatMap((name) => {
     const attribute = resourceAttributeIndexes.get(name);
@@ -285,12 +330,24 @@ export function prepareResourceBudgetCandidateBounds(
       !ranges.some(({ min, max }) => equipment.itemLevel! >= min && equipment.itemLevel! <= max);
   };
   const includeCandidate = (equipment: EquipInfo) => includeAllCandidates || outsidePriorRanges(equipment);
+  const totalCandidates = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  const candidateFilterWork = totalCandidates * (1 + (options.candidateItemLevelRanges?.length ?? 0));
+  if (!workLimit.reserve(candidateFilterWork)) return undefined;
   let candidateCount = 0;
+  let scanned = 0;
   for (const slot of options.slots) for (const equipment of slot) {
+    if (workLimit.deterministic && (scanned++ & 255) === 0 && isCancelled()) return undefined;
     if (includeCandidate(equipment)) candidateCount++;
   }
   if (!Number.isSafeInteger(candidateCount) || candidateCount === 0) return undefined;
 
+  const classCount = groups.reduce((sum, group) => sum + group.classes.length, 0);
+  // There are at most as many support slopes as input classes. The hull
+  // builder also sorts and scans the complete input before testing its limit.
+  const sortPasses = Math.max(1, (classCount - 1).toString(2).length);
+  const envelopeWork = (maxWork: number) =>
+    classCount * (1 + sortPasses) + Math.min(maxWork, classCount * classCount);
+  if (!workLimit.reserve(envelopeWork(250_000))) return undefined;
   const bluAdditionMaximum = options.job === "BLU"
     ? Math.max(0, ...(groups.find((group) => group.name === "main")?.classes
       .map((factorClass) => factorClass.auxiliary ?? 0) ?? [0]))
@@ -307,7 +364,12 @@ export function prepareResourceBudgetCandidateBounds(
   }));
   const budget = prepareFactorResourceBudgetUpperBound(pricedGroups, { maxWork: 250_000 });
   if (budget === undefined) return undefined;
-  if (candidateCount * budget.supportCount > 500_000) return undefined;
+  const baseQueryWork = candidateCount * budget.supportCount;
+  const foodWork = resourceAxes.length * options.foods.reduce((sum, food) => sum + 1 + food.baseParams.length, 0);
+  const equipmentWork = totalCandidates * (1 + resourceAxes.length);
+  if (baseQueryWork > 500_000 ||
+    !workLimit.reserve(baseQueryWork + candidateFilterWork + foodWork + equipmentWork)) return undefined;
+  if (workLimit.deterministic && isCancelled()) return undefined;
 
   const maximumFoodResource = Math.max(0, ...options.foods.map((food) => {
     let total = 0;
@@ -330,7 +392,8 @@ export function prepareResourceBudgetCandidateBounds(
     const vectors = model.equipmentAttributes[slotIndex];
     const candidates = options.slots[slotIndex]!;
     if (vectors === undefined || vectors.length !== candidates.length) return undefined;
-    const resources = vectors.map((vector) => {
+    const resources = vectors.map((vector, candidateIndex) => {
+      if (workLimit.deterministic && (candidateIndex & 255) === 0 && isCancelled()) return undefined;
       let total = 0;
       for (const [, attribute] of resourceAxes) {
         const value = vector[attribute];
@@ -371,10 +434,10 @@ export function prepareResourceBudgetCandidateBounds(
       .map((weights) => [weights.join(":"), weights] as const))];
     uniquePriceVectors.splice(0, uniquePriceVectors.length,
       ...uniquePriceVectors.filter(([key]) => key !== allOnes.join(":")));
-    let remainingQueryWork = 500_000 - candidateCount * budget.supportCount;
+    let remainingQueryWork = 500_000 - baseQueryWork;
     for (const [, weights] of uniquePriceVectors) {
       if (isCancelled()) return undefined;
-      if (performance.now() >= deadline) break;
+      if (workLimit.deadlineReached() || !workLimit.reserve(envelopeWork(50_000))) break;
       const pricedGroups = groups.map((group) => {
         const axisIndex = axes.findIndex((name) => name === group.name);
         const weight = axisIndex < 0 ? 0 : weights[axisIndex]!;
@@ -393,6 +456,7 @@ export function prepareResourceBudgetCandidateBounds(
       if (weightedBudget === undefined) continue;
       const queryWork = candidateCount * weightedBudget.supportCount;
       if (!Number.isSafeInteger(queryWork) || queryWork > remainingQueryWork) continue;
+      if (!workLimit.reserve(queryWork + foodWork + equipmentWork)) break;
 
       const weightedFoodMaximum = Math.max(0, ...options.foods.map((food) => {
         let total = 0;
@@ -415,11 +479,16 @@ export function prepareResourceBudgetCandidateBounds(
       const weightedResourcesBySlot: number[][] = [];
       const weightedSlotMaximums: number[] = [];
       let validWeightedResources = true;
+      let interrupted = false;
       for (let slotIndex = 0; slotIndex < options.slots.length; slotIndex++) {
         const vectors = model.equipmentAttributes[slotIndex];
         const candidates = options.slots[slotIndex]!;
         if (vectors === undefined || vectors.length !== candidates.length) return undefined;
-        const resources = vectors.map((vector) => {
+        const resources = vectors.map((vector, candidateIndex) => {
+          if (interrupted || (workLimit.deterministic && (candidateIndex & 255) === 0 && isCancelled())) {
+            interrupted = true;
+            return undefined;
+          }
           let total = 0;
           for (let axisIndex = 0; axisIndex < resourceAxes.length; axisIndex++) {
             const [, attribute] = resourceAxes[axisIndex]!;
@@ -434,6 +503,7 @@ export function prepareResourceBudgetCandidateBounds(
           }
           return total;
         });
+        if (interrupted) return undefined;
         if (resources.length === 0) return undefined;
         if (resources.some((value) => value === undefined)) {
           validWeightedResources = false;
@@ -462,13 +532,13 @@ export function prepareResourceBudgetCandidateBounds(
   const bySlot: Map<EquipInfo, bigint>[] = [];
   let found = 0;
   for (let slotIndex = 0; slotIndex < options.slots.length; slotIndex++) {
-    if (isCancelled() || performance.now() >= deadline) return undefined;
+    if (isCancelled() || workLimit.deadlineReached()) return undefined;
     const candidates = options.slots[slotIndex]!;
     const outside = new Map<EquipInfo, bigint>();
     const otherGearMaximum = maximumGearResource - slotMaximums[slotIndex]!;
     if (!Number.isSafeInteger(otherGearMaximum) || otherGearMaximum < 0) return undefined;
     for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-      if ((candidateIndex & 31) === 0 && (isCancelled() || performance.now() >= deadline)) return undefined;
+      if ((candidateIndex & 31) === 0 && (isCancelled() || workLimit.deadlineReached())) return undefined;
       const equipment = candidates[candidateIndex]!;
       if (!includeCandidate(equipment)) continue;
       const candidateResource = resourcesBySlot[slotIndex]![candidateIndex]!;
@@ -494,7 +564,7 @@ export function prepareResourceBudgetCandidateBounds(
     }
     bySlot.push(outside);
   }
-  if (performance.now() >= deadline || isCancelled()) return undefined;
+  if (workLimit.deadlineReached() || isCancelled()) return undefined;
   return {
     bySlot,
     budget,

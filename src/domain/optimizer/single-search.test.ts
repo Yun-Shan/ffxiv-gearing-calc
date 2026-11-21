@@ -94,8 +94,13 @@ describe("single-search coordination", () => {
     const originalOptions = structuredClone(prepared.options);
     await runOptimizationLocally(profile);
 
-    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options);
+    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, false);
     expect(prepared.options).toEqual(originalOptions);
+  });
+
+  it("marks a standalone search with one explicitly selected GCD", async () => {
+    await runOptimizationLocally({ ...brdProfile, gcdChoices: [2.5] });
+    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true);
   });
 
   it("returns before solving when prepared gear or food candidates are empty", async () => {

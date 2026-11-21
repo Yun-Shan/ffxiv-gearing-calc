@@ -163,7 +163,7 @@ export async function solveIntegerModel(
   const materiaObserver = request.onMateriaFamilyProjection;
   request = { ...request, onMateriaFamilyProjection: (statistics) => { materiaStatistics = statistics; materiaObserver?.(statistics); } };
   checkRequest();
-  const materia = prepareMateriaFamilyProjection(request);
+  const materia = prepareMateriaFamilyProjection(request, request.workLimitedPreparation ? { maxMs: Infinity } : undefined);
   checkRequest();
   request = materia?.request ?? request;
   const materiaPreparationMs = performance.now() - callStartedAt;

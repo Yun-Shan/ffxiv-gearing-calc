@@ -64,6 +64,8 @@ export type ExactMipSearchStatistics = {
   signatureBandChecks: number;
   signatureBandElapsedMs: number;
   signatureBandProof: boolean;
+  /** Original factor classes excluded from the fixed-GCD proof band by integer bounds. */
+  singleGcdBandClassesRemoved?: number;
   variables: number;
   constraints: number;
   reachableFactorClassesRemoved?: number;

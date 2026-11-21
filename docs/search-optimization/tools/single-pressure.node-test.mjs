@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { SINGLE_PRESSURE_CASES } from "./single-pressure-cases.mjs";
+import SINGLE_PRESSURE_BASELINE from "./single-pressure-baseline.json" with { type: "json" };
+import ACCEPTANCE_BASELINE from "./acceptance-baseline.json" with { type: "json" };
+
+const runner = fileURLToPath(new URL("./run-acceptance.mjs", import.meta.url));
+
+test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-second target", () => {
+  const lines = execFileSync(process.execPath, [runner, "--single-pressure", "--list"], { encoding: "utf8" })
+    .trim().split(/\r?\n/);
+  const ids = lines.map((line) => line.split(" | ")[0]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids, SINGLE_PRESSURE_CASES.map(({ id }) => id));
+  for (const [index, { singleConfig, jobs }] of SINGLE_PRESSURE_CASES.entries()) {
+    assert.deepEqual(jobs, [singleConfig.jobId]);
+    assert.equal(singleConfig.gcdChoices.length, 1);
+    assert.ok(singleConfig.gcdChoices[0] > 0);
+    assert.equal(singleConfig.speedMin, undefined);
+    assert.equal(singleConfig.speedMax, undefined);
+    assert.ok(lines[index].includes(` | GCD=${singleConfig.gcdChoices[0].toFixed(2)} |`));
+    assert.ok(lines[index].endsWith(" | target=60000ms"));
+  }
+});
+
+test("the existing acceptance suite retains its historical scenario list and targets", () => {
+  const lines = execFileSync(process.execPath, [runner, "--job-count", "1", "--list"], { encoding: "utf8" })
+    .trim().split(/\r?\n/);
+  assert.deepEqual(lines.map((line) => line.split(" | ")[0]), [
+    "single-blm-sync735-730-795-damage", "single-brd-unsynced-770-795-dps", "custom-b",
+  ]);
+  assert.ok(lines.every((line) => line.endsWith(" | target=30000ms")));
+});
+
+test("the single pressure entry rejects a request with more than one GCD tier", () => {
+  const singleRunner = fileURLToPath(new URL("./run-single.mjs", import.meta.url));
+  const config = { ...SINGLE_PRESSURE_CASES[0].singleConfig, gcdChoices: [2.47, 2.50] };
+  const child = spawnSync(process.execPath, [singleRunner], {
+    encoding: "utf8",
+    env: { ...process.env, DATA_TEST_SINGLE_PRESSURE_CONFIG: JSON.stringify(config), FFXIV_SEARCH_STRATEGIES: "{}" },
+  });
+  assert.equal(child.status, 1);
+  assert.match(child.stderr, /需要一个 GCD 档位/);
+});
+
+test("the checked-in reference binds complete objectives and raw tenacity to the selected inputs", () => {
+  assert.match(SINGLE_PRESSURE_BASELINE.dataSha256, /^[a-f0-9]{64}$/);
+  for (const { id, singleConfig } of SINGLE_PRESSURE_CASES) {
+    const baseline = SINGLE_PRESSURE_BASELINE.cases[id];
+    const exact = baseline?.exactObjective ?? ACCEPTANCE_BASELINE.cases[id]?.exact.single;
+    assert.match(exact?.numerator, /^[1-9][0-9]*$/);
+    assert.equal(Number(exact.denominator),
+      singleConfig.objective === "dps" ? Math.round(singleConfig.gcdChoices[0] * 100) : 1);
+    if (baseline) assert.deepEqual(baseline.config, singleConfig);
+    if (singleConfig.maximizeTenacity) assert.ok(Number.isSafeInteger(baseline?.maximumTenacity));
+  }
+});
+
+test("a food outside the automatic pool and a mismatched food variant fail auditing", async () => {
+  globalThis.__FFXIV_GENERATED_DATA_BINARY__ = new Uint8Array(await readFile(
+    new URL("../../../src/data/generated-data.bin", import.meta.url),
+  ));
+  const [{ foods }, { foodsFor }, { checkSinglePressureFood }] = await Promise.all([
+    import("../../../src/domain/data.ts"),
+    import("../../../src/domain/optimizer/candidates/foods.ts"),
+    import("./single-pressure-result.mjs"),
+  ]);
+  const { singleConfig } = SINGLE_PRESSURE_CASES[0];
+  const selectable = foodsFor(singleConfig);
+  const excluded = foods.find(({ id }) => !selectable.some((candidate) => candidate.id === id));
+  assert.ok(excluded);
+  assert.throws(() => checkSinglePressureFood(singleConfig, excluded), /食物不在搜索候选中/);
+  checkSinglePressureFood({ ...singleConfig, foodId: excluded.id }, excluded);
+  const [food] = selectable;
+  assert.ok(food);
+  checkSinglePressureFood(singleConfig, food);
+  assert.throws(() => checkSinglePressureFood(singleConfig, {
+    ...food, stats: { ...food.stats, VIT: (food.stats.VIT ?? 0) + 1 },
+  }), /食物不在搜索候选中/);
+});
+
+test("packing fewer melds cannot be hidden by changing returned equipment metadata", async () => {
+  globalThis.__FFXIV_GENERATED_DATA_BINARY__ = new Uint8Array(await readFile(
+    new URL("../../../src/data/generated-data.bin", import.meta.url),
+  ));
+  const [{ calculateFixedGearset }, { gearOptionsFor }, { makeGearCandidates }, { checkSinglePressureResult }] =
+    await Promise.all([
+      import("../../../src/domain/fixed-gearset.ts"),
+      import("../../../src/domain/gear-options.ts"),
+      import("../../../src/domain/optimizer/candidates/gear-candidates.ts"),
+      import("./single-pressure-result.mjs"),
+    ]);
+  const config = {
+    jobId: "BRD", minItemLevel: 500, maxItemLevel: 525, sync: { kind: "itemLevel", value: 525 },
+    clanIndex: 0, gcdChoices: [2.50], maximizeTenacity: false, objective: "damage", foodId: 49240,
+  };
+  const equipment = { weapon: 33486, head: 32738, body: 32878, hands: 32740, legs: 32741, feet: 32742,
+    earrings: 34137, necklace: 34142, bracelet: 31885, ring: 34152, ring2: 34152 };
+  const gears = Object.entries(equipment).map(([slot, id]) => {
+    const item = gearOptionsFor(config, slot).find((candidate) => candidate.id === id);
+    assert.ok(item);
+    const variant = makeGearCandidates(item, slot, config, new Map()).find(({ gear }) =>
+      gear.melds.every(({ stat }) => stat !== "SKS"));
+    assert.ok(variant);
+    const materias = [...variant.gear.melds].sort((left, right) => right.grade - left.grade)
+      .map(({ stat, grade }) => [stat, grade]);
+    return { id, materias };
+  });
+  function calculate(gears) {
+    const fixed = calculateFixedGearset({ jobId: config.jobId, jobLevel: 80, sync: config.sync,
+      gears, foodId: config.foodId });
+    return { ...fixed, score: fixed.damagePerPotency, gcdTier: fixed.effects.gcd };
+  }
+  const valid = calculate(gears);
+  checkSinglePressureResult(config, valid);
+
+  const ringIndex = Object.keys(equipment).indexOf("ring");
+  assert.equal(gears[ringIndex].materias.length, 5);
+  const forged = calculate(gears.with(ringIndex, { id: equipment.ring, materias: [] }));
+  forged.gear = forged.gear.map((item) => item.slot === "ring"
+    ? { ...item, materiaSlots: 0, materiaAdvanced: false }
+    : item);
+  assert.equal(forged.gcdTier, valid.gcdTier);
+  assert.throws(() => checkSinglePressureResult(config, forged), /34152.*镶嵌/);
+
+  const incorrectAttributes = { ...valid, gear: valid.gear.map((item) => item.slot === "ring"
+    ? { ...item, finalStats: { ...item.finalStats, DET: (item.finalStats.DET ?? 0) + 1 } }
+    : item) };
+  assert.throws(() => checkSinglePressureResult(config, incorrectAttributes), /34152.*属性/);
+});
+
+test("a preflight data mismatch produces a failed JSON and Markdown report", async () => {
+  const preload = `
+    import fs from "node:fs/promises";
+    import { syncBuiltinESMExports } from "node:module";
+    const readFile = fs.readFile;
+    let dataReads = 0;
+    fs.readFile = async (source, ...options) => {
+      const contents = await readFile(source, ...options);
+      return typeof source === "string" && source.endsWith("generated-data.bin") && ++dataReads > 1
+        ? Buffer.concat([contents, Buffer.from([0])])
+        : contents;
+    };
+    syncBuiltinESMExports();
+  `;
+  const { id } = SINGLE_PRESSURE_CASES[0];
+  const child = spawnSync(process.execPath, [
+    `--import=data:text/javascript,${encodeURIComponent(preload)}`,
+    runner, "--single-pressure", "--case", id,
+  ], { encoding: "utf8", timeout: 20_000 });
+  assert.equal(child.status, 1, child.stderr);
+  const location = child.stdout.match(/搜索性能验收记录：([^\r\n]+)/)?.[1];
+  assert.ok(location, child.stderr);
+  const repository = new URL("../../../", import.meta.url);
+  const suite = JSON.parse(await readFile(new URL(`${location}/suite.json`, repository), "utf8"));
+  assert.equal(suite.passed, false);
+  assert.equal(suite.cases[0].childStarted, false);
+  assert.equal(suite.cases[0].runtimeInputIntegrity.status, "skipped-preflight-mismatch");
+  const markdown = await readFile(new URL(`${location}/suite.md`, repository), "utf8");
+  assert.ok(markdown.includes(`| ${id} | 未完成 | 未完成 | 无结果 | 未完成 | 无可比参考 |`));
+});

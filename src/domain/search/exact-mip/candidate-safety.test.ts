@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { Stat } from "../../types.ts";
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import {
@@ -136,6 +136,31 @@ test("incumbent candidate pruning retains every exact optimum in a complete smal
   ).toBeUndefined();
 });
 
+test("candidate work budgets preserve the same certified cuts across different clock advances", () => {
+  const options = fixture();
+  const model = buildLinearAttributeModel(options)!;
+  const incumbent = { hint: new Map<string, number>(), selection: options.slots.map(slot => slot[0]!), food: undefined };
+  const coordinateCount = candidateUpperBoundAttributeIndexes(options, model)!.length;
+  const candidateCount = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  const work = candidateCount * (2 * coordinateCount + 1);
+  const run = (maxWork: number, cancelled = () => false) => pruneCandidatesByIncumbentUpperBound(
+    options, model, factorEvaluator, false, incumbent, { maxWork }, cancelled,
+  );
+  const first = run(work);
+  expect(first?.candidatesAfter).toBeLessThan(candidateCount);
+  const clock = vi.spyOn(performance, "now").mockImplementationOnce(() => 0).mockImplementation(() => 10 ** 9);
+  try {
+    const second = run(work);
+    expect(second?.slots).toEqual(first?.slots);
+    expect(second?.candidateUpperFactorsBySlot).toEqual(first?.candidateUpperFactorsBySlot);
+    expect(run(work - 1)).toBeUndefined();
+    expect(run(-1)).toBeUndefined();
+    expect(run(work, () => true)).toBeUndefined();
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 test.each(["balanced", "compact"] as const)(
   "%s resource rows preserve every feasible assignment",
   async (profile) => {
@@ -234,6 +259,9 @@ test("food upper tables use every food and fail conservatively for ambiguous par
   expect(
     maximumFoodBonusTables(options, model, [1], -Infinity, () => false),
   ).toBeUndefined();
+  const foodWork = (model.rawMaximums[1]! + 1) * options.foods.length;
+  expect(maximumFoodBonusTables(options, model, [1], { maxWork: foodWork }, () => false)?.get(1)).toEqual(table);
+  expect(maximumFoodBonusTables(options, model, [1], { maxWork: foodWork - 1 }, () => false)).toBeUndefined();
   options.foods = [
     { ...food, baseParams: [...food.baseParams, ...food.baseParams] },
   ];
