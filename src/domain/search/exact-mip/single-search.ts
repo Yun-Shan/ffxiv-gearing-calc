@@ -45,6 +45,7 @@ import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
 import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
+import { DETAILED_PRICE_CANDIDATES } from "./single-gcd-price-projection.ts";
 import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
 import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
@@ -276,6 +277,7 @@ export async function findBestLoadoutExactMip(
       if (supportFirst) projectedDomain = await applyProjection(
         projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive, initialMipStart, !singleGcd),
       );
+      let priceDomainSize = count(modelOptions.slots);
       let pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
       if (singleGcd && !supportFirst) {
         // If pricing already cut much of the domain, go directly to the
@@ -285,11 +287,17 @@ export async function findBestLoadoutExactMip(
           const support = projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive, initialMipStart);
           if (await applyProjection(support)) {
             projectedDomain = true;
+            priceDomainSize = count(modelOptions.slots);
             pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive);
           }
         }
       }
-      projectedDomain = await applyProjection(pricedProjection) || projectedDomain;
+      if (await applyProjection(pricedProjection)) {
+        projectedDomain = true;
+        if (priceDomainSize > DETAILED_PRICE_CANDIDATES && count(modelOptions.slots) <= DETAILED_PRICE_CANDIDATES) {
+          await applyProjection(await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd));
+        }
+      }
     }
     if (integerEnumerationEnabled) {
       let certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared,

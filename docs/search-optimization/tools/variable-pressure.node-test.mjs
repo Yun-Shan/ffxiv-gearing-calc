@@ -11,6 +11,16 @@ import FIXED_BASELINE from "./single-pressure-baseline.json" with { type: "json"
 const repository = new URL("../../../", import.meta.url);
 const runner = fileURLToPath(new URL("./run-acceptance.mjs", import.meta.url));
 const singleRunner = fileURLToPath(new URL("./run-single.mjs", import.meta.url));
+const testRunsRoot = (process.env.FFXIV_ACCEPTANCE_TEST_ROOT ?? ".tmp/search-acceptance-tests").replaceAll("\\", "/");
+const isolatedRunsPreload = `
+  import path from "node:path";
+  const join = path.join;
+  path.join = (...parts) => {
+    const joined = join(...parts);
+    return joined === join(process.cwd(), ".tmp", "variable-pressure-bench", "runs")
+      ? join(process.cwd(), process.env.FFXIV_ACCEPTANCE_TEST_ROOT ?? ".tmp/search-acceptance-tests", "variable-runs") : joined;
+  };
+`;
 const bytes = await readFile(new URL("src/data/generated-data.bin", repository));
 const sha256 = (input) => createHash("sha256").update(input).digest("hex");
 globalThis.__FFXIV_GENERATED_DATA_BINARY__ = new Uint8Array(bytes);
@@ -24,16 +34,16 @@ const [{ checkSinglePressureResult, checkVariablePressureResult, assertPressureC
 
 const configFor = (id) => VARIABLE_PRESSURE_CASES.find((item) => item.id === id).singleConfig;
 
-test("the variable matrix lists 19 real configurations and has an independent 180-second target", () => {
+test("the variable matrix lists 25 real configurations at a 60-second target", () => {
   const list = (...args) => execFileSync(process.execPath, [runner, "--variable-pressure", "--list", ...args], {
     encoding: "utf8",
   }).trim().split(/\r?\n/);
   const lines = list();
   const ids = lines.map((line) => line.split(" | ")[0]);
-  assert.equal(ids.length, 19);
-  assert.equal(new Set(ids).size, 19);
+  assert.equal(ids.length, 25);
+  assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, VARIABLE_PRESSURE_CASES.map(({ id }) => id));
-  assert.ok(lines.every((line) => line.endsWith(" | target=180000ms")));
+  assert.ok(lines.every((line) => line.endsWith(" | target=60000ms")));
   for (const { singleConfig, jobs } of VARIABLE_PRESSURE_CASES) {
     assert.deepEqual(jobs, [singleConfig.jobId]);
     assertPressureConfig(singleConfig, true);
@@ -48,8 +58,15 @@ test("the variable matrix lists 19 real configurations and has an independent 18
   assert.match(list("--case", "pld645-disjoint-ten")[0], /570-775 sync645.*damage \| GCD=2\.40,2\.47 \| 坚韧≥1780/);
   assert.match(list("--case", "drk555-disjoint-ten-control")[0], /480-795 sync555.*dps \| GCD=2\.43,2\.49 \| 坚韧≥1320/);
   assert.match(list("--case", "gnb710-raw-speed-window")[0], /595-795 sync710.*damage \| GCD=不限 \| 速度=790–1150 \| 坚韧≥2020/);
+  assert.match(lines[ids.indexOf("war-i765-speed-ten2750")], /715-795 sync765.*dps \| GCD=不限 \| 速度=528–1049 \| 坚韧≥2750/);
+  assert.match(lines[ids.indexOf("pld-i345-multi-p15")], /320-795 sync345.*dps \| GCD=2\.42,2\.44,2\.46,2\.48 \| 减伤≥15%/);
+  assert.match(lines[ids.indexOf("drk-i790-any-ten2900")], /760-790 sync790.*dps \| GCD=不限 \| 坚韧≥2900/);
+  assert.match(lines[ids.indexOf("brd-i795-speed")], /765-795 sync795.*dps \| GCD=不限 \| 速度=1982–2067/);
+  assert.match(lines[ids.indexOf("gnb705-window")], /590-795 sync705.*damage \| GCD=不限 \| 速度=820–1120 \| 坚韧≥1940/);
+  assert.match(lines[ids.indexOf("drk-615-window-ten1590")], /535-785 sync615.*dps \| GCD=不限 \| 速度=640–1070 \| 坚韧≥1590/);
   assert.deepEqual(list("--job-count", "1", "--strategy", "speed-constrained").map((line) => line.split(" | ")[0]),
-    ["rdm665-speed-window", "pld550-ten-speed", "gnb710-raw-speed-window"]);
+    ["rdm665-speed-window", "pld550-ten-speed", "gnb710-raw-speed-window", "war-i765-speed-ten2750", "brd-i795-speed",
+      "gnb705-window", "drk-615-window-ten1590"]);
   for (const flag of ["--single-pressure", "--archive-pressure"]) {
     const child = spawnSync(process.execPath, [runner, "--variable-pressure", flag, "--list"], { encoding: "utf8" });
     assert.equal(child.status, 1);
@@ -184,6 +201,7 @@ test("frozen baselines bind exact inputs and two-tier objectives are the exact m
 
 test("variable reports bind the same-input suite reference and preserve a preflight failure", async () => {
   const preload = `
+    ${isolatedRunsPreload}
     import fs from "node:fs/promises";
     import { syncBuiltinESMExports } from "node:module";
     const readFile = fs.readFile;
@@ -203,8 +221,8 @@ test("variable reports bind the same-input suite reference and preserve a prefli
     options: { variablePressure: true }, gameData: { sha256: BASELINE.dataSha256 },
     cases: [{ id, scenario: { singleConfig: config, inputSha256 }, exactObjective, resultPassed: true }],
   };
-  await mkdir(new URL(".tmp/variable-pressure-bench/", repository), { recursive: true });
-  const dir = await mkdtemp(fileURLToPath(new URL(".tmp/variable-pressure-bench/test-reference-", repository)));
+  await mkdir(new URL(`${testRunsRoot}/`, repository), { recursive: true });
+  const dir = await mkdtemp(fileURLToPath(new URL(`${testRunsRoot}/test-reference-`, repository)));
   const referencePath = `${dir}/suite.json`;
   const run = () => spawnSync(process.execPath, [
     `--import=data:text/javascript,${encodeURIComponent(preload)}`,
@@ -215,15 +233,19 @@ test("variable reports bind the same-input suite reference and preserve a prefli
   const child = run();
   assert.equal(child.status, 1, child.stderr);
   const location = child.stdout.match(/搜索性能验收记录：([^\r\n]+)/)?.[1];
-  assert.match(location, /^\.tmp\/variable-pressure-bench\/runs\//);
+  assert.ok(location.startsWith(`${testRunsRoot}/variable-runs/`), location);
   const readReport = (name) => readFile(new URL(`${location}/${name}`, repository), "utf8");
   const suite = JSON.parse(await readReport("suite.json"));
   const [record] = suite.cases;
   assert.equal(suite.options.variablePressure, true);
-  assert.equal(suite.options.targetMsPerJob, 180_000);
+  assert.equal(suite.options.targetMsPerJob, 60_000);
   assert.equal(suite.passed, false);
   assert.equal(record.childStarted, false);
   assert.equal(record.resultPassed, false);
+  assert.equal(record.scenario.optimizationTargetMs, 60_000);
+  assert.deepEqual(record.optimizationTarget, {
+    status: "incomplete", label: "未完成", met: false, actualMs: null, targetMs: 60_000, gapMs: null,
+  });
   assert.equal(record.scenario.inputSha256, inputSha256);
   assert.deepEqual(record.scenario.expected, { exactObjective, source: { record: referencePath, sha256: sha256(json) } });
   assert.equal(record.execution.parentWatchdogTimeoutMs, 210_000);
@@ -233,7 +255,7 @@ test("variable reports bind the same-input suite reference and preserve a prefli
     const source = suite.strategySources.find(({ path }) => path.endsWith(`/${name}`));
     assert.equal(source.sha256, sha256(await readReport(source.snapshot)));
   }
-  assert.match(await readReport("suite.md"), /180 秒目标达标 0\/1/);
+  assert.match(await readReport("suite.md"), /60 秒目标达标 0\/1/);
   assert.ok((await readReport("suite.md")).includes(`| ${id} | 未完成 | 未完成 | 无结果 | 未完成 | 未比较 |`));
 
   reference.cases[0].scenario.inputSha256 = "0".repeat(64);
@@ -243,6 +265,7 @@ test("variable reports bind the same-input suite reference and preserve a prefli
 
 test("a missing exact reference prevents variable acceptance before search", () => {
   const preload = `
+    ${isolatedRunsPreload}
     import fs from "node:fs/promises";
     import { syncBuiltinESMExports } from "node:module";
     const readFile = fs.readFile;

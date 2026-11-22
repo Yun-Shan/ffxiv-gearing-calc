@@ -206,4 +206,12 @@ export const SINGLE_PRESSURE_CASES = [
     ...archiveProductDefaults, jobId: "GNB", minItemLevel: 740, sync: { kind: "itemLevel", value: 785 },
     gcdChoices: [2.45], objective: "dps", minTenacity: 1800, clanIndex: 9,
   }),
+  singleCase("pld-i795-fixed-ten2800", "骑士同步 795，选装 90–795，GCD 2.43，面板坚韧至少 2800", {
+    ...archiveProductDefaults, jobId: "PLD", minItemLevel: 90, sync: { kind: "itemLevel", value: 795 },
+    gcdChoices: [2.43], minTenacity: 2800,
+  }),
+  singleCase("pld-i535-auto-relic-fixed-p15", "骑士同步 535，选装 90–795，GCD 2.47，最低减伤 15%，只锁定义军主手", {
+    ...archiveProductDefaults, jobId: "PLD", minItemLevel: 90, sync: { kind: "itemLevel", value: 535 },
+    gcdChoices: [2.47], toughnessMinPercent: 15, forcedGear: { weapon: 33462 },
+  }),
 ];

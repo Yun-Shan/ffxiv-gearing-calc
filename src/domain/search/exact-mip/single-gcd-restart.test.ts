@@ -99,6 +99,23 @@ test("refuses a stronger guide score when all perturbed loadouts violate a hard 
   expect(improveRestartedSingleGcdHint(options, prepared, start, () => {}, true)).toBe(start);
 });
 
+test("reuses lookup entries for matching food effects while distinguishing every food parameter", async () => {
+  const { options, initial, improved } = fixture();
+  options.slots = options.slots.map((slot, index) => index === 2 ? slot.slice(0, 4) : slot);
+  const parameter = { baseParamId: 7, multiplier: 1.05, maxValue: 1, baseValue: 11 };
+  const speedFoods = [
+    { ...parameter, multiplier: 1.04 }, { ...parameter, maxValue: 0 }, { ...parameter, baseValue: 0 }, parameter,
+  ].map((effect, index) => ({ ...speedFood, itemId: 110 + index, key: `speed-${index}`, baseParams: [effect] }));
+  options.foods = [plain, { ...plain, itemId: 109, key: "other-plain" }, ...speedFoods];
+  const { prepared, start } = await prepare(options, initial);
+  // The unique tables fit within 5,000 entries while duplicating them per food exceeds the cap.
+  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {}, true, false, 4_500)).toBe(start);
+  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true, false, 5_000);
+  expect(next.selection).toEqual(improved);
+  expect(next.food).toBe(speedFoods.at(-1));
+  expect(next.hint.get(prepared.model.foodVariables.at(-1)!)).toBe(1);
+});
+
 test("restarts depend on the input and propagate search interruption", async () => {
   const { options, initial } = fixture();
   const { prepared, start } = await prepare(options, initial);
@@ -124,6 +141,9 @@ test("keeps the seed when the lookup exceeds its memory bound or highest tenacit
     fixedEquipmentAttributes: [[Array(7).fill(500_000)], ...prepared.model.fixedEquipmentAttributes.slice(1)],
   } };
   expect(improveRestartedSingleGcdHint(options, oversized, start, () => {}, true)).toBe(start);
+  const missingClasses = { ...prepared, groups: prepared.groups.map(group =>
+    group.name === "det" ? { ...group, classes: [] } : group) };
+  expect(improveRestartedSingleGcdHint(options, missingClasses, start, () => {}, true)).toBe(start);
   expect(improveRestartedSingleGcdHint({
     ...options, constraints: { gcdChoices: [2.5], maxToughnessMode: true },
   }, prepared, start, () => {}, true)).toBe(start);

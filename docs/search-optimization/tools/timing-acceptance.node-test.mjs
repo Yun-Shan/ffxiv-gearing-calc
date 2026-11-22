@@ -26,6 +26,12 @@ check("optimization target is independent and includes equality", () => {
   assert.equal(evaluateOptimizationTarget(60_000, 60_000).status, "met");
   assert.equal(evaluateOptimizationTarget(60_001, 60_000).status, "missed");
   assert.equal(evaluateOptimizationTarget(null, 60_000).status, "incomplete");
+  assert.equal(evaluateOptimizationTarget(90_000, 90_000).status, "met");
+  assert.equal(evaluateOptimizationTarget(90_001, 90_000).status, "missed");
+  assert.equal(compareHistoricalTiming({ actualMs: 60_000, ...history }).status, "regression");
+  assert.equal(evaluateOptimizationTarget(60_000, 60_000).met, true);
+  assert.equal(compareHistoricalTiming({ actualMs: 5_000, ...history }).passed, true);
+  assert.equal(evaluateOptimizationTarget(5_000, 4_999).met, false);
 });
 
 check("at or below the historical best is successful optimization", () => {

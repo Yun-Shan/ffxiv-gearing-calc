@@ -97,15 +97,38 @@ export function improveRestartedSingleGcdHint(
     maxima.forEach((value, axis) => { rawMaximums[axis] += value; });
     choices.push(candidates);
   }
-  const lookupSize = options.foods.length * 2 * rawMaximums.reduce((sum, value) => sum + value + 1, 0);
+  const foodLookupReferences = 2 * options.foods.length * axes.length;
+  if (!Number.isSafeInteger(foodLookupReferences) || foodLookupReferences > maxLookupEntries) return start;
+  // Within an axis the tables differ only by the parameters passed to applyFoodParameter.
+  const effectsByFood = options.foods.map(food => {
+    checkActive();
+    return axes.map(axis => {
+      const parameter = axis === undefined ? undefined : food.baseParams.find(entry => entry.baseParamId === options.attributeIds[axis]);
+      const key = parameter === undefined ? "" : `${parameter.multiplier}:${parameter.maxValue}:${parameter.baseValue ?? 0}`;
+      return { parameter, key };
+    });
+  });
+  let lookupSize = 0;
+  for (const [index, maximum] of rawMaximums.entries()) {
+    const distinctEffects = new Set(effectsByFood.map(effects => effects[index]!.key));
+    lookupSize += 2 * (maximum + 1) * distinctEffects.size;
+  }
   if (!Number.isSafeInteger(lookupSize) || lookupSize > maxLookupEntries) return start;
-  const scores: Scoring[] = options.foods.map(food => {
+  const tablesByAxis = axes.map(() => new Map<string, { guide: Float64Array; exact: Float64Array }>());
+  const scores: Scoring[] = effectsByFood.map(effects => {
     const guide: Float64Array[] = [];
     const exact: Float64Array[] = [];
     for (const [index, axis] of axes.entries()) {
       checkActive();
+      const { parameter, key } = effects[index]!;
+      const tables = tablesByAxis[index]!;
+      const existing = tables.get(key);
+      if (existing !== undefined) {
+        guide.push(existing.guide);
+        exact.push(existing.exact);
+        continue;
+      }
       const group = groups[index]!;
-      const parameter = axis === undefined ? undefined : food.baseParams.find(entry => entry.baseParamId === options.attributeIds[axis]);
       const range = axis === undefined ? undefined : model.ranges.get(axis);
       const speedDistance = axis === prepared.speedAttribute ? ascendingSpeedDistance(speedRanges) : undefined;
       const min = Math.max(0, range?.min ?? 0);
@@ -126,6 +149,7 @@ export function improveRestartedSingleGcdHint(
         heuristic[raw] = guideScore(group.classes, position, value) - violation * HARD_RANGE_PENALTY;
         if (violation === 0 && value >= current.min && value <= current.max) legal[raw] = current.q;
       }
+      tables.set(key, { guide: heuristic, exact: legal });
       guide.push(heuristic);
       exact.push(legal);
     }

@@ -656,6 +656,209 @@
         "foodCount": 17,
         "winningGcd": 2.45
       }
+    },
+    "war-i765-speed-ten2750": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 765
+        },
+        "speedMin": 528,
+        "speedMax": 1049,
+        "minTenacity": 2750,
+        "objective": "dps",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "2581347030724934147808",
+        "denominator": "242"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "501bdc4f31d22dd1cb5b0787b413d898ac242f64",
+        "record": ".tmp/single-pressure-followup/bench/runs/baseline-2026-11-22T13-30-50-198Z/war-i765-speed-ten2750/result.json",
+        "recordSha256": "8833e5a1cfbe5cb2eca7d0b846de6c8262a2fcabe14c5940c4702cdc5a4ac06a",
+        "elapsedMs": 74641.4276,
+        "winningGcd": 2.42
+      }
+    },
+    "pld-i345-multi-p15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 320,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "gcdChoices": [
+          2.42,
+          2.44,
+          2.46,
+          2.48
+        ],
+        "toughnessMinPercent": 15,
+        "objective": "dps",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "282041917489481082960",
+        "denominator": "242"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "501bdc4f31d22dd1cb5b0787b413d898ac242f64",
+        "record": ".tmp/single-pressure-followup/bench/runs/baseline-2026-11-22T13-30-50-198Z/pld-i345-multi-p15/result.json",
+        "recordSha256": "93a41d574b8abb79c3152e7fb22151d9410494a6afb9c192227074d68c808357",
+        "elapsedMs": 90857.0177,
+        "winningGcd": 2.42
+      }
+    },
+    "drk-i790-any-ten2900": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "DRK",
+        "minItemLevel": 760,
+        "maxItemLevel": 790,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 790
+        },
+        "minTenacity": 2900,
+        "objective": "dps",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "3062409133967678880000",
+        "denominator": "242"
+      },
+      "source": {
+        "method": "independent-integer-bound-and-exhaustive-enumeration",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/single-pressure-followup/bench/drk-certificate/drk-i790-any-ten2900.certificate-128-4-6.json",
+        "recordSha256": "4d9ed3a250a29aaadbecf5abb0ba9a10248b08179b4698fe1fd3b91a14372777",
+        "witnessLogSha256": "a6004e22962b060663c905e10bdc3ee6bd8b8e703ac1b06a996181387e072722",
+        "enumeratedWitnesses": ".tmp/single-pressure-followup/bench/drk-certificate/drk-i790-any-ten2900.enumerated-witnesses.json",
+        "enumeratedWitnessesSha256": "1b316aeec3f239fdae7b2b1b10f25b479e7ee83ac2978f454c592e1f7bcd4e98",
+        "foodCount": 17,
+        "winningGcd": 2.42
+      }
+    },
+    "brd-i795-speed": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BRD",
+        "minItemLevel": 765,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "speedMin": 1982,
+        "speedMax": 2067,
+        "objective": "dps",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "3853836434936217600000",
+        "denominator": "231"
+      },
+      "source": {
+        "method": "independent-integer-bound-and-exhaustive-enumeration",
+        "commit": "9bed4b04f4315aa424ad9ab3f3ef8e433beb3b37",
+        "record": ".tmp/single-pressure-followup/bench/brd-certificate/brd-i795-speed.certificate-128-4-6.json",
+        "recordSha256": "bed118387e4de4542b7b2bdca134f53db1ea3445a734381318c4d33f3d24e690",
+        "witnessLogSha256": "8ce10eae267c96d8bac03c74214f0e3626e48163db160d19e3ee41ab0156b4d3",
+        "enumeratedWitnesses": ".tmp/single-pressure-followup/bench/brd-certificate/brd-i795-speed.enumerated-witnesses.json",
+        "enumeratedWitnessesSha256": "c4a6758bb59319aeb4a5c9a779e14ecbf254017f1d9a32e5ce7e23bc65b865f6",
+        "foodCount": 17,
+        "winningGcd": 2.31
+      }
+    },
+    "gnb705-window": {
+      "config": {
+        "jobId": "GNB",
+        "minItemLevel": 590,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 705
+        },
+        "minTenacity": 1940,
+        "speedMin": 820,
+        "speedMax": 1120
+      },
+      "exactObjective": {
+        "numerator": "1730941275152247900000",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "archived-complete-search",
+        "record": ".tmp/round3-pressure/after645-holdout/release/gnb705-window.json",
+        "recordSha256": "2526946c69a3e8347bf9a77d7fc6910628d9156e2ec921560e40780318083864",
+        "elapsedMs": 76665.1185,
+        "winningGcd": 2.45
+      }
+    },
+    "drk-615-window-ten1590": {
+      "config": {
+        "clanIndex": 0,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "maximizeTenacity": false,
+        "jobId": "DRK",
+        "minItemLevel": 535,
+        "maxItemLevel": 785,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 615
+        },
+        "speedMin": 640,
+        "speedMax": 1070,
+        "minTenacity": 1590,
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "918201055898790864000",
+        "denominator": "238"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "501bdc4f31d22dd1cb5b0787b413d898ac242f64",
+        "record": ".tmp/single-pressure-followup/bench/runs/drk615-main-2026-11-22T14-05-42-281Z/drk-615-window-ten1590/result.json",
+        "recordSha256": "609a362335cfb45d582084581fcfc8461653a214fc4e8e7c6c0647742874eb35",
+        "resultSha256": "88c28d376b30c246d55b4b6114675407b1855e7df4ee5c6af2e3b0529cad135a",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 69598.7703,
+        "winningGcd": 2.38
+      }
     }
   }
 }

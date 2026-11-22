@@ -27,15 +27,13 @@ const VARIABLE_PRESSURE_RUNS_ROOT = path.join(ROOT, ".tmp", "variable-pressure-b
 const DEFAULT_TIMEOUT_MS = 300_000;
 const CHILD_HEAP_CAP_MIB = 2_560;
 const TARGET_MS_PER_JOB = 30_000;
-const SINGLE_PRESSURE_TARGET_MS = 60_000;
-const VARIABLE_PRESSURE_TARGET_MS = 180_000;
+const SINGLE_JOB_TARGET_MS = 60_000;
 let interruptedSignal = null;
 let activeChild;
 let forceTerminationTimer;
 
 function optimizationTargetMs(caseItem) {
-  if (caseItem.variablePressure) return VARIABLE_PRESSURE_TARGET_MS;
-  return caseItem.singleConfig ? SINGLE_PRESSURE_TARGET_MS : caseItem.jobs.length * TARGET_MS_PER_JOB;
+  return caseItem.jobs.length === 1 ? SINGLE_JOB_TARGET_MS : caseItem.jobs.length * TARGET_MS_PER_JOB;
 }
 
 function handleRunnerSignal(signal) {
@@ -299,11 +297,11 @@ function printUsage() {
   --timeout-ms N|unlimited                每案最长运行时间，默认 ${DEFAULT_TIMEOUT_MS}
   --single-pressure                       运行固定单档 GCD 单职业压力矩阵，目标 60 秒
   --archive-pressure                      复跑归档中的固定单档 GCD 单职业场景，目标 60 秒
-  --variable-pressure                     运行单职业多档或不限 GCD 压力矩阵，目标 180 秒
+  --variable-pressure                     运行单职业多档或不限 GCD 压力矩阵，目标 60 秒
   --reference FILE                        与对应单职业压力矩阵的 suite.json 逐案比较精确目标
   --help                                  显示帮助
 
-优化目标为每职业 30 秒。已有九轮历史的场景另行检查耗时劣化。
+优化目标为单职业 60 秒，联合搜索 30 秒 × 职业数。已有九轮历史的场景另行检查耗时劣化。
 
 标签示例：single、joint、job-count-2、sync、unsynced、shared-equipment、
 unshared-equipment、shared-food、independent-food、gcd-constrained、objective-dps、mip。
@@ -905,6 +903,8 @@ async function runChild(caseItem, runDir, timeoutMs, inputIntegrityBaseline, sea
         changedPaths: afterChangedPaths,
       },
     ];
+    const targetMs = optimizationTargetMs(caseItem);
+    const optimizationTarget = evaluateOptimizationTarget(null, targetMs);
     const record = {
       id: caseItem.id,
       title: caseItem.title,
@@ -917,6 +917,10 @@ async function runChild(caseItem, runDir, timeoutMs, inputIntegrityBaseline, sea
       timedOut: false,
       spawnError: null,
       measuredSearchMs: null,
+      optimizationTarget,
+      optimizationTargetMs: targetMs,
+      optimizationTargetMet: optimizationTarget.met,
+      optimizationTargetGapMs: optimizationTarget.gapMs,
       historicalFastestMs: caseItem.historyMs ?? null,
       historyLabel: caseItem.historyLabel ?? "最新已知耗时基线",
       historySource: caseItem.historySource,
@@ -1411,7 +1415,7 @@ function renderMarkdown(suite) {
     `- 输入完整性基线：${suite.inputIntegrityBaseline.strategySources.length} 个策略文件和 generated-data.bin SHA-256；每案启动前与结束后重新计算并和基线比较。`,
     "- 联合场景独立基线来自 acceptance-baseline.json，本次九轮已按完整输入与原独立分母逐职复核。",
     `- Node：${suite.runtime.node.version}（${suite.runtime.platform}/${suite.runtime.architecture}）；CPU：${suite.runtime.cpu.model ?? "unknown"}，逻辑核心 ${suite.runtime.cpu.logicalCoreCount}；物理内存 ${suite.runtime.memoryBytes.total} bytes。`,
-    `- 优化时限：${TARGET_MS_PER_JOB / 1_000} 秒 × 职业数；达标 ${outcomes.optimizationTarget.met}，超时 ${outcomes.optimizationTarget.missed}，未完成 ${outcomes.optimizationTarget.incomplete}。`,
+    `- 优化时限：单职业 ${suite.options.singleJobTargetMs / 1_000} 秒，联合 ${suite.options.targetMsPerJob / 1_000} 秒 × 职业数；达标 ${outcomes.optimizationTarget.met}，超时 ${outcomes.optimizationTarget.missed}，未完成 ${outcomes.optimizationTarget.incomplete}。`,
     `- 历史耗时：优化成功 ${history.optimized}；优化成功（提示）${history["optimized-with-warning"]}；耗时无影响 ${history["no-impact"]}；劣化 ${history.regression}；无法比较 ${history.unavailable}。`,
     `- 结果与证明：合法 ${outcomes.resultPassed}/${outcomes.cases}；综合通过 ${outcomes.accepted}/${outcomes.cases}。低于历史结果门槛、证明不完整或输入完整性失败均判为非法。`,
     "- 计时范围：领域搜索入口至完整结果返回前，直接读取 statistics.elapsedMs；当前 22 案均与同口径九轮基准比较。",
@@ -1511,7 +1515,8 @@ async function main() {
             : { singlePressure: true, ...(options.archivePressure && { archivePressure: true }) }),
           reference: options.reference ?? null, targetMsPerJob: optimizationTargetMs(selected[0]),
         }
-        : { targetMsPerJob: TARGET_MS_PER_JOB, historicalComparisonRule: "historical-best-vs-nine-round-average-and-range" }),
+        : { targetMsPerJob: TARGET_MS_PER_JOB, singleJobTargetMs: SINGLE_JOB_TARGET_MS,
+          historicalComparisonRule: "historical-best-vs-nine-round-average-and-range" }),
     },
     gameData,
     runtime,

@@ -147,6 +147,37 @@ test("uses the selected weapon's verified total allocation row and falls back to
   expect(box?.slotMasks).toEqual([Uint8Array.of(1, 1)]);
 });
 
+test("removes adjustable choices outside the retained raw primary intervals and keeps a joint boundary", async () => {
+  const adjustable = (id: number, weapon: number, main: number): EquipInfo => ({
+    ...gear(id, [weapon, main, 0, 0, 0, 0, 4]),
+    resistanceWeaponAdjust: { stats: ["DET"], maxEachStat: 3, maxTotalStats: 3 },
+  });
+  const slots = [
+    [adjustable(1, 4, 8), adjustable(2, 7, 8), adjustable(3, 11, 8), adjustable(4, 9, 3),
+      gear(5, [9, 9, 0, 0, 0, 0, 4]), gear(6, [4, 8, 0, 0, 0, 0, 4])],
+    [gear(7, [0, 0, 0, 0, 0, 0, 0]), gear(8, [2, 1, 0, 0, 0, 0, 0])],
+  ];
+  const boost = food(10, [11, 12].map(baseParamId => ({ baseParamId, multiplier: 1.5, maxValue: 1 })));
+  const { options, prepared } = fixture(slots, [food(9), boost]);
+  for (const axis of [0, 1]) {
+    const group = prepared.groups[axis]!;
+    group.classes = [{ ...group.classes[0]!, min: 10, max: 10 }];
+  }
+  prepared.groups.reverse();
+  const proposal = vi.spyOn(solver, "linearPriceProposal").mockResolvedValue(new Array(7).fill(0));
+  const projected = await projectSingleGcdPrices(options, prepared, 0, checkActive);
+  expect(projected?.slotMasks).toEqual([Uint8Array.of(0, 1, 0, 0, 1, 1), Uint8Array.of(1, 1)]);
+  expect(projected?.foodMask).toEqual(Uint8Array.of(1, 1));
+  expect(getAttributeVector([slots[0]![1]!, slots[1]![1]!], boost, attributes, undefined, options.statIndexes)
+    .slice(0, 2)).toEqual([10, 10]);
+
+  // An auxiliary primary factor cannot be tied directly to the raw axis.
+  proposal.mockClear();
+  prepared.groups.find(group => group.name === "main")!.classes[0]!.auxiliary = 1;
+  await expect(projectSingleGcdPrices(options, prepared, 0, checkActive)).resolves.toBeUndefined();
+  expect(proposal).not.toHaveBeenCalled();
+});
+
 test("conditions fixed speed on the exact floored and capped bonus for each food", async () => {
   const slots = [[1, 2, 3].map(value => gear(value, [1, 0, 0, 0, 0, 0, value]))];
   const foods = [
@@ -172,8 +203,58 @@ test("retains a high-scoring original candidate between the deterministic propos
   expect(projected?.groups[2]?.classes).toContain(prepared.groups[2]!.classes[8]);
 });
 
+test("wide coarse pricing and subsequent fine partitions retain every exact-boundary tuple across foods", async () => {
+  const distinct = [
+    gear(1, [1, 0, 4, 0, 0, 0, 4]), gear(2, [1, 0, 3, 0, 1, 0, 3]),
+    gear(3, [1, 0, 2, 0, 2, 0, 4]), gear(4, [1, 0, 1, 0, 3, 0, 3]),
+    gear(5, [1, 0, 0, 0, 0, 0, 4]),
+  ];
+  const slot = [...distinct, ...Array<EquipInfo>(15_996).fill(distinct[4]!)];
+  const foods = [food(6), food(7, [{ baseParamId: 17, multiplier: 1.5, maxValue: 1 }])];
+  const { options, prepared } = fixture([slot], foods);
+  prepared.groups[2] = linearGroup("det", 5, x => x * scale);
+  prepared.groups[4] = linearGroup("crt", 4, x => x * scale);
+  const cutoff = 4 * scale;
+  const qualifying = distinct.flatMap((candidate, candidateIndex) => foods.flatMap((meal, foodIndex) => {
+    const values = getAttributeVector([candidate], meal, attributes, undefined, options.statIndexes);
+    if (values[6] !== 4 || (values[2]! + values[4]!) * scale < cutoff) return [];
+    const classes = prepared.groups.map((group, axis) =>
+      group.classes.find(entry => entry.min <= values[axis]! && values[axis]! <= entry.max)!);
+    return [{ candidateIndex, foodIndex, classes, score: (values[2]! + values[4]!) * scale }];
+  }));
+  expect(qualifying.map(({ candidateIndex, foodIndex, score }) => [candidateIndex, foodIndex, score])).toEqual([
+    [0, 0, cutoff], [1, 1, cutoff], [2, 0, cutoff], [3, 1, cutoff],
+  ]);
+  const proposal = vi.spyOn(solver, "linearPriceProposal").mockResolvedValue([0, 0, 1, 0, 1, 0, 0]);
+  const coarse = await projectSingleGcdPrices(options, prepared, cutoff, checkActive);
+  expect(coarse).toBeDefined();
+  expect(proposal).toHaveBeenCalledTimes(foods.length);
+  const reducedSlot = slot.filter((_, index) => coarse!.slotMasks[0]![index]);
+  expect(reducedSlot).toEqual(distinct.slice(0, 4));
+  expect(coarse!.foodMask).toEqual(Uint8Array.of(1, 1));
+  for (const { candidateIndex, foodIndex, classes } of qualifying) {
+    expect(coarse!.slotMasks[0]![candidateIndex]).toBe(1);
+    expect(coarse!.foodMask[foodIndex]).toBe(1);
+    classes.forEach((entry, axis) => expect(coarse!.groups[axis]!.classes).toContain(entry));
+  }
+
+  const reduced = fixture([reducedSlot], foods);
+  reduced.prepared.groups = coarse!.groups;
+  proposal.mockClear();
+  const fine = await projectSingleGcdPrices(reduced.options, reduced.prepared, cutoff, checkActive);
+  expect(fine).toBeDefined();
+  expect(proposal).toHaveBeenCalledTimes(foods.length * 4);
+  for (const { candidateIndex, foodIndex, classes } of qualifying) {
+    expect(fine!.slotMasks[0]![reducedSlot.indexOf(distinct[candidateIndex]!)]).toBe(1);
+    expect(fine!.foodMask[foodIndex]).toBe(1);
+    classes.forEach((entry, axis) => expect(fine!.groups[axis]!.classes).toContain(entry));
+  }
+});
+
 test("discards prior partitions if a later proposal fails", async () => {
-  const { options, prepared } = fixture([[gear(1, [1, 0, 0, 0, 0, 0, 4])]], [food(2), food(3)]);
+  const adjustable: EquipInfo = { ...gear(1, [1, 0, 0, 0, 0, 0, 4]),
+    resistanceWeaponAdjust: { stats: ["DET"], maxEachStat: 2, maxTotalStats: 2 } };
+  const { options, prepared } = fixture([[adjustable]], [food(2), food(3)]);
   const proposal = vi.spyOn(solver, "linearPriceProposal")
     .mockResolvedValueOnce(new Array(7).fill(0))
     .mockRejectedValueOnce(new Error("proposal unavailable"));

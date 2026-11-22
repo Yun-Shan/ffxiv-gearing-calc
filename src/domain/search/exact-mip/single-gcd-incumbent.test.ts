@@ -12,11 +12,16 @@ import {
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import { getAttributeVector } from "./attributes.ts";
 import { exactProduct } from "./factor-model.ts";
+import * as initialSolution from "./initial-solution.ts";
 import { completeFeasibleMipStart, sparseMipStart } from "./initial-solution.ts";
+import * as modelPreparation from "./model-preparation.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { improveSingleGcdHint } from "./single-gcd-hint.ts";
-import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
+import * as incumbent from "./single-gcd-incumbent.ts";
+import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent, verifiedSingleGcdScore } from "./single-gcd-incumbent.ts";
+import * as pricing from "./single-gcd-price-projection.ts";
 import { certifiedSingleGcdModel, proveSingleGcdSelection } from "./single-gcd-price-proof.ts";
+import { findBestLoadoutExactMip } from "./single-search.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 const stats = ["PDMG", "STR", "CRT", "DET", "DHT", "SKS", "TEN"] as const satisfies readonly Stat[];
@@ -203,6 +208,46 @@ test("explicit pricing can certify a small domain skipped by the automatic size 
   expect(priced?.start.selection).toEqual([strong]);
 });
 
+test("pricing skips greedy and wide seed preparation when the food count exceeds its supported limit", async () => {
+  const high = equipment(1, { PDMG: 140, STR: 1_200, SKS: 10, TEN: 40 });
+  const second = equipment(2, { PDMG: 120, STR: 1_100, SKS: 10, TEN: 40 });
+  const weak = equipment(3, { PDMG: 75, STR: 500, SKS: 10, TEN: 40 });
+  const slot = [high, second, ...Array<EquipInfo>(15_999).fill(weak)];
+  const foods = Array.from({ length: 25 }, (_, i) => ({
+    ...plainFood, itemId: 100 + i, key: `food-${i}`, physicalKey: `food-${i}`,
+  }));
+  const options = optionsFor([slot], foods);
+  const prepared = await prepare(options);
+  const allowed = optionsFor([slot], foods.slice(0, 24));
+  const allowedPrepared = await prepare(allowed);
+  const selection = [high];
+  const hint = sparseMipStart(options.slots, foods, prepared.model.slotVariables,
+    prepared.model.foodVariables, selection, foods[0])!;
+  const seed = { selection, food: foods[0], hint };
+  const greedy = vi.spyOn(initialSolution, "greedyMipStart");
+  const prepareSample = vi.spyOn(modelPreparation, "prepareExactMipModel");
+  const price = vi.spyOn(pricing, "projectSingleGcdPrices");
+  const checkActive = vi.fn();
+  try {
+    await expect(projectSingleGcdPricedIncumbent(options, prepared, undefined, checkActive)).resolves.toBeUndefined();
+    await expect(projectSingleGcdPricedIncumbent(options, prepared, seed, checkActive)).resolves.toBeUndefined();
+    expect(greedy).not.toHaveBeenCalled();
+    expect(prepareSample).not.toHaveBeenCalled();
+    expect(price).not.toHaveBeenCalled();
+    expect(checkActive).not.toHaveBeenCalled();
+
+    await projectSingleGcdPricedIncumbent(allowed, allowedPrepared, undefined, checkActive);
+    expect(greedy).toHaveBeenCalledOnce();
+    expect(prepareSample).toHaveBeenCalledOnce();
+    expect(price).toHaveBeenCalledOnce();
+    expect(checkActive).toHaveBeenCalled();
+  } finally {
+    greedy.mockRestore();
+    prepareSample.mockRestore();
+    price.mockRestore();
+  }
+});
+
 test("wide fixed-GCD domains can project from an existing witness and preserve equal optima", async () => {
   const strong = equipment(1, { PDMG: 140, STR: 1_000, SKS: 10 });
   const tied = { ...strong, itemId: 2, key: "tie" };
@@ -217,6 +262,133 @@ test("wide fixed-GCD domains can project from an existing witness and preserve e
   const projection = projectSingleGcdIncumbent(options, prepared, active, { selection, food: plainFood, hint });
   expect(projection?.options.slots).toEqual([[strong, tied]]);
 });
+
+test("wide pricing keeps tied physical optima outside the high-main-stat seed sample", async () => {
+  const high = equipment(1, { PDMG: 100, STR: 1_200 });
+  const second = equipment(2, { PDMG: 105, STR: 1_100 });
+  const winner = equipment(3, { PDMG: 140, STR: 1_000, DET: 120 });
+  const tied = { ...winner, itemId: 4, key: "tied-winner" };
+  const initial = equipment(5, { PDMG: 90, STR: 900 });
+  const weak = equipment(6, { PDMG: 75, STR: 500 });
+  const accessory = equipment(7, { STR: 500, SKS: 10, TEN: 40 });
+  const distinct = [high, second, winner, tied, initial, weak];
+  const slot = [...distinct, ...Array<EquipInfo>(15_994).fill(weak)];
+  const options = optionsFor([slot, [accessory]], [plainFood, bonusFood]);
+  const prepared = await prepare(options);
+  const selection = [initial, accessory];
+  const hint = sparseMipStart(options.slots, options.foods, prepared.model.slotVariables,
+    prepared.model.foodVariables, selection, plainFood)!;
+  const seed = { selection, food: plainFood, hint };
+  const originals = exactValues({ ...options, slots: [distinct, [accessory]] });
+  const best = originals.reduce((maximum, entry) => entry.value > maximum ? entry.value : maximum, 0n);
+  const winners = originals.filter(entry => entry.value === best);
+  expect(winners.map(({ selection: items, food }) => [items[0], food])).toEqual([
+    [winner, bonusFood], [tied, bonusFood],
+  ]);
+
+  const prepareSpy = vi.spyOn(modelPreparation, "prepareExactMipModel");
+  const priceSpy = vi.spyOn(pricing, "projectSingleGcdPrices");
+  try {
+    const disabled = { ...options, strategies: { ...options.strategies, singleJobCandidateProjection: "off" as const } };
+    expect(await projectSingleGcdPricedIncumbent(disabled, prepared, seed, active)).toBeUndefined();
+    expect(prepareSpy).not.toHaveBeenCalled();
+    expect(priceSpy).not.toHaveBeenCalled();
+
+    const projection = await projectSingleGcdPricedIncumbent(options, prepared, seed, active);
+    expect(projection).toBeDefined();
+    expect(prepareSpy).toHaveBeenCalledTimes(1);
+    const sampled = prepareSpy.mock.calls[0]![0];
+    expect(sampled.slots[0]).toEqual([high, second, initial]);
+    expect(sampled.slots[0]).not.toContain(winner);
+    expect(sampled.slots[0]).not.toContain(tied);
+    expect(priceSpy).toHaveBeenCalledOnce();
+    expect(priceSpy.mock.calls[0]![0]).toBe(options);
+    expect(verifiedSingleGcdScore(options, prepared, projection!.start))
+      .toBeGreaterThan(verifiedSingleGcdScore(options, prepared, seed)!);
+    expect(projection!.options.slots[0]).toContain(winner);
+    expect(projection!.options.slots[0]).toContain(tied);
+    expect(projection!.options.foods).toContain(bonusFood);
+    for (const { selection: items, food } of winners) {
+      expect(projection!.options.slots.every((choices, i) => choices.includes(items[i]!))).toBe(true);
+      expect(projection!.options.foods).toContain(food);
+      const attributes = getAttributeVector(items, food, attributeIds, undefined, statIndexes);
+      const axes = new Map([
+        ["weapon", prepared.weaponAttribute], ["main", prepared.mainAttribute], ["det", prepared.detAttribute],
+        ["ten", prepared.tenAttribute], ["crt", prepared.crtAttribute], ["dht", prepared.dhtAttribute],
+        ["gcd", prepared.speedAttribute],
+      ]);
+      for (const group of prepared.groups) {
+        const axis = axes.get(group.name)!;
+        const factor = group.classes.find(entry => entry.min <= attributes[axis]! && attributes[axis]! <= entry.max);
+        expect(factor).toBeDefined();
+        expect(projection!.factorValues.get(group.name)).toContain(factor!.value);
+      }
+    }
+    const survivors = exactValues({ ...projection!.options,
+      slots: [distinct.filter(item => projection!.options.slots[0]!.includes(item)), [accessory]] });
+    expect(survivors.reduce((maximum, entry) => entry.value > maximum ? entry.value : maximum, 0n)).toBe(best);
+
+    priceSpy.mockClear();
+    let checkpoints = 0;
+    const cancelled = Object.assign(new Error("cancelled while scanning the wide seed domain"), { name: "AbortError" });
+    await expect(projectSingleGcdPricedIncumbent(options, prepared, seed, () => {
+      if (++checkpoints === 3) throw cancelled;
+    })).rejects.toBe(cancelled);
+    expect(priceSpy).not.toHaveBeenCalled();
+  } finally {
+    prepareSpy.mockRestore();
+    priceSpy.mockRestore();
+  }
+});
+
+test("the standalone search reprices a reduced wide domain and matches projection off", async () => {
+  const winner = equipment(1, { PDMG: 140, STR: 1_000, DET: 120 });
+  const tied = { ...winner, itemId: 2, key: "tie" };
+  const weak = equipment(3, { PDMG: 75, STR: 500 });
+  const accessory = equipment(4, { STR: 500, SKS: 10, TEN: 40 });
+  const slot = [winner, tied, ...Array<EquipInfo>(15_998).fill(weak)];
+  const createOptions = (mode: "on" | "off") => optionsFor([slot, [accessory]], [plainFood, bonusFood], {
+    constraints: { gcdChoices: [2.5] }, maxSearchMs: 20_000,
+    strategies: {
+      singleJobCandidateProjection: mode, singleJobIntegerEnumeration: "on", candidateUpperBound: "off",
+      speedFoodProjection: "off", foodProductBound: "off", factorReachability: "off", feasibleSeeds: "off",
+    },
+  });
+  const enabled = createOptions("on");
+  const originals = exactValues({ ...enabled, slots: [[winner, tied, weak], [accessory]] });
+  const best = originals.reduce((maximum, entry) => entry.value > maximum ? entry.value : maximum, 0n);
+  const price = vi.spyOn(incumbent, "projectSingleGcdPricedIncumbent");
+  try {
+    const result = await findBestLoadoutExactMip(enabled, true);
+    expect(result).toBeDefined();
+    expect(price).toHaveBeenCalledTimes(2);
+    expect(price.mock.calls[0]![0].slots.reduce((sum, choices) => sum + choices.length, 0)).toBe(16_001);
+    const first = await price.mock.results[0]!.value;
+    expect(first).toBeDefined();
+    expect(price.mock.calls[1]![0].slots.reduce((sum, choices) => sum + choices.length, 0)).toBeLessThanOrEqual(16_000);
+    expect(result!.statistics.singleGcdEnumeration?.transitions).toBeGreaterThan(0);
+    expect(enabled.slots.every((choices, i) => choices.includes(result!.selection[i]!))).toBe(true);
+    expect(enabled.foods).toContain(result!.food);
+    const enabledAttributes = getAttributeVector(result!.selection, result!.food, attributeIds, undefined, statIndexes);
+    expect(enabledAttributes[speedIndex]).toBe(10);
+    expect(enabledAttributes[tenacityIndex]).toBeGreaterThanOrEqual(40);
+    expect(exactProduct(factors(enabledAttributes)!)).toBe(best);
+
+    price.mockClear();
+    const disabled = await findBestLoadoutExactMip(createOptions("off"), true);
+    expect(disabled).toBeDefined();
+    expect(price).not.toHaveBeenCalled();
+    expect(disabled!.statistics.variables).toBeGreaterThan(16_000);
+    expect(enabled.slots.every((choices, i) => choices.includes(disabled!.selection[i]!))).toBe(true);
+    expect(enabled.foods).toContain(disabled!.food);
+    const disabledAttributes = getAttributeVector(disabled!.selection, disabled!.food, attributeIds, undefined, statIndexes);
+    expect(disabledAttributes[speedIndex]).toBe(10);
+    expect(disabledAttributes[tenacityIndex]).toBeGreaterThanOrEqual(40);
+    expect(exactProduct(factors(disabledAttributes)!)).toBe(best);
+  } finally {
+    price.mockRestore();
+  }
+}, 30_000);
 
 test.each([
   { objective: "damage" as const, tiers: [2.5, 2.44], winner: 1 },
