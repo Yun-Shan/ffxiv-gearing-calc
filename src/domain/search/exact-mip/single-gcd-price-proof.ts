@@ -1,5 +1,6 @@
 import { linearPriceProposal } from "../core/highs-solver.ts";
 import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
+import { strategyEnabled } from "../strategies.ts";
 import { getAttributeVector } from "./attributes.ts";
 import { betterFactors } from "./factor-model.ts";
 import { greedyMipStart, sparseMipStart, type GreedyMipStart } from "./initial-solution.ts";
@@ -147,15 +148,17 @@ export async function certifiedSingleGcdModel(
   variableGcd = false,
 ) {
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  const foodCount = options.foods.length;
   const constrained = [...prepared.model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
-  const forced = options.strategies?.factorReachability === "on";
-  if ((!forced && !pricedProjectionApplied && (!constrained || count < 512)) || options.constraints?.maxToughnessMode || count > 8_000 ||
-      (options.foods.length > 8 && (!pricedProjectionApplied || options.foods.length > 16 || options.foods.length * count > 48_000)) ||
+  const forced = options.strategies?.singleJobIntegerEnumeration === "on";
+  const automatic = pricedProjectionApplied || (constrained && count >= 512 && foodCount <= 8);
+  if (!strategyEnabled(options.strategies, "singleJobIntegerEnumeration", automatic) || options.constraints?.maxToughnessMode || count > 8_000 ||
+      foodCount > 16 || (foodCount > 8 && foodCount * count > 48_000) ||
       prepared.model.resistanceAllocationVariables.length) return;
   const seed = start ?? greedyMipStart(options, prepared.model, prepared.useDps, { maxEvaluations: 50_000 },
     () => { checkActive(); return false; });
   if (!seed) return;
-  const restarted = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, variableGcd);
+  const restarted = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, forced, variableGcd);
   let proof = await proveSingleGcdSelection(options, prepared, restarted, checkActive, variableGcd);
   if (!proof && restarted !== seed && verifiedSingleGcdScore(options, prepared, restarted) === undefined)
     proof = await proveSingleGcdSelection(options, prepared, seed, checkActive, variableGcd);

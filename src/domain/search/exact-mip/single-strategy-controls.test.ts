@@ -7,11 +7,15 @@ import { createDamageGcdVectorEvaluator, createIntegerDamageFactorEvaluator, equ
 import { markCanonicalEvaluatorCandidateUpperBound, shouldEnableCanonicalCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { getAttributeVector } from "./attributes.ts";
 import { exactProduct } from "./factor-model.ts";
-import { prepareExactMipModel } from "./model-preparation.ts";
+import * as modelPreparation from "./model-preparation.ts";
 import { findBestLoadoutExactMip } from "./single-search.ts";
 import * as highs from "../core/highs-solver.ts";
 import * as signatures from "../signature-band.ts";
+import * as separatedGcdProof from "./separated-gcd-proof.ts";
 import { prepareSignatureFeasibility } from "./signature-feasibility.ts";
+import * as candidateProjection from "./single-gcd-incumbent.ts";
+import * as integerProof from "./single-gcd-price-proof.ts";
+import * as pricedDp from "./single-gcd-priced-dp.ts";
 
 const ids = [-1, 1, 2, 3, 4, 5, 6];
 const indexes = new Map<Stat, number>([
@@ -121,6 +125,124 @@ test.each(modes)("single $label preserves the exact independently enumerated dam
   }
 });
 
+const standaloneProofCases = [
+  { objective: "damage", gcdChoices: [2.50] },
+  { objective: "dps", gcdChoices: [2.50, 2.44] },
+] as const;
+const standaloneSearchModes = [
+  { projection: "on", enumeration: "on" },
+  { projection: "on", enumeration: "off" },
+  { projection: "off", enumeration: "on" },
+  { projection: "off", enumeration: "off" },
+] as const;
+
+test.each(standaloneProofCases.flatMap((entry) => standaloneSearchModes.map((modes) => ({ ...entry, ...modes }))))(
+  "standalone $objective with GCD $gcdChoices preserves the exact optimum with projection $projection and enumeration $enumeration",
+  async ({ objective, gcdChoices, projection, enumeration }) => {
+    const projectsCandidates = projection === "on";
+    const enumerates = enumeration === "on";
+    const factorReachability = projectsCandidates || enumerates ? "off" : "on";
+    const options = fixture({
+      candidateUpperBound: "off", speedFoodProjection: "off", factorReachability,
+      singleJobCandidateProjection: projection, singleJobIntegerEnumeration: enumeration,
+    }, objective);
+    options.constraints = { gcdChoices };
+    const fixedGcd = gcdChoices.length === 1;
+    const fasterSpeed = fixedGcd ? 0 : options.gcdToSpeedRange!(2.44)!.min;
+    options.slots = [
+      [equipment(1, [150, 1300, 500, 200, 100, 0, 0]), equipment(2, [80, 700, 200, 100, 80, 0, 0])],
+      [equipment(3, [0, 300, 150, 200, 100, 0, 0]), equipment(4, [0, 310, 145, 201, 98, fasterSpeed, 0])],
+    ];
+    const incumbent = vi.spyOn(candidateProjection, "projectSingleGcdIncumbent");
+    const priced = vi.spyOn(candidateProjection, "projectSingleGcdPricedIncumbent");
+    const certify = vi.spyOn(integerProof, "certifiedSingleGcdModel");
+    const enumerate = vi.spyOn(pricedDp, "enumeratePricedBranch");
+    const separate = vi.spyOn(separatedGcdProof, "certifySeparatedGcdTiers");
+    const prepare = vi.spyOn(modelPreparation, "prepareExactMipModel");
+    const solve = vi.spyOn(highs, "solveIntegerModel");
+
+    const result = (await findBestLoadoutExactMip(options, true))!;
+
+    const expected = oracle(options);
+    const actual = exactValue(options, result.selection, result.food);
+    expect(actual.product * BigInt(expected.gcd)).toBe(expected.product * BigInt(actual.gcd));
+    expect(incumbent).toHaveBeenCalledTimes(Number(fixedGcd && projectsCandidates));
+    expect(priced).toHaveBeenCalledTimes(Number(projectsCandidates));
+    expect(certify).toHaveBeenCalledTimes(Number(enumerates));
+    expect(separate).not.toHaveBeenCalled();
+    if (projectsCandidates) {
+      const reduced = fixedGcd ? incumbent.mock.results[0]!.value : await priced.mock.results[0]!.value;
+      expect(reduced).toBeDefined();
+      expect(prepare).toHaveBeenCalledWith(reduced!.options, expect.any(Boolean), undefined, reduced!.factorValues);
+    }
+    const statistics = fixedGcd ? result.statistics.singleGcdEnumeration : result.statistics.variableGcdEnumeration;
+    if (enumerates) {
+      expect(enumerate).toHaveBeenCalled();
+      expect(statistics?.transitions).toBeGreaterThan(0);
+    } else {
+      expect(enumerate).not.toHaveBeenCalled();
+      expect(statistics).toBeUndefined();
+    }
+    const nativeRequest = solve.mock.calls[0]?.[0];
+    expect(nativeRequest?.name).toBe("exact_damage_initial");
+    type Preparation = Awaited<ReturnType<typeof modelPreparation.prepareExactMipModel>>;
+    const firstPrepared: Preparation = await prepare.mock.results[0]!.value;
+    const finalPrepared: Preparation = await prepare.mock.results.at(-1)!.value;
+    const initialModel = firstPrepared!.model;
+    const finalModel = finalPrepared!.model;
+    expect(nativeRequest?.variables).toBe(finalModel.bounds);
+    if (!enumerates && projectsCandidates) expect(finalModel.bounds.length).toBeLessThan(initialModel.bounds.length);
+    if (enumerates) expect(finalModel.slotVariables.every((slot) => slot.length === 1)).toBe(true);
+    if (!projectsCandidates && !enumerates) expect(finalModel).toBe(initialModel);
+    if (factorReachability === "off") expect(result.statistics.reachableFactorClassesRemoved).toBe(0);
+    else expect(result.statistics.reachableFactorClassesRemoved).toBeGreaterThan(0);
+  },
+);
+
+test("independent baselines keep the original route when the standalone switches are forced on", async () => {
+  const options = fixture({ singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "on" });
+  options.constraints = { gcdChoices: [2.50] };
+  const incumbent = vi.spyOn(candidateProjection, "projectSingleGcdIncumbent");
+  const priced = vi.spyOn(candidateProjection, "projectSingleGcdPricedIncumbent");
+  const enumerate = vi.spyOn(integerProof, "certifiedSingleGcdModel");
+
+  expect(await findBestLoadoutExactMip(options)).toBeDefined();
+
+  expect(incumbent).not.toHaveBeenCalled();
+  expect(priced).not.toHaveBeenCalled();
+  expect(enumerate).not.toHaveBeenCalled();
+});
+
+test.each(["on", "auto"] as const)("with nine distinct foods, enumeration %s preserves the optimum without candidate projection", async (mode) => {
+  const options = fixture({
+    singleJobCandidateProjection: "off", singleJobIntegerEnumeration: mode,
+    speedFoodProjection: "off", candidateUpperBound: "off",
+  });
+  options.constraints = { gcdChoices: [2.50] };
+  options.foods = Array.from({ length: 9 }, (_, index) => ({
+    itemId: 9100 + index, itemLevel: 795, key: `det-${index}`,
+    baseParams: [{ baseParamId: 3, multiplier: 1.1, maxValue: 5 * (index + 1), baseValue: 440 }],
+  }));
+  const selection = options.slots.map(slot => slot[0]!);
+  const foodDeterminationTotals = options.foods.map(food => getAttributeVector(selection, food, ids, undefined, indexes)[3]);
+  expect(new Set(foodDeterminationTotals).size).toBe(9);
+  const priced = vi.spyOn(candidateProjection, "projectSingleGcdPricedIncumbent");
+  const enumerate = vi.spyOn(pricedDp, "enumeratePricedBranch");
+
+  const result = (await findBestLoadoutExactMip(options, true))!;
+
+  expect(exactValue(options, result.selection, result.food)).toEqual(oracle(options));
+  expect(priced).not.toHaveBeenCalled();
+  if (mode === "on") {
+    expect(enumerate).toHaveBeenCalled();
+    expect(result.statistics.singleGcdEnumeration?.branches).toBeGreaterThanOrEqual(9);
+    expect(result.statistics.singleGcdEnumeration?.transitions).toBeGreaterThan(0);
+  } else {
+    expect(enumerate).not.toHaveBeenCalled();
+    expect(result.statistics.singleGcdEnumeration).toBeUndefined();
+  }
+});
+
 test("on bypasses the candidate count route but never evaluator or highest-tenacity applicability", async () => {
   const automatic = fixture();
   const forced = fixture({ candidateUpperBound: "on" });
@@ -134,8 +256,8 @@ test("on bypasses the candidate count route but never evaluator or highest-tenac
 });
 
 test("factor and resource switches remove only optional model pruning and support rows", async () => {
-  const enabled = (await prepareExactMipModel(fixture({ factorReachability: "on", resourceSupports: "on", conditionalResourceSupports: "on" })))!;
-  const disabled = (await prepareExactMipModel(fixture({ factorReachability: "off", resourceSupports: "off", conditionalResourceSupports: "off" })))!;
+  const enabled = (await modelPreparation.prepareExactMipModel(fixture({ factorReachability: "on", resourceSupports: "on", conditionalResourceSupports: "on" })))!;
+  const disabled = (await modelPreparation.prepareExactMipModel(fixture({ factorReachability: "off", resourceSupports: "off", conditionalResourceSupports: "off" })))!;
   expect(enabled.reachableFactorClassesRemoved).toBeGreaterThan(0);
   expect(disabled.reachableFactorClassesRemoved).toBe(0);
   expect(enabled.groups.reduce((sum, group) => sum + group.classes.length, 0)).toBeLessThan(disabled.groups.reduce((sum, group) => sum + group.classes.length, 0));
@@ -153,13 +275,13 @@ test("factor and resource switches remove only optional model pruning and suppor
 test("T11 off cannot be silently re-enabled by T34 on with a speed constraint", async () => {
   const options = fixture({ speedFoodProjection: "off", foodProductBound: "on" });
   options.constraints = { speedMax: 20 };
-  expect((await prepareExactMipModel(options))!.model.speedFoodProjection).toBeUndefined();
+  expect((await modelPreparation.prepareExactMipModel(options))!.model.speedFoodProjection).toBeUndefined();
   const result = (await findBestLoadoutExactMip(options))!;
   expect(result.statistics.foodProductBound?.skipReason).toBe("speed-projection-unavailable");
   expect(result.damage).toBeGreaterThan(0);
   const enabled = fixture({ speedFoodProjection: "on" });
   enabled.constraints = { speedMax: 20 };
-  expect((await prepareExactMipModel(enabled))!.model.speedFoodProjection).toBeDefined();
+  expect((await modelPreparation.prepareExactMipModel(enabled))!.model.speedFoodProjection).toBeDefined();
 });
 
 test("resource budget on is independent of candidate pruning and hint publication", async () => {

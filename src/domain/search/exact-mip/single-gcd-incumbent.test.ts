@@ -48,7 +48,7 @@ function optionsFor(
     constraints: { gcdChoices: [2.50], toughMin: 40 },
     gcdToSpeedRange: () => ({ min: 10, max: 10 }),
     evaluationFunction: createDamageGcdVectorEvaluator("WAR", 100, statIndexes),
-    strategies: { factorReachability: "on" },
+    strategies: { singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "on" },
     ...overrides,
   });
 }
@@ -122,12 +122,32 @@ test.each(["damage", "dps"] as const)("priced enumeration matches the physical %
   expect(food).toBe(bonusFood);
   expect(selection.filter(item => item.itemId === 9)).toHaveLength(1);
   expect(result!.transitions).toBeGreaterThan(0);
-  const auto = { ...options, strategies: { factorReachability: "auto" as const } };
+  const auto = { ...options, strategies: { factorReachability: "on", singleJobCandidateProjection: "on" } as const };
   expect(await certifiedSingleGcdModel(auto, plan, { selection: seed, food: plainFood, hint }, auto, plan, active)).toBeUndefined();
   const certified = await certifiedSingleGcdModel(options, plan, { selection: seed, food: plainFood, hint }, options, plan, active);
   expect(certified?.options.slots.map(slot => slot[0])).toEqual(selection);
   const cancel = () => { throw new Error("cancelled"); };
   await expect(proveSingleGcdSelection(options, plan, { selection: seed, food: plainFood, hint }, cancel)).rejects.toThrow("cancelled");
+});
+
+test.each([
+  { mode: "auto", foodCount: 9, count: 512 },
+  { mode: "on", foodCount: 17, count: 2 },
+  { mode: "on", foodCount: 9, count: 5_334 },
+] as const)("enumeration $mode skips $foodCount foods and $count candidates before preparing a seed", async ({ mode, foodCount, count }) => {
+  const slot = Array.from({ length: count }, (_, index) =>
+    equipment(index + 1, { PDMG: 140, STR: 1000, SKS: 10, TEN: 40 }));
+  const foods = Array.from({ length: foodCount }, (_, index) => ({
+    ...plainFood, itemId: 10_000 + index, key: `food-${index}`, physicalKey: `food-${index}`,
+  }));
+  const options = optionsFor([slot], foods, {
+    strategies: { singleJobCandidateProjection: "off", singleJobIntegerEnumeration: mode },
+  });
+  const prepared = await prepare(options);
+  const checkActive = vi.fn();
+
+  expect(await certifiedSingleGcdModel(options, prepared, undefined, options, prepared, checkActive)).toBeUndefined();
+  expect(checkActive).not.toHaveBeenCalled();
 });
 
 test("the pair hint rejects duplicate unique rings and can still choose a legal exchange", async () => {
@@ -176,7 +196,7 @@ test("explicit pricing can certify a small domain skipped by the automatic size 
   const weak = equipment(2, { PDMG: 75, STR: 500, SKS: 10, TEN: 40 });
   const options = optionsFor([[strong, weak]], [plainFood]);
   const prepared = await prepare(options);
-  const automatic = { ...options, strategies: { factorReachability: "auto" as const } };
+  const automatic = { ...options, strategies: { factorReachability: "on", singleJobIntegerEnumeration: "on" } as const };
   expect(await projectSingleGcdPricedIncumbent(automatic, prepared, undefined, active)).toBeUndefined();
   const priced = await projectSingleGcdPricedIncumbent(options, prepared, undefined, active);
   expect(priced?.options.slots).toEqual([[strong]]);

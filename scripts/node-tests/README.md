@@ -54,6 +54,8 @@ npm run data:test:v3
 
 `FFXIV_SEARCH_STRATEGIES` 同时适用于多职业入口、`docs/search-optimization/tools/run-single.mjs` 单职业入口及全场景验收。配置键以 [`SEARCH_STRATEGY_IDS`](../../src/domain/search/strategies.ts) 为准，每项接受 `auto`、`on`、`off`，未提供的项为 `auto`；未知键或非法值直接失败。策略单独传入执行选项，不写入职业条件。
 
+独立单职业搜索可分别控制两项优化。`singleJobCandidateProjection` 用已验证配装和上界排除装备、食物及因子值。`singleJobIntegerEnumeration` 尝试用整数枚举完成最优性证明，也控制离散 GCD 的逐档枚举。两项都可与 `factorReachability`（可达因子压缩）独立设置。
+
 ```powershell
 $env:FFXIV_SEARCH_STRATEGIES = '{"sharedStateSearch":"off","equalityQuotient":"on"}'
 npm run data:test:v3

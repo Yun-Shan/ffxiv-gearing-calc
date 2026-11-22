@@ -27,10 +27,10 @@ export async function certifySeparatedGcdTiers(
   const tiers = constraints?.gcdChoices;
   if (!tiers || tiers.length < 2 || tiers.length > 3 || constraints.maxToughnessMode ||
       !options.gcdToSpeedRange || options.equipmentAttributeExtractor !== undefined ||
-      !hasCanonicalEvaluatorCandidateUpperBound(options) || !strategyEnabled(options.strategies, "factorReachability")) return;
+      !hasCanonicalEvaluatorCandidateUpperBound(options)) return;
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
   if (count > 16_000 || tiers.length * count > 36_000 ||
-      (options.strategies?.factorReachability !== "on" && count < 512) ||
+      !strategyEnabled(options.strategies, "singleJobIntegerEnumeration", count >= 512) ||
       ![...prepared.model.ranges].some(([axis, { min, max }]) =>
         axis !== prepared.speedAttribute && (min !== undefined || max !== undefined))) return;
   const { gcdChoiceRanges } = prepared.model;
@@ -38,6 +38,7 @@ export async function certifySeparatedGcdTiers(
       variableGcdSpeedRanges(options, prepared.model, prepared.speedAttribute, checkActive)?.length !== tiers.length) return;
   const uncoveredRanges = new Set(gcdChoiceRanges.map(({ min, max }) => `${min}:${max}`));
   const resourceSupports = prepared.primaryResourceSupportsEnabled;
+  const candidateProjectionEnabled = strategyEnabled(options.strategies, "singleJobCandidateProjection");
 
   let winner: Certificate | undefined;
   let winnerFactors: ReturnType<Prepared["factorEvaluator"]>;
@@ -66,26 +67,29 @@ export async function certifySeparatedGcdTiers(
     if (!initial) return;
     let tierPrepared = initial;
     let tierStart: GreedyMipStart | undefined;
-    const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
+    let pricedProjectionApplied = false;
+    if (candidateProjectionEnabled) {
+      const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
+        checkActive();
+        if (!projection) return false;
+        const reduced = await prepareExactMipModel(projection.options, resourceSupports, undefined, projection.factorValues);
+        checkActive();
+        if (!reduced) return false;
+        const { selection, food } = projection.start;
+        const hint = sparseMipStart(projection.options.slots, projection.options.foods, reduced.model.slotVariables,
+          reduced.model.foodVariables, selection, food);
+        if (!hint) return false;
+        tierOptions = projection.options;
+        tierPrepared = reduced;
+        tierStart = { ...projection.start, hint };
+        return true;
+      };
+      await applyProjection(projectSingleGcdIncumbent(tierOptions, tierPrepared, checkActive));
       checkActive();
-      if (!projection) return false;
-      const reduced = await prepareExactMipModel(projection.options, resourceSupports, undefined, projection.factorValues);
+      const pricedProjection = await projectSingleGcdPricedIncumbent(tierOptions, tierPrepared, tierStart, checkActive);
+      pricedProjectionApplied = await applyProjection(pricedProjection);
       checkActive();
-      if (!reduced) return false;
-      const { selection, food } = projection.start;
-      const hint = sparseMipStart(projection.options.slots, projection.options.foods, reduced.model.slotVariables,
-        reduced.model.foodVariables, selection, food);
-      if (!hint) return false;
-      tierOptions = projection.options;
-      tierPrepared = reduced;
-      tierStart = { ...projection.start, hint };
-      return true;
-    };
-    await applyProjection(projectSingleGcdIncumbent(tierOptions, tierPrepared, checkActive));
-    checkActive();
-    const pricedProjection = await projectSingleGcdPricedIncumbent(tierOptions, tierPrepared, tierStart, checkActive);
-    const pricedProjectionApplied = await applyProjection(pricedProjection);
-    checkActive();
+    }
     const proof = await certifiedSingleGcdModel(tierOptions, tierPrepared, tierStart, options, prepared,
       checkActive, pricedProjectionApplied, false);
     checkActive();

@@ -48,6 +48,19 @@ test("Node strategies default to auto, reject invalid inputs and stay outside jo
   }
 });
 
+test("standalone candidate pruning and integer enumeration have independent Node overrides", () => {
+  const strategies = (overrides) => parseSearchStrategies({ FFXIV_SEARCH_STRATEGIES: JSON.stringify(overrides) });
+  const onlyFactorsOff = strategies({ factorReachability: "off" });
+  assert.equal(onlyFactorsOff.singleJobCandidateProjection, "auto");
+  assert.equal(onlyFactorsOff.singleJobIntegerEnumeration, "auto");
+  for (const [projection, enumeration] of [["on", "off"], ["off", "on"]]) {
+    const policy = strategies({ singleJobCandidateProjection: projection, singleJobIntegerEnumeration: enumeration });
+    assert.equal(policy.factorReachability, "auto");
+    assert.equal(policy.singleJobCandidateProjection, projection);
+    assert.equal(policy.singleJobIntegerEnumeration, enumeration);
+  }
+});
+
 test("V3 config defaults use the standard jobs, supported shared slots, and 235-second limit", () => {
   const config = parse();
   assert.deepEqual(config.jobs, ["RDM", "BLM"]);

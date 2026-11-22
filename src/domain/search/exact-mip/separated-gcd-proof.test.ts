@@ -12,7 +12,10 @@ import { getAttributeVector } from "./attributes.ts";
 import { exactProduct, factorObjectiveLogScore } from "./factor-model.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
+import * as candidateProjection from "./single-gcd-incumbent.ts";
+import * as speedProjection from "./single-gcd-domain.ts";
 import * as tierProof from "./single-gcd-price-proof.ts";
+import { findBestLoadoutExactMip } from "./single-search.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 const stats = ["PDMG", "STR", "CRT", "DET", "DHT", "SKS", "TEN"] as const satisfies readonly Stat[];
@@ -36,7 +39,8 @@ function fixture(overrides: Partial<ExactMipOptions> = {}): ExactMipOptions {
   return markCanonicalEvaluatorCandidateUpperBound({
     job: "WAR", jobLevel: 100, clanIndex: 0, objective: "dps", attributeIds, statIndexes,
     speedAttributeId: 6, toughnessAttributeId: 7, gcdToSpeedRange: speedRange,
-    constraints: { gcdChoices: [2.5, 2.44], toughMin: 40 }, strategies: { factorReachability: "on" },
+    constraints: { gcdChoices: [2.5, 2.44], toughMin: 40 },
+    strategies: { singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "on" },
     evaluationFunction: createDamageGcdVectorEvaluator("WAR", 100, statIndexes), slots: [choices], foods: [food],
     ...overrides,
   });
@@ -55,10 +59,12 @@ function factorsFor(prepared: Awaited<ReturnType<typeof prepare>>, item: EquipIn
 afterEach(() => vi.restoreAllMocks());
 
 test.each([
-  { objective: "damage", winner: 1, speedFoodProjection: "off" },
-  { objective: "dps", winner: 2, speedFoodProjection: "on" },
-] as const)("combines disjoint tier proofs with the exact $objective objective", async ({ objective, winner, speedFoodProjection }) => {
-  const options = fixture({ objective, strategies: { factorReachability: "on", speedFoodProjection } });
+  { objective: "damage", winner: 1, speedFoodProjection: "off", singleJobCandidateProjection: "on" },
+  { objective: "dps", winner: 2, speedFoodProjection: "on", singleJobCandidateProjection: "off" },
+] as const)("combines disjoint tier proofs with the exact $objective objective", async ({ objective, winner, speedFoodProjection, singleJobCandidateProjection }) => {
+  const options = fixture({ objective, strategies: {
+    factorReachability: "off", singleJobIntegerEnumeration: "on", speedFoodProjection, singleJobCandidateProjection,
+  } });
   const prepared = await prepare(options, true);
   const optionsWithReorderedTiers = markCanonicalEvaluatorCandidateUpperBound({
     ...options, constraints: { ...options.constraints, gcdChoices: [2.44, 2.5] },
@@ -68,6 +74,9 @@ test.each([
   expect(exactProduct(slow)).toBeGreaterThan(exactProduct(fast));
   expect(exactProduct(slow) * 244n).toBeLessThan(exactProduct(fast) * 250n);
   const solve = vi.spyOn(highs, "solveIntegerModel");
+  const incumbent = vi.spyOn(candidateProjection, "projectSingleGcdIncumbent");
+  const priced = vi.spyOn(candidateProjection, "projectSingleGcdPricedIncumbent");
+  const speed = vi.spyOn(speedProjection, "projectSingleGcdDomain");
 
   const result = await certifySeparatedGcdTiers(optionsWithReorderedTiers, prepared, active);
 
@@ -79,7 +88,29 @@ test.each([
   expect(result!.prepared.primaryResourceSupportsEnabled).toBe(true);
   expect(result!.statistics.branches).toBe(2);
   expect(result!.statistics.transitions).toBeGreaterThan(0);
+  const projectionCalls = singleJobCandidateProjection === "on" ? 2 : 0;
+  expect(incumbent).toHaveBeenCalledTimes(projectionCalls);
+  expect(priced).toHaveBeenCalledTimes(projectionCalls);
+  expect(speed).toHaveBeenCalledTimes(speedFoodProjection === "on" ? 2 : 0);
   expect(solve).not.toHaveBeenCalled();
+});
+
+test("the standalone search uses separate integer certificates after the merged attempt is inconclusive", async () => {
+  const options = fixture({ strategies: {
+    factorReachability: "off", singleJobCandidateProjection: "off", singleJobIntegerEnumeration: "on",
+  } });
+  const prove = vi.spyOn(tierProof, "certifiedSingleGcdModel").mockResolvedValueOnce(undefined);
+  const incumbent = vi.spyOn(candidateProjection, "projectSingleGcdIncumbent");
+  const priced = vi.spyOn(candidateProjection, "projectSingleGcdPricedIncumbent");
+
+  const result = await findBestLoadoutExactMip(options, true);
+
+  expect(result?.selection).toEqual([options.slots[0]![1]]);
+  expect(result?.statistics.variableGcdEnumeration?.branches).toBe(2);
+  expect(result?.statistics.variableGcdEnumeration?.transitions).toBeGreaterThan(0);
+  expect(prove.mock.calls.map(([tierOptions]) => tierOptions.constraints?.gcdChoices)).toEqual([[2.5, 2.44], [2.5], [2.44]]);
+  expect(incumbent).not.toHaveBeenCalled();
+  expect(priced).not.toHaveBeenCalled();
 });
 
 test("aggregates the maximum Q across three tiers even when the exact winner has lower Q", async () => {
@@ -102,8 +133,8 @@ test("aggregates the maximum Q across three tiers even when the exact winner has
 });
 
 test.each([
-  ["automatic small domain", { strategies: { factorReachability: "auto" } }],
-  ["disabled factor reachability", { strategies: { factorReachability: "off" } }],
+  ["automatic small domain", { strategies: { factorReachability: "on", singleJobCandidateProjection: "on" } }],
+  ["disabled integer enumeration", { strategies: { factorReachability: "on", singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off" } }],
   ["missing non-speed range", { constraints: { gcdChoices: [2.5, 2.44] } }],
   ["highest tenacity", { constraints: { gcdChoices: [2.5, 2.44], toughMin: 40, maxToughnessMode: true } }],
   ["adjacent tiers", { constraints: { gcdChoices: [2.5, 2.49], toughMin: 40 } }],

@@ -43,7 +43,6 @@ function fixture(): { options: ExactMipOptions; initial: EquipInfo[]; improved: 
       speedAttributeId: 7, toughnessAttributeId: 4,
       constraints: { gcdChoices: [2.5], toughMin: 40 }, gcdToSpeedRange: () => ({ min: 10, max: 10 }),
       evaluationFunction: createDamageGcdVectorEvaluator("WAR", 100, statIndexes),
-      strategies: { factorReachability: "on" },
       slots: [
         [weapon], [initial[1]!, improved[1]!], [
           initial[2]!, improved[2]!,
@@ -67,7 +66,10 @@ async function prepare(options: ExactMipOptions, selection: EquipInfo[]) {
 test("restarts can change food and slots together while keeping speed, tenacity and ring legality", async () => {
   const { options, initial, improved } = fixture();
   const { prepared, start } = await prepare(options, initial);
-  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {});
+  const checkActive = vi.fn();
+  expect(improveRestartedSingleGcdHint(options, prepared, start, checkActive, false)).toBe(start);
+  expect(checkActive).not.toHaveBeenCalled();
+  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true);
   expect(next).not.toBe(start);
   expect(next.food).toBe(plain);
   expect(next.selection).toEqual([improved[0], improved[1], options.slots[2]![4]]);
@@ -75,7 +77,7 @@ test("restarts can change food and slots together while keeping speed, tenacity 
   // the exact speed for the two new rings.
   const secondOptions = { ...options, slots: options.slots.map((slot, i) => i === 2 ? slot.slice(0, 4) : slot) };
   const second = await prepare(secondOptions, initial);
-  const changedFood = improveRestartedSingleGcdHint(secondOptions, second.prepared, second.start, () => {});
+  const changedFood = improveRestartedSingleGcdHint(secondOptions, second.prepared, second.start, () => {}, true);
   expect(changedFood.food).toBe(speedFood);
   expect(changedFood.selection).toEqual(improved);
   const { model, groups, factorEvaluator, mainAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute,
@@ -94,16 +96,16 @@ test("refuses a stronger guide score when all perturbed loadouts violate a hard 
   const { options, initial } = fixture();
   options.slots = [options.slots[0]!, options.slots[1]!, [initial[2]!, ...options.slots[2]!.slice(2, 4)]];
   const { prepared, start } = await prepare(options, initial);
-  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {})).toBe(start);
+  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {}, true)).toBe(start);
 });
 
 test("restarts depend on the input and propagate search interruption", async () => {
   const { options, initial } = fixture();
   const { prepared, start } = await prepare(options, initial);
-  const begin = improveRestartedSingleGcdHint(options, prepared, start, () => {});
+  const begin = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true);
   const clock = vi.spyOn(performance, "now").mockImplementation(() => { throw new Error("clock read"); });
   try {
-    expect(improveRestartedSingleGcdHint(options, prepared, start, () => {})).toEqual(begin);
+    expect(improveRestartedSingleGcdHint(options, prepared, start, () => {}, true)).toEqual(begin);
   } finally {
     clock.mockRestore();
   }
@@ -111,7 +113,7 @@ test("restarts depend on the input and propagate search interruption", async () 
   let visits = 0;
   expect(() => improveRestartedSingleGcdHint(options, prepared, start, () => {
     if (++visits === 40) throw cancelled;
-  })).toThrow(cancelled);
+  }, true)).toThrow(cancelled);
 });
 
 test("keeps the seed when the lookup exceeds its memory bound or highest tenacity is requested", async () => {
@@ -121,10 +123,10 @@ test("keeps the seed when the lookup exceeds its memory bound or highest tenacit
     ...prepared.model,
     fixedEquipmentAttributes: [[Array(7).fill(500_000)], ...prepared.model.fixedEquipmentAttributes.slice(1)],
   } };
-  expect(improveRestartedSingleGcdHint(options, oversized, start, () => {})).toBe(start);
+  expect(improveRestartedSingleGcdHint(options, oversized, start, () => {}, true)).toBe(start);
   expect(improveRestartedSingleGcdHint({
     ...options, constraints: { gcdChoices: [2.5], maxToughnessMode: true },
-  }, prepared, start, () => {})).toBe(start);
+  }, prepared, start, () => {}, true)).toBe(start);
 });
 
 test.each([
@@ -147,15 +149,14 @@ test.each([
     constraints: mode === "multiple GCDs" ? { gcdChoices: [2.47, 5, 2.5, 4], speedMax: fast.min }
       : mode === "speed cap" ? { speedMax: fast.min } : undefined,
     evaluationFunction: createDamageGcdVectorEvaluator("DRG", 100, indexes),
-    strategies: { factorReachability: "on" },
     slots: [[weapon], [ordinary, gear(3, { SKS: gapSpeed, DET: 1_200 }), gear(4, { SKS: fast.min - 1, DET: 600 }),
       gear(5, { SKS: fast.max + 1, DET: 1_500 })]],
     foods: [plain, speedFood],
   };
   const { prepared, start } = await prepare(options, [weapon, ordinary]);
   expect(prepared.tenAttribute).toBeUndefined();
-  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {})).toBe(start);
-  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true);
+  expect(improveRestartedSingleGcdHint(options, prepared, start, () => {}, true)).toBe(start);
+  const next = improveRestartedSingleGcdHint(options, prepared, start, () => {}, true, true);
   expect(next.selection[1]?.itemId).toBe(itemId);
   expect(next.food).toBe(changesFood ? speedFood : plain);
   const { model, groups, factorEvaluator, mainAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute,

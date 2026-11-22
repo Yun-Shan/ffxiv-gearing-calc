@@ -44,14 +44,14 @@ function shuffle(values: number[], random: () => number): void {
 /** Local search proposes a stronger seed. The caller validates it against the complete original model. */
 export function improveRestartedSingleGcdHint(
   options: ExactMipOptions, prepared: Prepared, start: GreedyMipStart, checkActive: () => void,
+  forced: boolean,
   variableGcd = false,
 ): GreedyMipStart {
   const { model, groups } = prepared;
   const candidateCount = options.slots.reduce((sum, slot) => sum + slot.length, 0);
   if (options.constraints?.maxToughnessMode || options.equipmentAttributeExtractor !== undefined ||
     options.foods.length === 0 || options.slots.length < 2 || candidateCount > MAX_CANDIDATES ||
-    options.strategies?.factorReachability === "off" ||
-    (options.strategies?.factorReachability !== "on" && candidateCount < 512)) return start;
+    (!forced && candidateCount < 512)) return start;
   if (!variableGcd && (options.constraints?.gcdChoices?.length !== 1 || model.gcdChoiceRanges.length !== 1)) return start;
   const speedRanges = variableGcd
     ? variableGcdSpeedRanges(options, model, prepared.speedAttribute, checkActive) : model.gcdChoiceRanges;

@@ -25,7 +25,10 @@ function fixture(): ExactMipOptions {
     job: "RDM", jobLevel: 100, clanIndex: 0, objective: "damage", attributeIds: ids,
     statIndexes: indexes, slots: [[equipment(1, 0), equipment(2, 100)]], foods: [],
     speedAttributeId: 5, maxSearchMs: 10_000,
-    strategies: { resourceSupports: "off", candidateUpperBound: "off", resourceBudgetCandidateBounds: "off" },
+    strategies: {
+      resourceSupports: "off", candidateUpperBound: "off", resourceBudgetCandidateBounds: "off",
+      singleJobCandidateProjection: "off", singleJobIntegerEnumeration: "off",
+    },
     evaluationFunction: createDamageGcdVectorEvaluator("RDM", 100, indexes),
   } satisfies ExactMipOptions);
 }
@@ -37,12 +40,14 @@ function product(options: ExactMipOptions, selection: readonly EquipInfo[]) {
 afterEach(() => vi.restoreAllMocks());
 
 test.each([
-  { standalone: true, choices: [2.50], enabled: true },
-  { standalone: false, choices: [2.50], enabled: false },
-  { standalone: true, choices: [2.50, 2.49], enabled: false },
-])("standalone=$standalone with choices=$choices uses only the applicable fixed-GCD proof", async ({ standalone, choices, enabled }) => {
+  { standalone: true, choices: [2.50], mode: "on", enabled: true },
+  { standalone: true, choices: [2.50], mode: "off", enabled: false },
+  { standalone: false, choices: [2.50], mode: "on", enabled: false },
+  { standalone: true, choices: [2.50, 2.49], mode: "on", enabled: false },
+] as const)("standalone=$standalone with choices=$choices and factor reachability=$mode uses only the applicable fixed-GCD proof", async ({ standalone, choices, mode, enabled }) => {
   const options = fixture();
   options.constraints = { gcdChoices: choices };
+  options.strategies = { ...options.strategies, factorReachability: mode };
   options.objective = "dps";
   options.gcdToSpeedRange = (gcd) => equippedSpeedRangeForGcd("RDM", 100, gcd, 0);
   const bound = vi.spyOn(fixedGcdBound, "prepareSingleGcdSignatureBound");

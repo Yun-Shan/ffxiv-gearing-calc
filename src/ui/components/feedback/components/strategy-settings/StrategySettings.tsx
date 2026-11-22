@@ -5,7 +5,7 @@ import styles from "./StrategySettings.module.scss";
 
 const strategyGroups = [
   { id: "common", title: "单职业与联合共用", description: "" },
-  { id: "single", title: "单职业精确求解阶段专用", description: "也用于联合搜索中的独立基线和受限子搜索。" },
+  { id: "single", title: "单职业精确求解阶段专用", description: "部分策略也用于联合搜索中的独立基线和受限子搜索。" },
   { id: "joint", title: "联合搜索专用", description: "" },
 ] as const;
 
@@ -17,6 +17,8 @@ const strategyCopy: Record<SearchStrategyId, { group: StrategyGroupId; title: st
   speedFoodProjection: { group: "common", title: "GCD 与食物投影", description: "用必要约束提前去除不匹配的组合。" },
   foodProductBound: { group: "single", title: "食物乘积上界", description: "排除上界无法改善当前结果的食物。" },
   candidateUpperBound: { group: "common", title: "候选上界剪枝", description: "按可行配装的精确上界收紧候选。" },
+  singleJobCandidateProjection: { group: "single", title: "单职业候选上界剪枝", description: "仅独立单职业。结合装备与食物的属性上界排除无法改善已知配装的候选。" },
+  singleJobIntegerEnumeration: { group: "single", title: "单职业整数枚举", description: "仅独立单职业。枚举装备组合以证明最优解，未能完成时转回常规精确求解。" },
   resourceSupports: { group: "common", title: "资源支撑约束", description: "添加保守的属性资源加强约束。" },
   conditionalResourceSupports: { group: "common", title: "条件资源支撑", description: "按品级范围构造保守加强约束。" },
   resourceBudgetCandidateBounds: { group: "common", title: "预算候选上界", description: "按资源预算上界移除无法改善结果的候选。" },
@@ -48,7 +50,7 @@ export function StrategySettings() {
   return (
     <div className={styles.root}>
       <p className={styles.description}>
-        这些策略全局用于单职业和联合搜索，修改后对下一次搜索生效。「自动」沿用推荐条件；「开启」仍须满足数学适用条件。
+        这些策略全局保存，分别用于单职业或联合搜索，修改后对下一次搜索生效。「自动」沿用推荐条件；「开启」仍须满足数学适用条件。
       </p>
       <div className={styles.groups}>
         {groupedStrategies.map((group) => (

@@ -16,6 +16,7 @@ import fixtures from "@/share/__fixtures__/real-search.json";
 import { restoreShare } from "@/share/restore";
 import { workbenchResultFromShare } from "@/ui/services/share-link";
 import { getSearchStrategySettings, resetSearchStrategies, setSearchStrategy } from "@/ui/services/search-strategy-settings";
+import { SEARCH_STRATEGY_IDS } from "@/domain/search/strategies";
 
 const mocks = vi.hoisted(() => ({ optimize: vi.fn(), optimizeJoint: vi.fn() }));
 vi.mock("@/domain", async original => ({ ...(await original<typeof import("@/domain")>()), optimize: mocks.optimize, optimizeJoint: mocks.optimizeJoint }));
@@ -36,6 +37,7 @@ function request(title: string, signal?: AbortSignal) {
 }
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   resetSearchStrategies();
   mocks.optimize.mockReset(); mocks.optimizeJoint.mockReset();
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
@@ -85,10 +87,25 @@ describe("abortable feedback confirmation", () => {
     act(() => feedback.openAdvancedSettings());
     await flush();
     const settings = dialog("高级设置")!;
-    expect(settings.querySelectorAll('[role="combobox"]')).toHaveLength(18);
+    expect(settings.querySelectorAll('[role="combobox"]')).toHaveLength(SEARCH_STRATEGY_IDS.length);
     expect(settings.textContent).toContain("自动」沿用推荐条件");
-    setSearchStrategy("candidateDominance", "off");
-    expect(getSearchStrategySettings().candidateDominance).toBe("off");
+    const singleGroup = settings.querySelector('[aria-label="单职业精确求解阶段专用"]')!;
+    expect(singleGroup.textContent).toContain("部分策略也用于联合搜索中的独立基线和受限子搜索");
+    expect(singleGroup.textContent).toContain("结合装备与食物的属性上界排除无法改善已知配装的候选");
+    expect(singleGroup.textContent).toContain("枚举装备组合以证明最优解，未能完成时转回常规精确求解");
+    const select = async (label: string, value: string) => {
+      const field = [...singleGroup.querySelectorAll<HTMLLabelElement>("label")].find(item => item.textContent === `${label}策略`)!;
+      const trigger = document.getElementById(field.htmlFor)!;
+      await act(async () => trigger.click());
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+        .find(item => !item.closest("[data-closed]") && item.textContent?.startsWith(value))!;
+      await act(async () => option.click());
+    };
+    await select("单职业候选上界剪枝", "开启");
+    await select("单职业整数枚举", "关闭");
+    expect(getSearchStrategySettings()).toMatchObject({
+      factorReachability: "auto", singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off",
+    });
     const reset = [...settings.querySelectorAll<HTMLButtonElement>("button")]
       .find(button => button.textContent === "全部恢复自动")!;
     act(() => reset.click());
@@ -148,14 +165,23 @@ function setup(mode: "single" | "joint") {
 describe.each(["single", "joint"] as const)("%s real history confirmation", mode => {
   it("freezes the global strategy settings into the active search options, outside its config", async () => {
     setSearchStrategy("equalityQuotient", "off");
+    setSearchStrategy("factorReachability", "off");
+    setSearchStrategy("singleJobCandidateProjection", "on");
+    setSearchStrategy("singleJobIntegerEnumeration", "off");
     const ui = setup(mode);
     await flush();
     const search = mode === "single" ? mocks.optimize : mocks.optimizeJoint;
     const [config, options] = search.mock.calls[0]!;
     expect(options.strategies.equalityQuotient).toBe("off");
+    expect(options.strategies).toMatchObject({
+      factorReachability: "off", singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off",
+    });
     expect(config).not.toHaveProperty("strategies");
     setSearchStrategy("equalityQuotient", "on");
+    setSearchStrategy("singleJobCandidateProjection", "off");
+    setSearchStrategy("singleJobIntegerEnumeration", "on");
     expect(options.strategies.equalityQuotient).toBe("off");
+    expect(options.strategies).toMatchObject({ singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off" });
     ui.navigate("unmount");
     await flush();
   });

@@ -1,5 +1,6 @@
 import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { emitProfileEvent } from "../core/diagnostics.ts";
+import { strategyEnabled } from "../strategies.ts";
 import { completeFeasibleMipStart, greedyMipStart, type GreedyMipStart } from "./initial-solution.ts";
 import type { prepareExactMipModel } from "./model-preparation.ts";
 import { prepareSingleGcdIncumbentBound } from "./single-gcd-signature-bound.ts";
@@ -47,11 +48,11 @@ export function projectSingleGcdIncumbent(
 ): Projection | undefined {
   const { model } = prepared;
   if (options.constraints?.maxToughnessMode || model.gcdChoiceRanges.length !== 1) return;
-  const forced = options.strategies?.factorReachability === "on";
+  const forced = options.strategies?.singleJobCandidateProjection === "on";
   const additionalRange = [...model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
   // The deterministic coordinate seed costs up to six sweeps of the slot domain.
-  if (count > 16_000 || (!forced && (!additionalRange || count < 512))) return;
+  if (count > 16_000 || !strategyEnabled(options.strategies, "singleJobCandidateProjection", additionalRange && count >= 512)) return;
   const maxEvaluations = 1 + 6 * (count + options.foods.length);
   const start = greedyMipStart(options, model, prepared.useDps, { maxEvaluations }, () => {
     checkActive();
@@ -114,16 +115,18 @@ export async function projectSingleGcdPricedIncumbent(
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
   const adjustable = model.resistanceAllocationVariables.length > 0;
   const hasOtherRange = [...model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
-  const forced = options.strategies?.factorReachability === "on";
+  const forced = options.strategies?.singleJobCandidateProjection === "on";
   // The enumeration joins both rings into physical choices before processing ordinary slots.
   const ringPairs = options.slots.reduce((pairs, slot) => slot[0]?.ringSlotIndex === undefined ? pairs : pairs * slot.length, 1);
+  const automatic = count >= 512 &&
+    !(!adjustable && hasOtherRange && options.foods.length <= 8 && count <= 8_000 && ringPairs <= 100_000);
   if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1) || count > 16_000 ||
-      (!forced && (count < 512 || (!adjustable && hasOtherRange && options.foods.length <= 8 && count <= 8_000 && ringPairs <= 100_000)))) return;
+      !strategyEnabled(options.strategies, "singleJobCandidateProjection", automatic)) return;
   const verify = (start: GreedyMipStart) => verifiedSingleGcdScore(options, prepared, start);
   let seed = existing ?? greedyMipStart(options, model, prepared.useDps, { maxEvaluations: 50_000 },
     () => { checkActive(); return false; });
   if (seed) {
-    const ordinary = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, variableGcd);
+    const ordinary = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, forced, variableGcd);
     if (ordinary !== seed && (verify(ordinary) ?? -Infinity) > (verify(seed) ?? -Infinity)) seed = ordinary;
   }
   if (adjustable) seed = improveResistanceSingleGcdHint(options, prepared, seed, checkActive, verify, variableGcd);

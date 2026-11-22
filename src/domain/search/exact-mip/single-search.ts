@@ -226,35 +226,42 @@ export async function findBestLoadoutExactMip(
   throwIfCancelled(options.isCancelled);
   requireSearchActive();
   if (prepared === undefined) return undefined;
-  if (workLimited && strategyEnabled(options.strategies, "factorReachability")) {
+  const candidateProjectionEnabled = strategyEnabled(options.strategies, "singleJobCandidateProjection");
+  const integerEnumerationEnabled = strategyEnabled(options.strategies, "singleJobIntegerEnumeration");
+  if (workLimited && (candidateProjectionEnabled || integerEnumerationEnabled)) {
     const projectionStarted = performance.now();
     const fullOptions = modelOptions;
     const fullPrepared = prepared;
-    const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
-      if (!projection) return false;
-      const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
-      if (reduced !== undefined) {
-        modelOptions = projection.options;
-        options = modelOptions;
-        prepared = reduced;
-        const { selection, food } = projection.start;
-        const hint = sparseMipStart(options.slots, options.foods, reduced.model.slotVariables,
-          reduced.model.foodVariables, selection, food);
-        initialMipStart = hint === undefined ? undefined : { ...projection.start, hint };
+    let pricedProjectionApplied = false;
+    if (candidateProjectionEnabled) {
+      const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
+        if (!projection) return false;
+        const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
+        if (reduced !== undefined) {
+          modelOptions = projection.options;
+          options = modelOptions;
+          prepared = reduced;
+          const { selection, food } = projection.start;
+          const hint = sparseMipStart(options.slots, options.foods, reduced.model.slotVariables,
+            reduced.model.foodVariables, selection, food);
+          initialMipStart = hint === undefined ? undefined : { ...projection.start, hint };
+        }
+        return reduced !== undefined;
+      };
+      if (singleGcd) await applyProjection(projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive));
+      const pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
+      pricedProjectionApplied = await applyProjection(pricedProjection);
+    }
+    if (integerEnumerationEnabled) {
+      let certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared,
+        requireSearchActive, pricedProjectionApplied, !singleGcd);
+      if (!certified && !singleGcd) certified = await certifySeparatedGcdTiers(fullOptions, fullPrepared, requireSearchActive);
+      if (certified) {
+        options = modelOptions = certified.options;
+        prepared = certified.prepared;
+        initialMipStart = certified.start;
+        pricedEnumeration = certified.statistics;
       }
-      return reduced !== undefined;
-    };
-    if (singleGcd) await applyProjection(projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive));
-    const pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
-    const pricedProjectionApplied = await applyProjection(pricedProjection);
-    let certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared,
-      requireSearchActive, pricedProjectionApplied, !singleGcd);
-    if (!certified && !singleGcd) certified = await certifySeparatedGcdTiers(fullOptions, fullPrepared, requireSearchActive);
-    if (certified) {
-      options = modelOptions = certified.options;
-      prepared = certified.prepared;
-      initialMipStart = certified.start;
-      pricedEnumeration = certified.statistics;
     }
     requireSearchActive();
     modelPreparationMs += performance.now() - projectionStarted;
@@ -384,6 +391,7 @@ export async function findBestLoadoutExactMip(
   const initialStart = seedHintsEnabled ? initialMipStart?.hint : undefined;
   const { signatureBandGroups, isPossiblyFeasibleFactorTuple } =
     prepareSignatureFeasibility(options, prepared);
+  // This native proof aid removes factor classes from the signature band only.
   const singleGcdBoundsEnabled = singleGcd && strategyEnabled(options.strategies, "factorReachability");
   let boundedBandGroups: typeof groups | undefined;
   const excludedBandClasses = new Set<string>();
