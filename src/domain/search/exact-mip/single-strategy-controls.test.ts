@@ -16,6 +16,7 @@ import { prepareSignatureFeasibility } from "./signature-feasibility.ts";
 import * as candidateProjection from "./single-gcd-incumbent.ts";
 import * as integerProof from "./single-gcd-price-proof.ts";
 import * as pricedDp from "./single-gcd-priced-dp.ts";
+import * as maximumTenacityDomain from "./maximum-tenacity-domain.ts";
 
 const ids = [-1, 1, 2, 3, 4, 5, 6];
 const indexes = new Map<Stat, number>([
@@ -60,17 +61,19 @@ function oracle(options: ExactMipOptions) {
 
 afterEach(() => vi.restoreAllMocks());
 
-test("rejects a native optimal status below an attained surrogate score", async () => {
+test("an independent job rejects a native optimal status below an attained surrogate score", async () => {
   const original = highs.solveIntegerModel;
   const options = fixture({ feasibleSeeds: "on", foodProductBound: "off", factorReachability: "off", candidateUpperBound: "off" });
+  options.constraints = { gcdChoices: [2.49, 2.50] };
   vi.spyOn(highs, "solveIntegerModel").mockImplementationOnce(request => original({
     ...request, objective: new Map([...request.objective].map(([variable, value]) => [variable, -value])),
   }));
   await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("最优代理分低于已核验配装");
 });
 
-test("a verified incumbent contradicts initial native infeasibility even with solver hints disabled", async () => {
+test("an independent job rejects infeasibility against a verified incumbent with native hints disabled", async () => {
   const options = fixture({ feasibleSeeds: "off", foodProductBound: "on", factorReachability: "off" });
+  options.constraints = { gcdChoices: [2.49, 2.50] };
   const original = highs.solveIntegerModel;
   vi.spyOn(highs, "solveIntegerModel").mockImplementationOnce(async request => {
     expect(request.solutionHint).toBeUndefined();
@@ -89,6 +92,115 @@ test("checks a claimed maximum tenacity against a feasible physical start", asyn
     ...request, objective: new Map([...request.objective].map(([variable, value]) => [variable, -value])),
   }));
   await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("最高坚韧低于已核验配装");
+});
+
+function maximumTenacityFixture(mode: "auto" | "on" | "off"): ExactMipOptions {
+  const options = fixture({
+    singleJobCandidateProjection: mode, singleJobIntegerEnumeration: "off",
+    speedFoodProjection: "off", foodProductBound: "off",
+  });
+  options.slots = [
+    [equipment(1, [100, 800, 100, 100, 100, 0, 20]), equipment(2, [105, 900, 200, 200, 200, 0, 0])],
+    [equipment(3, [0, 400, 100, 100, 100, 0, 10]), equipment(4, [0, 500, 200, 200, 200, 0, 0])],
+  ];
+  options.foods = [
+    { itemId: 1, itemLevel: 795, key: "plain", baseParams: [] },
+    { itemId: 2, itemLevel: 795, key: "ten", baseParams: [{ baseParamId: 6, multiplier: 1.1, maxValue: 5, baseValue: 420 }] },
+  ];
+  options.constraints = { maxToughnessMode: true, gcdChoices: [2.5] };
+  return options;
+}
+
+test.each([
+  { objective: "damage", choices: [2.5] },
+  { objective: "dps", choices: [2.5] },
+  { objective: "damage", choices: [2.49, 2.5] },
+  { objective: "dps", choices: undefined },
+] as const)("maximum-tenacity projection preserves the exact $objective optimum with GCD choices $choices", async ({ objective, choices }) => {
+  const baseline = maximumTenacityFixture("off");
+  baseline.objective = objective;
+  baseline.constraints = { maxToughnessMode: true, ...(choices === undefined ? {} : { gcdChoices: [...choices] }) };
+  const expected = (await findBestLoadoutExactMip(baseline, true))!;
+  const options = maximumTenacityFixture("on");
+  options.objective = objective;
+  options.constraints = { maxToughnessMode: true, ...(choices === undefined ? {} : { gcdChoices: [...choices] }) };
+  const progress: string[] = [];
+  options.onSolverProgress = (event) => { if (event.message) progress.push(event.message); };
+  const project = vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain");
+  const solve = vi.spyOn(highs, "solveIntegerModel");
+  vi.stubEnv("FFXIV_PROFILE_TIMING", "1");
+  try {
+    const result = (await findBestLoadoutExactMip(options, true))!;
+    expect(project).toHaveBeenCalledOnce();
+    expect(result.maximumToughness).toBe(expected.maximumToughness);
+    expect(exactValue(options, result.selection, result.food)).toEqual(exactValue(baseline, expected.selection, expected.food));
+    expect(result.statistics.solverRuns).toBe(solve.mock.calls.length);
+    expect(result.statistics.solverRuns).toBeGreaterThanOrEqual(2);
+    expect(result.statistics.materiaFamilies?.solveRequests).toBe(result.statistics.solverRuns);
+    expect(result.statistics.solverWallMs).toBeGreaterThan(0);
+    expect(result.statistics.elapsedMs).toBeGreaterThanOrEqual(result.statistics.solverWallMs!);
+    const summaries = progress.filter((message) => message.startsWith('PROFILE {"phase":"exact-search-summary",'));
+    expect(summaries).toHaveLength(1);
+    expect(JSON.parse(summaries[0]!.slice("PROFILE ".length)).solverRuns).toBe(result.statistics.solverRuns);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test("maximum-tenacity projection supports a domain with no food", async () => {
+  const options = maximumTenacityFixture("on");
+  options.foods = [];
+  const result = (await findBestLoadoutExactMip(options, true))!;
+  expect(result.maximumToughness).toBe(30);
+  expect(result.food).toBeUndefined();
+  expect(result.selection.map(({ itemId }) => itemId)).toEqual([1, 3]);
+});
+
+test("keeps the original maximum-tenacity path when projection has little effect", async () => {
+  const options = maximumTenacityFixture("on");
+  options.slots = options.slots.map((slot) => slot.map((item) => ({
+    ...item, baseParams: item.baseParams.map((param) => param.baseParamId === 6 ? { ...param, value: 20 } : param),
+  })));
+  options.foods = [options.foods[1]!, { ...options.foods[1]!, itemId: 3, key: "same-ten" }];
+  const prepare = vi.spyOn(modelPreparation, "prepareExactMipModel");
+  const project = vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain");
+  const result = await findBestLoadoutExactMip(options, true);
+  expect(result?.maximumToughness).toBe(45);
+  expect(project).toHaveBeenCalledOnce();
+  expect(prepare).toHaveBeenCalledOnce();
+});
+
+test.each([
+  { mode: "off", standalone: true },
+  { mode: "auto", standalone: true },
+  { mode: "on", standalone: false },
+] as const)("maximum-tenacity projection respects its domain and strategy mode $mode", async ({ mode, standalone }) => {
+  const options = maximumTenacityFixture(mode);
+  const project = vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain");
+  const result = await findBestLoadoutExactMip(options, standalone);
+  expect(result?.maximumToughness).toBe(35);
+  expect(project).not.toHaveBeenCalled();
+});
+
+test("rejects a maximum-tenacity projection that removes the proved physical witness", async () => {
+  const options = maximumTenacityFixture("on");
+  vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain").mockImplementation((current) => ({
+    slots: current.slots.map((slot) => [slot[1]!]), foods: current.foods,
+  }));
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toThrow("投影排除了已证明的装备见证");
+});
+
+test("propagates cancellation between maximum-tenacity projection and the second search", async () => {
+  const options = maximumTenacityFixture("on");
+  let cancelled = false;
+  options.isCancelled = () => cancelled;
+  const project = maximumTenacityDomain.projectMaximumTenacityDomain;
+  vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain").mockImplementation((...args) => {
+    const projected = project(...args);
+    cancelled = true;
+    return projected;
+  });
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toMatchObject({ name: "AbortError" });
 });
 
 test("rejects a later feasible signature above the native initial maximum", async () => {
@@ -166,12 +278,12 @@ test.each(standaloneProofCases.flatMap((entry) => standaloneSearchModes.map((mod
     const expected = oracle(options);
     const actual = exactValue(options, result.selection, result.food);
     expect(actual.product * BigInt(expected.gcd)).toBe(expected.product * BigInt(actual.gcd));
-    expect(incumbent).toHaveBeenCalledTimes(Number(fixedGcd && projectsCandidates));
+    expect(incumbent).toHaveBeenCalledTimes(Number(projectsCandidates));
     expect(priced).toHaveBeenCalledTimes(Number(projectsCandidates));
     expect(certify).toHaveBeenCalledTimes(Number(enumerates));
     expect(separate).not.toHaveBeenCalled();
     if (projectsCandidates) {
-      const reduced = fixedGcd ? incumbent.mock.results[0]!.value : await priced.mock.results[0]!.value;
+      const reduced = incumbent.mock.results[0]?.value ?? await priced.mock.results[0]?.value;
       expect(reduced).toBeDefined();
       expect(prepare).toHaveBeenCalledWith(reduced!.options, expect.any(Boolean), undefined, reduced!.factorValues);
     }
@@ -199,7 +311,7 @@ test.each(standaloneProofCases.flatMap((entry) => standaloneSearchModes.map((mod
   },
 );
 
-test("independent baselines keep the original route when the standalone switches are forced on", async () => {
+test("restricted searches keep the original route when the standalone switches are forced on", async () => {
   const options = fixture({ singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "on" });
   options.constraints = { gcdChoices: [2.50] };
   const incumbent = vi.spyOn(candidateProjection, "projectSingleGcdIncumbent");

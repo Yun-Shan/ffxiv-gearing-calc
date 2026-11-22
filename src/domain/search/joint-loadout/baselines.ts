@@ -104,7 +104,7 @@ export async function solveBaselines({
       }),
     } satisfies ExactMipOptions);
     if (!canParallelizeBaselines) {
-      const optimum = await findBestLoadoutExactMip(baselineOptions);
+      const optimum = await findBestLoadoutExactMip(baselineOptions, true);
       if (!assignBaseline(context, optimum)) return false;
     } else {
       baselineTasks.push(baselineOptions);
@@ -112,6 +112,7 @@ export async function solveBaselines({
   }
   if (canParallelizeBaselines) {
     const baselineResults = await options.baselineExecutor!(baselineTasks, {
+      independentBaseline: true,
       remainingMs: remainingWorkerTimeLimit,
       isCancelled: cancellationRequested,
       maxConcurrency: Math.min(baselineConcurrency, contexts.length),

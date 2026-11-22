@@ -9,10 +9,17 @@ import { improveRestartedSingleGcdHint } from "./single-gcd-restart.ts";
 import { improveResistanceSingleGcdHint } from "./single-gcd-resistance-hint.ts";
 import { projectSingleGcdPrices } from "./single-gcd-price-projection.ts";
 import type { ExactMipOptions } from "./types.ts";
+import { pruneCoveredAllocations } from "./allocation-dominance.ts";
+import { bindAllocationPriceRows } from "./allocation-price-bounds.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 type Bound = NonNullable<ReturnType<typeof prepareSingleGcdIncumbentBound>>;
-type Projection = { options: ExactMipOptions; start: GreedyMipStart; factorValues: ReadonlyMap<string, ReadonlySet<number>> };
+type Projection = {
+  options: ExactMipOptions;
+  start: GreedyMipStart;
+  factorValues: ReadonlyMap<string, ReadonlySet<number>>;
+  addAllocationRows?: (model: Prepared["model"], checkActive: () => void) => void;
+};
 
 export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
   const { model, groups, factorEvaluator } = prepared;
@@ -44,29 +51,34 @@ function intersectBounds(first: Bound, second: Bound): Bound {
 
 /** Remove choices only when all their tuples fall below a verified legal incumbent's Q band. */
 export function projectSingleGcdIncumbent(
-  options: ExactMipOptions, prepared: Prepared, checkActive: () => void,
+  options: ExactMipOptions, prepared: Prepared, checkActive: () => void, existing?: GreedyMipStart, variableGcd = false,
 ): Projection | undefined {
   const { model } = prepared;
-  if (options.constraints?.maxToughnessMode || model.gcdChoiceRanges.length !== 1) return;
+  if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1)) return;
   const forced = options.strategies?.singleJobCandidateProjection === "on";
-  const additionalRange = [...model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
-  // The deterministic coordinate seed costs up to six sweeps of the slot domain.
-  if (count > 16_000 || !strategyEnabled(options.strategies, "singleJobCandidateProjection", additionalRange && count >= 512)) return;
+  if (!strategyEnabled(options.strategies, "singleJobCandidateProjection", count >= 256)) return;
+  // Six coordinate sweeps are bounded on smaller domains. Wide domains can
+  // still use the full support bound with an already available physical seed.
+  const searchSeed = count <= 16_000;
   const maxEvaluations = 1 + 6 * (count + options.foods.length);
-  const start = greedyMipStart(options, model, prepared.useDps, { maxEvaluations }, () => {
+  const start = searchSeed ? greedyMipStart(options, model, prepared.useDps, { maxEvaluations }, () => {
     checkActive();
     return false;
-  });
+  }) : existing;
   if (!start) return;
-  let seed = improveSingleGcdHint(options, prepared, start, checkActive);
+  let seed = start;
+  if (searchSeed) seed = variableGcd
+    ? improveRestartedSingleGcdHint(options, prepared, start, checkActive, true, true, 600_000)
+    : improveSingleGcdHint(options, prepared, start, checkActive);
   let q = verifiedSingleGcdScore(options, prepared, seed);
   if (q === undefined && seed !== start) {
     seed = start;
     q = verifiedSingleGcdScore(options, prepared, seed);
   }
   if (q === undefined) return;
-  const broadSeed = improveBroadSingleGcdHint(options, prepared, seed, checkActive);
+  const searchFixedHint = searchSeed && !variableGcd;
+  const broadSeed = searchFixedHint ? improveBroadSingleGcdHint(options, prepared, seed, checkActive) : seed;
   if (broadSeed !== seed) {
     const better = verifiedSingleGcdScore(options, prepared, broadSeed);
     if (better !== undefined && better > q) {
@@ -74,9 +86,9 @@ export function projectSingleGcdIncumbent(
       q = better;
     }
   }
-  let bound = prepareSingleGcdIncumbentBound(options, prepared, q - prepared.groups.length, checkActive);
+  let bound = prepareSingleGcdIncumbentBound(options, prepared, q - prepared.groups.length, checkActive, variableGcd);
   if (!bound) return;
-  const improved = improveReducedSingleGcdHint(options, prepared, seed, bound, checkActive);
+  const improved = searchFixedHint ? improveReducedSingleGcdHint(options, prepared, seed, bound, checkActive) : seed;
   if (improved !== seed) {
     const better = verifiedSingleGcdScore(options, prepared, improved);
     if (better !== undefined && better > q) {
@@ -135,15 +147,20 @@ export async function projectSingleGcdPricedIncumbent(
   if (q === undefined) return;
   const bound = await projectSingleGcdPrices(options, prepared, q - prepared.groups.length, checkActive, variableGcd);
   if (!bound) return;
+  if (adjustable && strategyEnabled(options.strategies, "candidateDominance")) {
+    pruneCoveredAllocations(options.slots, model, bound.slotMasks, seed.selection, checkActive);
+  }
   const slots = options.slots.map((slot, i) => slot.filter((_, k) => bound.slotMasks[i]![k]));
   const foods = options.foods.filter((_, i) => bound.foodMask[i]);
   if (!slots.every((slot, i) => slot.includes(seed.selection[i]!)) || !seed.food || !foods.includes(seed.food)) return;
   const retained = slots.reduce((sum, slot) => sum + slot.length, 0);
   const factorValues = new Map(bound.groups.map(group => [group.name, new Set(group.classes.map(entry => entry.value))]));
-  if (retained === count && foods.length === options.foods.length &&
+  const addAllocationRows = bound.allocationBounds && bindAllocationPriceRows(slots, bound.allocationBounds);
+  if (!addAllocationRows && retained === count && foods.length === options.foods.length &&
       prepared.groups.every(group => factorValues.get(group.name)!.size === group.classes.length)) return;
   emitProfileEvent(options.onSolverProgress, "HiGHS", options.job + ":single_gcd_prices", "single-gcd-prices", {
     candidatesBefore: count, candidatesAfter: retained, foodsBefore: options.foods.length, foodsAfter: foods.length, seedQ: q,
   });
-  return { options: inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots, foods }), start: seed, factorValues };
+  return { options: inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots, foods }),
+    start: seed, factorValues, addAllocationRows };
 }

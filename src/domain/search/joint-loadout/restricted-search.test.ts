@@ -48,7 +48,8 @@ describe("restricted solve lifecycle", () => {
     let received = 0;
     const search = searchFor([context], {
       strategies: { restrictedResultReuse: "off", conditionalResourceSupports: "off" },
-      ...(worker ? { baselineExecutor: async (tasks: readonly import("../loadout-finder-exact-mip.ts").ExactMipOptions[]) => {
+      ...(worker ? { baselineExecutor: async (tasks, control) => {
+        expect(control.independentBaseline).toBeUndefined();
         received += tasks.length;
         expect(tasks[0]!.strategies).toMatchObject({ restrictedResultReuse: "off", conditionalResourceSupports: "off" });
         expect(tasks[0]!.candidateResourceSupportProfile).not.toBe("compact");

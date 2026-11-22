@@ -24,7 +24,7 @@
     "@tanstack/router-plugin": "^1.168.48",
     "@zumer/snapdom": "^3.3.7",
     "fast-json-stable-stringify": "^2.1.0",
-    "highs": "^1.15.4",
+    "highs": "^1.16.0",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -21,7 +21,7 @@ import { prepareResourceBudgetCandidateBounds } from "./candidate-bounds.ts";
 import { completeFeasibleMipStart } from "./initial-solution.ts";
 import type { LoadoutSearchResult } from "../search-types.ts";
 import type { IntegerDamageFactors } from "../equipped-effects.ts";
-import type { LinearMipSolution } from "../linear-mip.ts";
+import type { LinearMipProgress, LinearMipSolution } from "../linear-mip.ts";
 import { factorObjectiveLogScore } from "./factor-model.ts";
 import { candidateUpperBoundCannotImproveIncumbent } from "../exact-mip-candidate-upper-bound.ts";
 import { addRows } from "../core/model-builder.ts";
@@ -47,10 +47,12 @@ import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
 import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
+import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
+import { pruneCoveredAllocations } from "./allocation-dominance.ts";
 
 export async function findBestLoadoutExactMip(
   options: ExactMipOptions,
-  standaloneSingleJob = false,
+  independentJob = false,
 ): Promise<ExactMipResult | undefined> {
   const startedAt = performance.now();
   options = inheritCanonicalEvaluatorCandidateUpperBound(options, {
@@ -75,7 +77,8 @@ export async function findBestLoadoutExactMip(
   requireSearchActive();
   const modelPreparationStartedAt = performance.now();
   const canonicalCandidateUpperBoundTrusted = hasCanonicalEvaluatorCandidateUpperBound(options);
-  const workLimited = standaloneSingleJob && canonicalCandidateUpperBoundTrusted && options.equipmentAttributeExtractor === undefined;
+  const canonicalModel = canonicalCandidateUpperBoundTrusted && options.equipmentAttributeExtractor === undefined;
+  const workLimited = independentJob && canonicalModel;
   const singleGcd = workLimited && options.constraints?.gcdChoices?.length === 1;
   // Explicit cancellation or a caller's overall timeout terminates the search.
   // Optional preparation for a standalone job spends work units.
@@ -101,6 +104,23 @@ export async function findBestLoadoutExactMip(
       }
       if (reduced !== options) originalModel = undefined;
       options = reduced;
+    }
+  }
+  // Several independent allocation budgets interact in the pricing LP.
+  // Remove contained domains first. With one adjustable slot, keep the
+  // original physical seed for pricing and apply dominance to the survivors.
+  if (workLimited && !options.constraints?.maxToughnessMode && strategyEnabled(options.strategies, "candidateDominance") &&
+      strategyEnabled(options.strategies, "singleJobCandidateProjection") &&
+      options.slots.filter(slot => slot.some(item => item.resistanceWeaponAdjust !== undefined)).length > 1) {
+    originalModel ??= buildLinearAttributeModel(options);
+    requireSearchActive();
+    if (originalModel === undefined) return undefined;
+    const masks = options.slots.map(slot => new Uint8Array(slot.length).fill(1));
+    pruneCoveredAllocations(options.slots, originalModel, masks, [], requireSearchActive);
+    const slots = options.slots.map((slot, i) => slot.filter((_, j) => masks[i]![j]));
+    if (slots.some((slot, i) => slot.length < options.slots[i]!.length)) {
+      options = inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots });
+      originalModel = undefined;
     }
   }
   const candidateUpperBoundCandidateCount = options.slots.reduce((total, slot) => total + slot.length, 0);
@@ -232,12 +252,13 @@ export async function findBestLoadoutExactMip(
     const projectionStarted = performance.now();
     const fullOptions = modelOptions;
     const fullPrepared = prepared;
-    let pricedProjectionApplied = false;
+    let projectedDomain = false;
     if (candidateProjectionEnabled) {
       const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
         if (!projection) return false;
         const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
         if (reduced !== undefined) {
+          projection.addAllocationRows?.(reduced.model, requireSearchActive);
           modelOptions = projection.options;
           options = modelOptions;
           prepared = reduced;
@@ -248,13 +269,31 @@ export async function findBestLoadoutExactMip(
         }
         return reduced !== undefined;
       };
-      if (singleGcd) await applyProjection(projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive));
-      const pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
-      pricedProjectionApplied = await applyProjection(pricedProjection);
+      const count = (slots: ExactMipOptions["slots"]) => slots.reduce((sum, slot) => sum + slot.length, 0);
+      const supportFirst = options.strategies?.singleJobCandidateProjection === "on" ||
+        (singleGcd ? [...fullPrepared.model.ranges.keys()].some(axis => axis !== fullPrepared.speedAttribute)
+          : count(modelOptions.slots) * Math.max(1, modelOptions.foods.length) <= 16_000);
+      if (supportFirst) projectedDomain = await applyProjection(
+        projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive, initialMipStart, !singleGcd),
+      );
+      let pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
+      if (singleGcd && !supportFirst) {
+        // If pricing already cut much of the domain, go directly to the
+        // existing proof. Otherwise try the integer support on the full slots.
+        const priced = pricedProjection?.options;
+        if (!priced || (2 * priced.foods.length > modelOptions.foods.length && 3 * count(priced.slots) > 2 * count(modelOptions.slots))) {
+          const support = projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive, initialMipStart);
+          if (await applyProjection(support)) {
+            projectedDomain = true;
+            pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive);
+          }
+        }
+      }
+      projectedDomain = await applyProjection(pricedProjection) || projectedDomain;
     }
     if (integerEnumerationEnabled) {
       let certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared,
-        requireSearchActive, pricedProjectionApplied, !singleGcd);
+        requireSearchActive, projectedDomain, !singleGcd);
       if (!certified && !singleGcd) certified = await certifySeparatedGcdTiers(fullOptions, fullPrepared, requireSearchActive);
       if (certified) {
         options = modelOptions = certified.options;
@@ -549,8 +588,133 @@ export async function findBestLoadoutExactMip(
       throw new Error("求解器报告的最高坚韧低于已核验配装");
     }
     if (verifiedStart?.tenacity !== maximumTenacity) verifiedStart = undefined;
+    if (workLimited) {
+      const factors = factorEvaluator(model.finalVariables.map(variable => Math.round(phaseOne.Columns[variable]!.Primal)));
+      if (!factors) throw new Error("最高坚韧阶段的配装无法计算伤害因子");
+      let q = 0;
+      for (const group of groups) {
+        const chosen = group.classes.find(entry => (phaseOne.Columns[entry.variable]?.Primal ?? 0) > 0.5);
+        if (!chosen) throw new Error(`最高坚韧阶段缺少因子组 ${group.name}`);
+        q += chosen.q;
+      }
+      if (q !== factorObjectiveLogScore(factors, useDps)) throw new Error("最高坚韧阶段的选档代理分与正式因子不一致");
+      verifiedStart = {
+        q: Math.max(q, verifiedStart?.q ?? q),
+        factors: verifiedStart && betterFactors(verifiedStart.factors, factors, useDps) ? verifiedStart.factors : factors,
+        tenacity: maximumTenacity,
+      };
+    }
     maximumToughness = maximumTenacity;
     setRange(tenVariable, maximumTenacity, maximumTenacity);
+    const candidateCount = modelOptions.slots.reduce((sum, slot) => sum + slot.length, 0);
+    if (workLimited && verifiedStart && strategyEnabled(options.strategies, "singleJobCandidateProjection", candidateCount >= 512)) {
+      const projectionStarted = performance.now();
+      const projected = projectMaximumTenacityDomain(modelOptions, model, maximumTenacity!, requireSearchActive);
+      modelPreparationMs += performance.now() - projectionStarted;
+      const foodCount = modelOptions.foods.length;
+      const retainedCount = projected?.slots.reduce((sum, slot) => sum + slot.length, 0) ?? candidateCount;
+      const retainedFoodCount = projected?.foods.length ?? foodCount;
+      const halved = (candidateCount > 0 && retainedCount * 2 <= candidateCount) ||
+        (foodCount > 1 && retainedFoodCount * 2 <= foodCount);
+      if (projected !== undefined && (retainedCount < candidateCount || retainedFoodCount < foodCount) &&
+          strategyEnabled(options.strategies, "singleJobCandidateProjection", halved)) {
+        for (const [slotIndex, variables] of model.slotVariables.entries()) {
+          const chosen = variables.findIndex((variable) => (phaseOne.Columns[variable]?.Primal ?? 0) > 0.5);
+          if (chosen < 0 || !projected.slots[slotIndex]!.includes(modelOptions.slots[slotIndex]![chosen]!)) {
+            throw new Error("最高坚韧候选投影排除了已证明的装备见证");
+          }
+        }
+        if (modelOptions.foods.length > 0) {
+          const chosen = model.foodVariables.findIndex((variable) => (phaseOne.Columns[variable]?.Primal ?? 0) > 0.5);
+          if (chosen < 0 || !projected.foods.includes(modelOptions.foods[chosen]!)) {
+            throw new Error("最高坚韧候选投影排除了已证明的食物见证");
+          }
+        }
+        requireSearchActive();
+        emitProfileEvent(options.onSolverProgress, "HiGHS", `${options.job}:maximum_tenacity_domain`, "maximum-tenacity-domain", {
+          candidatesBefore: candidateCount, candidatesAfter: retainedCount,
+          foodsBefore: foodCount, foodsAfter: retainedFoodCount, maximumTenacity: maximumTenacity!,
+        });
+        const remainingMs = maxSearchMs === undefined ? undefined : searchDeadline - performance.now();
+        if (remainingMs !== undefined && remainingMs <= 0) requireSearchActive();
+        const childOptions = inheritCanonicalEvaluatorCandidateUpperBound(modelOptions, {
+          ...modelOptions, ...projected,
+          constraints: {
+            ...modelOptions.constraints,
+            maxToughnessMode: false,
+            toughMin: Math.max(modelOptions.constraints?.toughMin ?? 0, maximumTenacity!),
+          },
+          ...(options.onSolverProgress === undefined ? {} : {
+            onSolverProgress: (event: LinearMipProgress) => {
+              if (event.model === `exact_search_${options.job}` &&
+                  event.message?.startsWith('PROFILE {"phase":"exact-search-summary",')) return;
+              options.onSolverProgress!(event);
+            },
+          }),
+          ...(remainingMs === undefined ? {} : { maxSearchMs: remainingMs }),
+        });
+        const child = await findBestLoadoutExactMip(childOptions, true);
+        requireSearchActive();
+        if (child === undefined) throw new Error("最高坚韧投影后的搜索与已证明的可行见证矛盾");
+        const finalAttributes = getAttributeVector(child.selection, child.food, options.attributeIds,
+          options.equipmentAttributeExtractor, options.statIndexes);
+        if (finalAttributes[toughnessIndex!] !== maximumTenacity) {
+          throw new Error("最高坚韧投影后的配装与已证明的最大值不一致");
+        }
+        const childFactors = factorEvaluator(finalAttributes);
+        if (childFactors === undefined) throw new Error("最高坚韧投影后的配装无法计算伤害因子");
+        if (betterFactors(verifiedStart.factors, childFactors, useDps)) {
+          throw new Error("最高坚韧投影后的精确目标低于原域已核验配装");
+        }
+        const childStatistics = child.statistics;
+        solverRuns += childStatistics.solverRuns;
+        modelPreparationMs += childStatistics.modelPreparationMs ?? 0;
+        greedyMipStartMs += childStatistics.greedyMipStartMs ?? 0;
+        solverWallMs += childStatistics.solverWallMs ?? 0;
+        const childMateria = childStatistics.materiaFamilies;
+        if (childMateria !== undefined) {
+          materiaStatistics.preparedFamilies += childMateria.preparedFamilies;
+          materiaStatistics.preparationPoints += childMateria.preparationPoints;
+          materiaStatistics.rejectedGroups += childMateria.rejectedGroups;
+          materiaStatistics.preparationMs += childMateria.preparationMs;
+          materiaStatistics.solveRequests += childMateria.solveRequests;
+          materiaStatistics.requests.push(...childMateria.requests.slice(0, 64 - materiaStatistics.requests.length));
+        }
+        // Compare unshifted, unscaled integer Q in both domains. The exact
+        // winner and the highest-Q witness can be different loadouts.
+        const minimumQ = Math.max(verifiedStart.q, factorObjectiveLogScore(childFactors, useDps));
+        const childQ = childStatistics.maximumSurrogate;
+        if (!Number.isSafeInteger(childQ) || childQ < minimumQ) {
+          // Continue on the original fixed-tenacity model with both verified
+          // lower bounds, which may come from different feasible points.
+          verifiedStart = { q: minimumQ, factors: childFactors, tenacity: maximumTenacity };
+        } else {
+          const elapsedMs = performance.now() - startedAt;
+          const statistics: ExactMipSearchStatistics = {
+            ...childStatistics,
+            elapsedMs,
+            solverRuns,
+            ...(isProfileTimingEnabled() ? {
+              modelPreparationMs,
+              greedyMipStartMs,
+              solverWallMs,
+              otherSearchMs: Math.max(0, elapsedMs - modelPreparationMs - greedyMipStartMs -
+                solverWallMs - childStatistics.signatureBandElapsedMs),
+            } : {}),
+            materiaFamilies: materiaStatistics,
+            memoryUsage: getMemoryUsageSnapshot(),
+          };
+          if (options.onSolverProgress !== undefined && isProfileTimingEnabled()) {
+            options.onSolverProgress({
+              backend: "HiGHS", model: `exact_search_${options.job}`, kind: "log",
+              message: `PROFILE ${JSON.stringify({ phase: "exact-search-summary", job: options.job, ...statistics })}`,
+            });
+          }
+          requireSearchActive();
+          return { ...child, maximumToughness: maximumTenacity, statistics };
+        }
+      }
+    }
   }
 
   const objective = new Map<string, number>();

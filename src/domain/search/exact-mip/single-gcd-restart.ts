@@ -46,6 +46,7 @@ export function improveRestartedSingleGcdHint(
   options: ExactMipOptions, prepared: Prepared, start: GreedyMipStart, checkActive: () => void,
   forced: boolean,
   variableGcd = false,
+  maxLookupEntries = MAX_LOOKUP_ENTRIES,
 ): GreedyMipStart {
   const { model, groups } = prepared;
   const candidateCount = options.slots.reduce((sum, slot) => sum + slot.length, 0);
@@ -97,7 +98,7 @@ export function improveRestartedSingleGcdHint(
     choices.push(candidates);
   }
   const lookupSize = options.foods.length * 2 * rawMaximums.reduce((sum, value) => sum + value + 1, 0);
-  if (!Number.isSafeInteger(lookupSize) || lookupSize > MAX_LOOKUP_ENTRIES) return start;
+  if (!Number.isSafeInteger(lookupSize) || lookupSize > maxLookupEntries) return start;
   const scores: Scoring[] = options.foods.map(food => {
     const guide: Float64Array[] = [];
     const exact: Float64Array[] = [];

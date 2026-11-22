@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { RawResult, Solution } from "highs";
 import type { LinearMipRequest, LinearMipProgress } from "../linear-mip.ts";
 
 const loader = vi.hoisted(() => vi.fn());
@@ -124,6 +125,7 @@ function runtime(
     }),
     run: vi.fn((callbacks: Callbacks) => { run(callbacks); return { ...metadata(), modelStatus: status }; }),
     getModelStatus: vi.fn(() => status),
+    raw: { getSolution: vi.fn((): RawResult<Solution> => ({ status: 0, value: native.getSolution() })) },
     getSolution: () => ({
       colValue: Float64Array.from(columnNames, (name) => {
         const value = values.get(name);
@@ -397,6 +399,22 @@ test.each([{ values: [0] }, { values: [] }, { values: [NaN] }, { values: [Infini
   model.rows = [...model.rows, { name: "forbidden", terms: new Map([["x", 1]]), sense: "<=", rhs: 0 }];
   expect(await solveIntegerModel(model)).toMatchObject({ Status: "Infeasible", Columns: {} });
 });
+
+test.each([solutionStatus.none, solutionStatus.infeasible])(
+  "a missing native solution buffer is expected only with no primal, reported status %s", async (primalStatus) => {
+    const solver = runtime(modelStatus.infeasible);
+    solver.native.info.get.mockReturnValue(primalStatus);
+    solver.native.raw.getSolution.mockReturnValue({ status: -1 });
+    loader.mockResolvedValue(solver);
+    const { solveIntegerModel } = await import("./highs-solver.ts");
+    const result = solveIntegerModel(bitRequest({ rows: [
+      { name: "impossible", terms: new Map([["x", 1]]), sense: ">=", rhs: 2 },
+    ] }));
+    if (primalStatus === solutionStatus.none) await expect(result).resolves.toMatchObject({ Status: "Infeasible", Columns: {} });
+    else await expect(result).rejects.toThrow("getSolution");
+    expect(solver.native.raw.getSolution).toHaveBeenCalledOnce();
+  },
+);
 
 test("a native feasibility witness is checked after equality reduction", async () => {
   const native = runtime(modelStatus.infeasible, undefined, { values: new Map([["x", 1], ["y", 1]]) });

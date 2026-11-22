@@ -91,8 +91,8 @@ describe("abortable feedback confirmation", () => {
     expect(settings.textContent).toContain("自动」沿用推荐条件");
     const singleGroup = settings.querySelector('[aria-label="单职业精确求解阶段专用"]')!;
     expect(singleGroup.textContent).toContain("部分策略也用于联合搜索中的独立基线和受限子搜索");
-    expect(singleGroup.textContent).toContain("结合装备与食物的属性上界排除无法改善已知配装的候选");
-    expect(singleGroup.textContent).toContain("枚举装备组合以证明最优解，未能完成时转回常规精确求解");
+    expect(singleGroup.textContent).toContain("单职业搜索和联合搜索的独立基线可按装备与食物的属性上界排除候选");
+    expect(singleGroup.textContent).toContain("单职业搜索和联合搜索的独立基线可枚举装备组合证明最优解，未完成时转回常规精确求解");
     const select = async (label: string, value: string) => {
       const field = [...singleGroup.querySelectorAll<HTMLLabelElement>("label")].find(item => item.textContent === `${label}策略`)!;
       const trigger = document.getElementById(field.htmlFor)!;

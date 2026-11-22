@@ -46,12 +46,42 @@ test("worker restores item levels around the resource-prior boundary", async () 
   const solver = vi.mocked(findBestLoadoutExactMip);
   solver.mockClear();
   await solveSerializedBaseline(structuredClone(serializedTask()), {});
-  assert.notEqual(solver.mock.calls[0]![1], true);
+  assert.equal(solver.mock.calls[0]![1], false);
   const options = solver.mock.calls[0]![0];
   assert.deepEqual(options.slots.map((slot) => slot.map((item) => item.itemLevel)),
     [[770, 775], [795]]);
   assert.deepEqual(options.candidateItemLevelRanges, [{ min: 775, max: 795 }]);
 });
+
+test("worker reconstructs sparse resistance metadata at original candidate indexes", async () => {
+  const solver = vi.mocked(findBestLoadoutExactMip);
+  solver.mockClear();
+  const task = serializedTask();
+  task.slots.resistanceCandidates = [
+    { candidateIndex: 1, resistanceAllocation: [] },
+    {
+      candidateIndex: 2,
+      resistanceWeaponAdjust: { stats: ["TEN"], maxEachStat: 5, maxTotalStats: 5, statMaximums: { TEN: 3 } },
+      resistanceAllocation: [{ stat: "TEN", baseParamId: 4, value: 2 }],
+    },
+  ];
+  await solveSerializedBaseline(structuredClone(task), {});
+  const options = solver.mock.calls[0]![0];
+  assert.equal(options.slots[0]![0]!.resistanceAllocation, undefined);
+  assert.equal(options.slots[0]![0]!.resistanceWeaponAdjust, undefined);
+  assert.deepEqual(options.slots[0]![1]!.resistanceAllocation, []);
+  assert.deepEqual(options.slots[1]![0]!.resistanceWeaponAdjust, task.slots.resistanceCandidates[1]!.resistanceWeaponAdjust);
+  assert.deepEqual(options.slots[1]![0]!.resistanceAllocation, task.slots.resistanceCandidates[1]!.resistanceAllocation);
+});
+
+test.each([{ indexes: [-1] }, { indexes: [0.5] }, { indexes: [3] }, { indexes: [2, 2] }])(
+  "worker rejects invalid resistance candidate indexes $indexes",
+  async ({ indexes }) => {
+    const task = serializedTask();
+    task.slots.resistanceCandidates = indexes.map((candidateIndex) => ({ candidateIndex, resistanceAllocation: [] }));
+    await assert.rejects(solveSerializedBaseline(task, {}), /义军武器候选索引无效/);
+  },
+);
 
 test("worker rejects a misaligned item-level column before solving", async () => {
   const solver = vi.mocked(findBestLoadoutExactMip);
@@ -106,6 +136,7 @@ test("worker preserves solver policies, constraints and callback context", async
   solver.mockClear();
   const task: SerializedBaselineOptions = {
     ...serializedTask(),
+    independentBaseline: true,
     job: "PLD",
     clanIndex: 1,
     attributeIds: [0, 1, 2, 3],
@@ -125,6 +156,7 @@ test("worker preserves solver policies, constraints and callback context", async
     onSolverCallback: vi.fn(),
   };
   await solveSerializedBaseline(structuredClone(task), callbacks);
+  assert.equal(solver.mock.calls[0]![1], true);
   const options = solver.mock.calls[0]![0];
   assert.deepEqual(options.constraints, task.constraints);
   assert.equal(options.clanIndex, 1);
