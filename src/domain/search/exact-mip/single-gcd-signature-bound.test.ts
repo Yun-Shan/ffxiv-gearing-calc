@@ -59,13 +59,14 @@ function fixture() {
 function feasibleSignatures(
   { options, prepared }: ReturnType<typeof fixture>,
   firstChoices: readonly EquipInfo[] = options.slots[0]!,
+  speedAllowed = (speed: number) => speed >= 5 && speed <= 8,
 ) {
   const feasibleSignatures: { classes: FactorClass[]; score: number; gear: EquipInfo[]; foodIndex: number }[] = [];
   for (const first of firstChoices) {
     for (const second of options.slots[1]!) {
       for (const [foodIndex, food] of options.foods.entries()) {
         const values = getAttributeVector([first, second], food, options.attributeIds, undefined, options.statIndexes);
-        if (values[6]! < 5 || values[6]! > 8 || values[3]! < 4) continue;
+        if (!speedAllowed(values[6]!) || values[3]! < 4) continue;
         const classes = prepared.groups.map((group, axis) =>
           group.classes.find(({ min, max }) => values[axis]! >= min && values[axis]! <= max)!);
         feasibleSignatures.push({
@@ -97,6 +98,27 @@ function expectCompleteThresholdCoverage(input: ReturnType<typeof fixture>, firs
 
 test("retains every qualifying signature found by brute force with capped food bonuses", () => {
   expectCompleteThresholdCoverage(fixture());
+});
+
+test.each([true, false])("variable-GCD support covers all physical choices at the cutoff (disjoint choices: %s)", disjoint => {
+  const input = fixture();
+  const { options, prepared } = input;
+  options.constraints = disjoint ? { gcdChoices: [2.50, 2.48], toughMin: 4 } : { toughMin: 4 };
+  options.gcdToSpeedRange = gcd => gcd === 2.50 ? { min: 0, max: 4 } : { min: 9, max: 40 };
+  prepared.model = buildLinearAttributeModel(options)!;
+  const feasible = feasibleSignatures(input, options.slots[0], speed => !disjoint || speed <= 4 || speed >= 9);
+  const highest = Math.max(...feasible.map(entry => entry.score));
+  expect(feasible.length).toBeGreaterThan(1);
+  for (const cutoff of [highest, highest - 500]) {
+    const bound = prepareSingleGcdIncumbentBound(options, prepared, cutoff, () => {}, true)!;
+    expect(bound).toBeDefined();
+    for (const { classes, gear, foodIndex, score } of feasible) {
+      if (score < cutoff) continue;
+      gear.forEach((candidate, slot) => expect(bound.slotMasks[slot]![options.slots[slot]!.indexOf(candidate)]).toBe(1));
+      classes.forEach((entry, axis) => expect(bound.groups[axis]!.classes).toContain(entry));
+      expect(bound.foodMask[foodIndex]).toBe(1);
+    }
+  }
 });
 
 test("retains all equipment and food choices that reach or exceed the incumbent cutoff", () => {

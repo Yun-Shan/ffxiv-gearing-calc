@@ -8,7 +8,8 @@ import type {
 import type { ExactMipOptions } from "./loadout-finder-exact-mip.ts";
 import { findBestLoadoutExactMip } from "./loadout-finder-exact-mip.ts";
 import { solveSerializedBaseline } from "./parallel-baseline-solver.ts";
-import { equippedEffects } from "./equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, equippedEffects } from "./equipped-effects.ts";
+import { equipmentCandidateIdentity } from "./equipment-identity.ts";
 import { markCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-upper-bound.ts";
 import type { Stat, Stats } from "../types.ts";
 import type { EquipInfo, FoodInfo, ParamInfo } from "./types.ts";
@@ -217,6 +218,89 @@ function exactOptionsForWorker(): ExactMipOptions {
     maxSearchMs: 20_000,
   });
 }
+
+test.each([true, undefined] as const)("a real baseline worker preserves resistance allocations with independent scope %s", async (independentBaseline) => {
+  const { createNodeBaselineWorker } = await vi.importActual<typeof import("../node/parallel-baseline-node-adapter.ts")>(
+    "../node/parallel-baseline-node-adapter.ts",
+  );
+  const requests: BaselineWorkerRequest[] = [];
+  adapter.createNodeBaselineWorker.mockImplementation(() => {
+    const worker = createNodeBaselineWorker();
+    return {
+      ...worker,
+      postMessage: (request) => {
+        requests.push(request);
+        worker.postMessage(request);
+      },
+    } satisfies BaselineWorkerHandle;
+  });
+
+  const accessory = testEquipment(995, { 1: 45, 6: 1 });
+  const sharedWeapon = { ...testEquipment(900, { [-1]: 110, 1: 700, 2: 32, 3: 30, 4: 34, 6: 40 }),
+    itemLevel: 535, PDMG: 110, DLY: 2.8 };
+  const preallocated = [{ stat: "TEN", baseParamId: 6, value: 1 }] as const;
+  const chosen: EquipInfo = {
+    ...sharedWeapon,
+    key: "chosen",
+    resistanceWeaponAdjust: { stats: ["TEN", "CRT"], maxEachStat: 6, maxTotalStats: 4, statMaximums: { TEN: 4, CRT: 4 } },
+    resistanceAllocation: preallocated,
+  };
+  const capped: EquipInfo = {
+    ...sharedWeapon,
+    resistanceWeaponAdjust: { ...chosen.resistanceWeaponAdjust!, statMaximums: { TEN: 3, CRT: 4 } },
+  };
+  assert.equal(equipmentCandidateIdentity(capped), equipmentCandidateIdentity(chosen));
+  // Fixed custom stats are already included in baseParams by candidate generation.
+  const fixed: EquipInfo = {
+    ...sharedWeapon,
+    variantKey: '[["TEN",44,0]]',
+    baseParams: sharedWeapon.baseParams.map((param) => param.baseParamId === 6 ? { ...param, value: 44 } : param),
+  };
+  const statIndexes = new Map<Stat, number>([
+    ["PDMG", 0], ["STR", 1], ["CRT", 2], ["DET", 3], ["DHT", 4], ["SKS", 5], ["TEN", 6],
+  ]);
+  const base = {
+    ...task,
+    job: "PLD" as const,
+    jobLevel: 80,
+    attributeIds: testAttributeIds,
+    statIndexes,
+    constraints: { toughMin: 45 },
+    toughnessAttributeId: 6,
+    evaluationFunction: createDamageGcdVectorEvaluator("PLD", 80, statIndexes, undefined, task.clanIndex),
+  };
+  const automatic = markCanonicalEvaluatorCandidateUpperBound({ ...base, slots: [[accessory], [capped, chosen]] });
+  const forced = markCanonicalEvaluatorCandidateUpperBound({ ...base, slots: [[accessory], [fixed]] });
+  const executor = await createParallelBaselineExecutor();
+  assert.ok(executor);
+  try {
+    const direct = await findBestLoadoutExactMip(automatic, independentBaseline === true);
+    const directFixed = await findBestLoadoutExactMip(forced, independentBaseline === true);
+    assert.ok(direct?.statistics.signatureBandProof);
+    assert.ok(directFixed?.statistics.signatureBandProof);
+    const [actual, actualFixed] = (await executor([automatic, forced], { ...control, independentBaseline }))!;
+    assert.ok(actual?.statistics.signatureBandProof);
+    assert.ok(actualFixed?.statistics.signatureBandProof);
+    assert.equal(actual.damage, direct.damage);
+    assert.deepEqual(actual.selection, direct.selection);
+    assert.strictEqual(actual.selection[0], accessory);
+    assert.strictEqual(actual.selection[1]!.baseParams, chosen.baseParams);
+    assert.strictEqual(actual.selection[1]!.resistanceWeaponAdjust, chosen.resistanceWeaponAdjust);
+    assert.equal(actual.selection[1]!.key, chosen.key);
+    assert.deepEqual(actual.selection[1]!.resistanceAllocation, [{ stat: "TEN", baseParamId: 6, value: 4 }]);
+    assert.strictEqual(chosen.resistanceAllocation, preallocated);
+    assert.equal(actualFixed.damage, directFixed.damage);
+    assert.strictEqual(actualFixed.selection[1], fixed);
+    assert.equal(actualFixed.selection[1]!.resistanceAllocation, undefined);
+    assert.deepEqual(requests[0]!.options.slots.resistanceCandidates, [
+      { candidateIndex: 1, resistanceWeaponAdjust: capped.resistanceWeaponAdjust, resistanceAllocation: undefined },
+      { candidateIndex: 2, resistanceWeaponAdjust: chosen.resistanceWeaponAdjust, resistanceAllocation: preallocated },
+    ]);
+    assert.equal(requests[1]!.options.slots.resistanceCandidates, undefined);
+  } finally {
+    await executor.dispose?.();
+  }
+}, 15_000);
 
 test("executor retains and reuses a worker across batches until search disposal", async () => {
   let created = 0;

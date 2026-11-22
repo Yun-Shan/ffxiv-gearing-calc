@@ -17,6 +17,10 @@ export type BaselineWorkerCallbacks = {
   onSolverCallback?: (trace: HighsCallbackTrace) => void;
 };
 
+// 分配结果会浅拷贝候选。私有索引随拷贝保留，能够区分同槽物理身份完全相同的候选。
+const sourceCandidateIndex = Symbol("baselineCandidateIndex");
+type DecodedEquipment = EquipInfo & { [sourceCandidateIndex]?: number };
+
 function assertOffsets(
   offsets: Uint32Array,
   entryCount: number,
@@ -35,7 +39,7 @@ function assertOffsets(
 
 function decodeEquipmentColumns(
   columns: SerializedBaselineOptions["slots"],
-): EquipInfo[][] {
+): DecodedEquipment[][] {
   const candidateCount = columns.itemIds.length;
   const parameterCount = columns.parameterIds.length;
   if (columns.itemLevels.length !== candidateCount ||
@@ -48,7 +52,7 @@ function decodeEquipmentColumns(
   assertOffsets(columns.slotOffsets, columns.slotOffsets.length - 1, candidateCount, "槽位");
   assertOffsets(columns.parameterOffsets, candidateCount, parameterCount, "装备属性");
 
-  const candidates: EquipInfo[] = new Array(candidateCount);
+  const candidates: DecodedEquipment[] = new Array(candidateCount);
   for (let candidateIndex = 0; candidateIndex < candidateCount; candidateIndex++) {
     const baseParams: ParamInfo[] = [];
     for (let parameterIndex = columns.parameterOffsets[candidateIndex]!;
@@ -77,8 +81,17 @@ function decodeEquipmentColumns(
     else if (uniqueKind !== 0) equipment.isUnique = null as unknown as boolean;
     candidates[candidateIndex] = equipment;
   }
+  for (const { candidateIndex, resistanceWeaponAdjust, resistanceAllocation } of columns.resistanceCandidates ?? []) {
+    const candidate = Number.isSafeInteger(candidateIndex) && candidateIndex >= 0 ? candidates[candidateIndex] : undefined;
+    if (candidate === undefined || candidate[sourceCandidateIndex] !== undefined) {
+      throw new Error(`基线工作线程的义军武器候选索引无效：${candidateIndex}`);
+    }
+    candidate[sourceCandidateIndex] = candidateIndex;
+    if (resistanceWeaponAdjust !== undefined) candidate.resistanceWeaponAdjust = resistanceWeaponAdjust;
+    if (resistanceAllocation !== undefined) candidate.resistanceAllocation = resistanceAllocation;
+  }
 
-  const slots: EquipInfo[][] = [];
+  const slots: DecodedEquipment[][] = [];
   for (let slotIndex = 0; slotIndex + 1 < columns.slotOffsets.length; slotIndex++) {
     slots.push(candidates.slice(columns.slotOffsets[slotIndex]!, columns.slotOffsets[slotIndex + 1]!));
   }
@@ -168,15 +181,32 @@ export async function solveSerializedBaseline(
   if (request.enableCanonicalEvaluatorCandidateUpperBound === true) {
     markCanonicalEvaluatorCandidateUpperBound(exactOptions);
   }
-  const result = await findBestLoadoutExactMip(exactOptions);
+  const result = await findBestLoadoutExactMip(exactOptions, request.independentBaseline === true);
   if (result === undefined) return undefined;
+  const resistanceAllocations: NonNullable<SerializedBaselineResult["resistanceAllocations"]>[number][] = [];
   const selectionIndexes = result.selection.map((equipment, slotIndex) => {
-    const candidateIndex = slots[slotIndex]?.indexOf(equipment) ?? -1;
-    if (candidateIndex < 0) throw new Error(`基线求解结果不属于槽位候选：${slotIndex}`);
+    const slot = slots[slotIndex];
+    const linearIndex = (equipment as DecodedEquipment)[sourceCandidateIndex];
+    const offset = request.slots.slotOffsets[slotIndex]!;
+    const candidateIndex = linearIndex === undefined ? slot?.indexOf(equipment) ?? -1 : linearIndex - offset;
+    const candidate = slot?.[candidateIndex];
+    if (candidate === undefined || candidate[sourceCandidateIndex] !== linearIndex) {
+      throw new Error(`基线求解结果不属于槽位候选：${slotIndex}`);
+    }
+    if (candidate !== equipment) {
+      const allocation = equipment.resistanceAllocation;
+      if (!allocation?.length) throw new Error(`基线求解结果缺少义军武器分配：${slotIndex}`);
+      resistanceAllocations.push({ candidateIndex: offset + candidateIndex, resistanceAllocation: allocation });
+    }
     return candidateIndex;
   });
   const foodIndex = result.food === undefined ? undefined : foods.indexOf(result.food);
   if (foodIndex !== undefined && foodIndex < 0) throw new Error("基线求解结果不属于食物候选");
   const { selection: _selection, food: _food, ...resultFields } = result;
-  return { ...resultFields, selectionIndexes, foodIndex };
+  return {
+    ...resultFields,
+    selectionIndexes,
+    foodIndex,
+    ...(resistanceAllocations.length === 0 ? {} : { resistanceAllocations }),
+  };
 }

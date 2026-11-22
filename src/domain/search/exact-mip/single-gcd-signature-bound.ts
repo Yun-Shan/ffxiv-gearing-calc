@@ -453,9 +453,10 @@ function refineFixedFoodSelections(
   qMinimum: number,
   exactArithmetic: (prices: readonly number[]) => boolean,
   checkActive: () => void,
+  variableGcd: boolean,
 ): { masks: SelectionMasks; possible: Set<FactorClass> } | undefined {
   const foodIndexes = [...preliminary.foodMask.keys()].filter((i) => preliminary.foodMask[i]);
-  if (foodIndexes.length < 2 || foodIndexes.length > MAX_FIXED_FOOD_CHOICES) return;
+  if (foodIndexes.length < 2 || foodIndexes.length > (variableGcd ? 17 : MAX_FIXED_FOOD_CHOICES)) return;
   const slotIndexes = preliminary.slotMasks.map((mask) => [...mask.keys()].filter((i) => mask[i]));
   const candidateCount = slotIndexes.reduce((sum, slot) => sum + slot.length, 0);
   if (slotIndexes.some((slot) => slot.length === 0)) return;
@@ -566,13 +567,16 @@ function prepareSingleGcdBound(
   qMinimum: number,
   checkActive: () => void,
   includeSelections: boolean,
+  variableGcd = false,
 ): BoundResult | undefined {
   checkActive();
   if (!Number.isSafeInteger(qMinimum)) return;
-  const groups = preparePricedGroups(options, prepared, checkActive);
+  const groups = preparePricedGroups(options, prepared, checkActive, variableGcd);
   if (groups === undefined) return;
   const attributeAxes = groups.flatMap((group, axis) => group.attribute === undefined ? [] : [axis]);
-  if (new Set(attributeAxes.map((axis) => groups[axis]!.attribute)).size !== attributeAxes.length) return;
+  const factorAttributes = new Set(attributeAxes.map(axis => groups[axis]!.attribute));
+  if (factorAttributes.size !== attributeAxes.length ||
+      (variableGcd && [...prepared.model.ranges.keys()].some(axis => !factorAttributes.has(axis)))) return;
   const candidateCount = prepared.model.fixedEquipmentAttributes.reduce((sum, slot) => sum + slot.length, 0);
   const classCount = groups.reduce((sum, group) => sum + group.classes.length, 0);
   const baseScanWork = (candidateCount + Math.max(1, options.foods.length)) * groups.length + classCount;
@@ -727,7 +731,7 @@ function prepareSingleGcdBound(
   }
   checkActive();
   const refined = selectionMasks === undefined ? undefined
-    : refineFixedFoodSelections(groups, slots, foods, selectionMasks, possible, qMinimum, exactArithmetic, checkActive);
+    : refineFixedFoodSelections(groups, slots, foods, selectionMasks, possible, qMinimum, exactArithmetic, checkActive, variableGcd);
   const retained = refined?.possible ?? possible;
   const result = groups.map(({ original }) => ({
     ...original,
@@ -754,8 +758,9 @@ export function prepareSingleGcdIncumbentBound(
   prepared: PreparedModel,
   qMinimum: number,
   checkActive: () => void,
+  variableGcd = false,
 ): (SelectionMasks & { groups: FactorGroup[] }) | undefined {
-  const bound = prepareSingleGcdBound(options, prepared, qMinimum, checkActive, true);
+  const bound = prepareSingleGcdBound(options, prepared, qMinimum, checkActive, true, variableGcd);
   if (bound?.selectionMasks === undefined) return;
   const masks = bound.selectionMasks;
   if (masks.slotMasks.some((slot) => !slot.some(Boolean)) ||

@@ -1,4 +1,5 @@
 import { linearPriceProposal } from "../core/highs-solver.ts";
+import { prepareAllocationPriceBounds, type SlotAllocationPriceBounds } from "./allocation-price-bounds.ts";
 import { priceNames, priceProblem, safePrices, type PriceInterval } from "./single-gcd-linear-prices.ts";
 import {
   classSupport, fixedFoodPriceDomain, fixedFoodPriceSupport, rawFoodClasses, retainChoices,
@@ -7,7 +8,12 @@ import {
 import type { ExactMipOptions, FactorClass, FactorGroup } from "./types.ts";
 
 type Prepared = Parameters<typeof fixedFoodPriceDomain>[1];
-type PriceProjection = { slotMasks: Uint8Array[]; foodMask: Uint8Array; groups: FactorGroup[] };
+type PriceProjection = {
+  slotMasks: Uint8Array[];
+  foodMask: Uint8Array;
+  groups: FactorGroup[];
+  allocationBounds?: readonly SlotAllocationPriceBounds[];
+};
 
 const MAX_SLOTS = 16;
 const MAX_CANDIDATES = 16_000;
@@ -71,6 +77,9 @@ export async function projectSingleGcdPrices(
   const originalClasses = groups.map(group => group.classes);
   const pricedClassCount = originalClasses.reduce((sum, entries) => sum + entries.length, 0);
   if (foodCount * pricedClassCount > MAX_FOOD_CLASSES) return;
+  const allocationPrices = coupledCandidates === 0 ? undefined : prepareAllocationPriceBounds(originalSlots, domain,
+    prepared.model.resistanceAllocationVariables,
+    foodCount * Math.min(MAX_CRITICAL_PARTITIONS, originalClasses[criticalAxis]!.length), checkActive);
   const workPerScan = (candidateCount + coupledCandidates) * (groups.length + 1) +
     Math.max(classCount, pricedClassCount);
   const sample = slots.map(slot => {
@@ -148,6 +157,7 @@ export async function projectSingleGcdPrices(
       if (supportWork > MAX_SUPPORT_WORK) return;
       if (foodMask.length > 0) foodMask[foodIndex] = 1;
       for (const [i, slot] of slots.entries()) retainChoices(slot, slotMasks[i]!, prices, upper, qMinimum, order);
+      allocationPrices?.record(best!, qMinimum);
       for (const [axis, entries] of partitionClasses.entries()) {
         const other = upper - factorMaximums[axis]!;
         for (const entry of entries) {
@@ -160,5 +170,5 @@ export async function projectSingleGcdPrices(
   if (slotMasks.some(mask => !mask.some(Boolean)) || (foodMask.length > 0 && !foodMask.some(Boolean))) return;
   const retainedGroups = prepared.groups.map(group => ({ ...group, classes: group.classes.filter(entry => retained.has(entry)) }));
   if (retainedGroups.some(group => group.classes.length === 0)) return;
-  return { slotMasks, foodMask, groups: retainedGroups };
+  return { slotMasks, foodMask, groups: retainedGroups, allocationBounds: allocationPrices?.usefulRanges() };
 }

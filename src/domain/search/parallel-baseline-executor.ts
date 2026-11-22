@@ -1,13 +1,15 @@
 import type { HighsCallbackTrace, LinearMipProgress } from "./linear-mip.ts";
 import type { ExactMipOptions, ExactMipResult } from "./loadout-finder-exact-mip.ts";
+import { getAttributeVector } from "./exact-mip/attributes.ts";
 import { prepareMateriaFamilies } from "./exact-mip/materia-families.ts";
 import type { MateriaFamilyMetadata } from "./exact-mip/materia-families.ts";
 import { hasCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-upper-bound.ts";
-import type { ParamInfo } from "./types.ts";
+import type { EquipInfo, ParamInfo } from "./types.ts";
 import type { Stat } from "../types.ts";
 import { createBrowserBaselineWorker } from "./parallel-baseline-browser-adapter.ts";
 
 export type BaselineExecutionControl = {
+  independentBaseline?: true;
   remainingMs: () => number;
   isCancelled: () => boolean;
   /** 默认使用两个工作线程；小型精确共享域批次最多可请求四个。 */
@@ -34,6 +36,9 @@ export type SerializedEquipmentColumns = {
   ringSlotKinds: Uint8Array;
   ringSlotIndexes: Float64Array;
   uniqueKinds: Uint8Array;
+  /** 仅携带义军武器的分配元数据，下标与 itemIds 对齐。 */
+  resistanceCandidates?: readonly ({ candidateIndex: number } &
+    Pick<EquipInfo, "resistanceWeaponAdjust" | "resistanceAllocation">)[];
 };
 
 export type SerializedFoodColumns = {
@@ -46,6 +51,7 @@ export type SerializedFoodColumns = {
 };
 
 export type SerializedBaselineOptions = {
+  independentBaseline?: true;
   strategies?: ExactMipOptions["strategies"];
   materiaFamilyMetadata?: MateriaFamilyMetadata;
   job: ExactMipOptions["job"];
@@ -86,6 +92,11 @@ export type BaselineWorkerMessage =
 export type SerializedBaselineResult = Omit<ExactMipResult, "selection" | "food"> & {
   selectionIndexes: readonly number[];
   foodIndex: number | undefined;
+  /** 求解器重新分配的正数属性，下标与候选列对齐。 */
+  resistanceAllocations?: readonly {
+    candidateIndex: number;
+    resistanceAllocation: NonNullable<EquipInfo["resistanceAllocation"]>;
+  }[];
 };
 
 export type BaselineWorkerHandle = {
@@ -182,6 +193,7 @@ class BaselineWorkerPool {
 function serializedOptions(
   options: ExactMipOptions,
   remainingMs: number,
+  independentBaseline?: true,
 ): SerializedBaselineOptions {
   const attributeIds = [...options.attributeIds];
   const materiaPreparation = prepareMateriaFamilies(options);
@@ -213,6 +225,7 @@ function serializedOptions(
   const ringSlotKinds = new Uint8Array(candidateCount);
   const ringSlotIndexes = new Float64Array(candidateCount);
   const uniqueKinds = new Uint8Array(candidateCount);
+  const resistanceCandidates: NonNullable<SerializedEquipmentColumns["resistanceCandidates"]>[number][] = [];
   let candidateIndex = 0;
   let parameterIndex = 0;
   for (const slot of options.slots) {
@@ -228,6 +241,10 @@ function serializedOptions(
       else if (equipment.isUnique === false) uniqueKinds[candidateIndex] = 1;
       else if (equipment.isUnique === true) uniqueKinds[candidateIndex] = 2;
       else uniqueKinds[candidateIndex] = 3;
+      const { resistanceWeaponAdjust, resistanceAllocation } = equipment;
+      if (resistanceWeaponAdjust !== undefined || resistanceAllocation !== undefined) {
+        resistanceCandidates.push({ candidateIndex, resistanceWeaponAdjust, resistanceAllocation });
+      }
       // 在跨越工作线程边界前提取属性，因为提取器本身可能是闭包。
       for (const parameter of candidateParameters[candidateIndex]!) {
         if (!relevantAttributes.has(parameter.baseParamId)) continue;
@@ -273,6 +290,7 @@ function serializedOptions(
 
   return {
     ...(materiaPreparation.metadata.families.length === 0 ? {} : { materiaFamilyMetadata: materiaPreparation.metadata }),
+    ...(independentBaseline ? { independentBaseline } : {}),
     strategies: options.strategies,
     job: options.job,
     jobLevel: options.jobLevel,
@@ -289,6 +307,7 @@ function serializedOptions(
       ringSlotKinds,
       ringSlotIndexes,
       uniqueKinds,
+      ...(resistanceCandidates.length === 0 ? {} : { resistanceCandidates }),
     },
     foods: {
       offsets: foodOffsets,
@@ -329,15 +348,41 @@ function restoreResult(
   if (result.selectionIndexes.length !== task.slots.length) {
     throw new Error("基线工作线程返回的槽位索引数量不匹配");
   }
+  const allocations = new Map<number, NonNullable<EquipInfo["resistanceAllocation"]>>();
+  for (const { candidateIndex, resistanceAllocation } of result.resistanceAllocations ?? []) {
+    if (!Number.isSafeInteger(candidateIndex) || candidateIndex < 0 || allocations.has(candidateIndex) ||
+      !Array.isArray(resistanceAllocation) || resistanceAllocation.length === 0) {
+      throw new Error(`基线工作线程返回了无效的义军武器分配索引或内容：${candidateIndex}`);
+    }
+    allocations.set(candidateIndex, resistanceAllocation);
+  }
+  let candidateOffset = 0;
   const selection = result.selectionIndexes.map((candidateIndex, slotIndex) => {
+    const slot = task.slots[slotIndex]!;
     const candidate = Number.isSafeInteger(candidateIndex) && candidateIndex >= 0
-      ? task.slots[slotIndex]?.[candidateIndex]
+      ? slot[candidateIndex]
       : undefined;
     if (candidate === undefined) {
       throw new Error(`基线工作线程返回了无效装备索引：${slotIndex}/${candidateIndex}`);
     }
-    return candidate;
+    const linearIndex = candidateOffset + candidateIndex;
+    candidateOffset += slot.length;
+    const allocation = allocations.get(linearIndex);
+    allocations.delete(linearIndex);
+    const equipment = allocation === undefined ? candidate : { ...candidate, resistanceAllocation: allocation };
+    if (equipment.resistanceAllocation?.length) {
+      const adjustment = candidate.resistanceWeaponAdjust;
+      // 求解模型同时限制武器单项上限及同步后的单项上限。
+      if (adjustment === undefined || !Number.isSafeInteger(adjustment.maxEachStat) ||
+        !Number.isSafeInteger(adjustment.maxTotalStats) ||
+        equipment.resistanceAllocation.some(({ value }) => value > adjustment.maxEachStat)) {
+        throw new Error(`基线工作线程返回了无效的义军武器分配：${slotIndex}/${candidateIndex}`);
+      }
+      getAttributeVector([equipment], undefined, task.attributeIds, undefined, task.statIndexes);
+    }
+    return equipment;
   });
+  if (allocations.size !== 0) throw new Error("基线工作线程返回的义军武器分配不属于已选装备");
   const food = result.foodIndex === undefined
     ? undefined
     : Number.isSafeInteger(result.foodIndex) && result.foodIndex >= 0
@@ -346,7 +391,7 @@ function restoreResult(
   if (result.foodIndex !== undefined && food === undefined) {
     throw new Error(`基线工作线程返回了无效食物索引：${result.foodIndex}`);
   }
-  const { selectionIndexes: _selectionIndexes, foodIndex: _foodIndex, ...fields } = result;
+  const { selectionIndexes: _selectionIndexes, foodIndex: _foodIndex, resistanceAllocations: _allocations, ...fields } = result;
   return { ...fields, selection, food };
 }
 
@@ -427,7 +472,7 @@ async function runWithWorkers(
         let request: BaselineWorkerRequest;
         try {
           request = {
-            options: serializedOptions(task, control.remainingMs()),
+            options: serializedOptions(task, control.remainingMs(), control.independentBaseline),
             callbacks: {
               progress: task.onProgress !== undefined,
               solverProgress: task.onSolverProgress !== undefined,

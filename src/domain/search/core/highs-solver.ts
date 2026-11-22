@@ -49,9 +49,12 @@ const MAX_LP_LINE_LENGTH = 1_000;
 /** Continuous proposal only. The caller must certify every rounded price independently. */
 export async function linearPriceProposal(problem: string, columns: readonly string[]): Promise<number[] | undefined> {
   const highs = await getHighs();
+  // Use only the low-cost presolve sweep for these repeatedly solved price LPs.
+  // Each proposed price is rounded and checked before it can affect pruning.
+  const options = { output_flag: false, solver: "simplex", simplex_iteration_limit: 4_000, presolve_mode: 1 } as const;
   let result;
   try {
-    result = highs.solve(problem, { output_flag: false, solver: "simplex", simplex_iteration_limit: 4_000 });
+    result = highs.solve(problem, options);
   } catch {
     // A rejected or unsupported continuous model supplies no price proposal.
     return;
@@ -516,12 +519,15 @@ export async function solveIntegerModel(
           throw new Error("HiGHS 不可行状态与原完整整数模型的可行提示矛盾");
         }
       }
-      // An infeasible solve may leave an absent, zero, or invalid buffer. It is
-      // only a contradiction when every native integer row really accepts it;
-      // failure to find a witness is not an independent infeasibility proof.
       const { numCols } = native.getDimensions();
-      const solution = native.getSolution();
-      if (numCols === request.variables.length && solution.colValue.length === numCols) {
+      // HiGHS 1.16 reports an error for an absent primal buffer. Any readable
+      // buffer still has to satisfy the entire model to contradict infeasibility.
+      const primal = native.raw.getSolution();
+      if (primal.status !== highs.constants.status.error || primalStatus !== highs.constants.solutionStatus.none) {
+        requireSuccessfulCall("getSolution", primal);
+      }
+      const solution = primal.value;
+      if (numCols === request.variables.length && solution?.colValue.length === numCols) {
         const candidate: Record<string, { Primal: number }> = Object.create(null);
         const indices = new Set<number>();
         for (const { name } of request.variables) {

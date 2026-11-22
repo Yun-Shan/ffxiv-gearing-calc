@@ -157,7 +157,37 @@ describe("parallel executor transport boundaries", () => {
     },
   );
 
-  test("transport preserves optional solver policies, unknown ring metadata and callback routing", async () => {
+  const tenacity = { stat: "TEN", baseParamId: 7, value: 3 } as const;
+  const determination = { stat: "DET", baseParamId: 4, value: 4 } as const;
+  const allocated = { candidateIndex: 0, resistanceAllocation: [tenacity] };
+  test.each([
+    { name: "unselected candidate", allocations: [{ ...allocated, candidateIndex: 1 }], expected: /不属于已选装备/ },
+    { name: "duplicate index", allocations: [allocated, allocated], expected: /无效的义军武器分配索引/ },
+    { name: "incorrect stat index", allocations: [{ ...allocated, resistanceAllocation: [{ ...tenacity, baseParamId: 6 }] }], expected: /属性分配无效/ },
+    { name: "fractional amount", allocations: [{ ...allocated, resistanceAllocation: [{ ...tenacity, value: 1.5 }] }], expected: /属性分配无效/ },
+    { name: "synchronized stat cap", allocations: [{ ...allocated, resistanceAllocation: [{ ...tenacity, value: 5 }] }], expected: /属性分配无效/ },
+    { name: "weapon stat cap", allocations: [{ ...allocated, resistanceAllocation: [{ ...determination, value: 6 }] }], expected: /无效的义军武器分配/ },
+    { name: "total cap", allocations: [{ ...allocated, resistanceAllocation: [tenacity, determination] }], expected: /总分配属性/ },
+  ])("rejects an invalid resistance allocation for $name", async ({ allocations, expected }) => {
+    const candidate = equip(1, undefined, {
+      resistanceWeaponAdjust: {
+        stats: ["TEN", "DET"], maxEachStat: 5, maxTotalStats: 6, statMaximums: { TEN: 4, DET: 7 },
+      },
+    });
+    const context = contextFor([[candidate, { ...candidate }]]);
+    const result: SerializedBaselineResult = {
+      ...context.optimum,
+      selectionIndexes: [0],
+      foodIndex: undefined,
+      resistanceAllocations: allocations,
+    };
+    adapters.node.mockImplementation(() => workerFor((emit) => emit({ type: "result", result })));
+    const executor = (await createParallelBaselineExecutor())!;
+    await expect(executor([context.job.options], control)).rejects.toThrow(expected);
+    expect(candidate.resistanceAllocation).toBeUndefined();
+  });
+
+  test.each([true, undefined] as const)("transport preserves baseline scope %s, solver policies and callbacks", async independentBaseline => {
     const context = contextFor([
       [
         equip(1, undefined, {
@@ -182,6 +212,7 @@ describe("parallel executor transport boundaries", () => {
     };
     adapters.node.mockImplementation(() =>
       workerFor((emit, request) => {
+        expect(request.options.independentBaseline).toBe(independentBaseline);
         expect(request.options).toMatchObject({
           constraints: { speedMin: 0 },
           toughnessAttributeId: 7,
@@ -215,6 +246,7 @@ describe("parallel executor transport boundaries", () => {
     const executor = (await createParallelBaselineExecutor())!;
     const results = await executor([context.job.options], {
       ...control,
+      independentBaseline,
       maxConcurrency: Number.NaN,
     });
     expect(results![0]!.selection[0]).toBe(context.job.options.slots[0]![0]);

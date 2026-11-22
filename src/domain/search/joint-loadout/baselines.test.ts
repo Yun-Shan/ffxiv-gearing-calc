@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { solveBaselines } from "./baselines.ts";
+import * as singleJob from "../loadout-finder-exact-mip.ts";
 import type { JobContext, JointLoadoutV3Options } from "./types.ts";
 import { contextFor, optionsFor, statistics } from "./fixtures.helper.test.ts";
 
@@ -47,6 +48,17 @@ test("baseline worker must return one result per job", async () => {
   ).rejects.toThrow(/职业数量不匹配/);
 });
 
+test("serial baselines use the same independent-job entry as a standalone search", async () => {
+  const context = contextFor();
+  const solve = vi.spyOn(singleJob, "findBestLoadoutExactMip").mockResolvedValue(context.optimum);
+  try {
+    expect(await baselineFor(context).solve()).toBe(true);
+    expect(solve).toHaveBeenCalledWith(expect.objectContaining({ job: context.job.options.job }), true);
+  } finally {
+    solve.mockRestore();
+  }
+});
+
 test("baseline worker receives a finite shared deadline and prefixed progress callbacks", async () => {
   const context = contextFor();
   const progress = vi.fn();
@@ -57,6 +69,7 @@ test("baseline worker receives a finite shared deadline and prefixed progress ca
     JointLoadoutV3Options["baselineExecutor"]
   > = async (tasks, lifecycle) => {
     expect(tasks[0]!.maxSearchMs).toBe(Number.MAX_SAFE_INTEGER);
+    expect(lifecycle.independentBaseline).toBe(true);
     expect(lifecycle.maxConcurrency).toBe(1);
     expect(lifecycle.remainingMs()).toBe(1000);
     expect(lifecycle.isCancelled()).toBe(false);

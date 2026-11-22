@@ -203,6 +203,21 @@ test("explicit pricing can certify a small domain skipped by the automatic size 
   expect(priced?.start.selection).toEqual([strong]);
 });
 
+test("wide fixed-GCD domains can project from an existing witness and preserve equal optima", async () => {
+  const strong = equipment(1, { PDMG: 140, STR: 1_000, SKS: 10 });
+  const tied = { ...strong, itemId: 2, key: "tie" };
+  const weak = equipment(3, { PDMG: 75, STR: 500, SKS: 10 });
+  const slot = [strong, tied, ...Array<EquipInfo>(15_999).fill(weak)];
+  const options = optionsFor([slot], [plainFood], { constraints: { gcdChoices: [2.5] }, strategies: {} });
+  const prepared = await prepare(options);
+  const selection = [strong];
+  const hint = sparseMipStart(options.slots, options.foods, prepared.model.slotVariables,
+    prepared.model.foodVariables, selection, plainFood)!;
+  expect(projectSingleGcdIncumbent(options, prepared, active)).toBeUndefined();
+  const projection = projectSingleGcdIncumbent(options, prepared, active, { selection, food: plainFood, hint });
+  expect(projection?.options.slots).toEqual([[strong, tied]]);
+});
+
 test.each([
   { objective: "damage" as const, tiers: [2.5, 2.44], winner: 1 },
   { objective: "dps" as const, tiers: [2.5, 2.44], winner: 2 },

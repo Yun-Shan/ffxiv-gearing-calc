@@ -8,6 +8,15 @@ import { projectSingleGcdPrices } from "./single-gcd-price-projection.ts";
 import { fixedFoodProofDomain } from "./single-gcd-signature-bound.ts";
 import type { ExactMipOptions, FactorGroup } from "./types.ts";
 
+test("the installed HiGHS supplies continuous prices in the requested column order", async () => {
+  const model = [
+    "Minimize", " obj: x + y", "Subject To", " min_x: x >= 2", " min_y: y >= 3", "End",
+  ].join("\n");
+  expect(await solver.linearPriceProposal(model, ["y", "x"])).toEqual([3, 2]);
+  const infeasible = model.replace("End", " max_x: x <= 1\nEnd");
+  expect(await solver.linearPriceProposal(infeasible, ["x"])).toBeUndefined();
+});
+
 const attributes = [11, 12, 13, 14, 15, 16, 17];
 const names = ["weapon", "main", "det", "ten", "crt", "dht", "gcd"];
 const scale = 1_000_000_000;

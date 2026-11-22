@@ -144,14 +144,14 @@ export async function proveSingleGcdSelection(
 export async function certifiedSingleGcdModel(
   options: ExactMipOptions, prepared: Prepared, start: GreedyMipStart | undefined,
   fullOptions: ExactMipOptions, fullPrepared: Prepared, checkActive: () => void,
-  pricedProjectionApplied = false,
+  projectedDomain = false,
   variableGcd = false,
 ) {
   const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
   const foodCount = options.foods.length;
   const constrained = [...prepared.model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
   const forced = options.strategies?.singleJobIntegerEnumeration === "on";
-  const automatic = pricedProjectionApplied || (constrained && count >= 512 && foodCount <= 8);
+  const automatic = projectedDomain || (constrained && count >= 512 && foodCount <= 8);
   if (!strategyEnabled(options.strategies, "singleJobIntegerEnumeration", automatic) || options.constraints?.maxToughnessMode || count > 8_000 ||
       foodCount > 16 || (foodCount > 8 && foodCount * count > 48_000) ||
       prepared.model.resistanceAllocationVariables.length) return;

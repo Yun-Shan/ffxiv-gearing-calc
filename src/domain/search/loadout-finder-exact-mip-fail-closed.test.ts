@@ -62,6 +62,7 @@ vi.mock("highs", () => {
     },
     run: () => ({ ...metadata(), modelStatus: solverMode.current === "infeasible" ? 8 : solverMode.current === "status" ? 99 : 7 }),
     getModelStatus: () => solverMode.current === "infeasible" ? 8 : solverMode.current === "status" ? 99 : 7,
+    raw: { getSolution: () => ({ status: -1 }) },
     getSolution: () => ({
       colValue: Float64Array.from(columnNames, (name) => {
         if (solverMode.current === "fractional") return 0.5;
