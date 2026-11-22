@@ -21,6 +21,18 @@ test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-
   assert.ok(ids.includes("pld-645-570-775-247-ten1780"), "the i645 fixed-GCD regression must be present");
   assert.match(lines[ids.indexOf("pld-i795-fixed-ten2800")], /90-795 sync795.*damage \| GCD=2\.43/);
   assert.match(lines[ids.indexOf("pld-i535-auto-relic-fixed-p15")], /90-795 sync535.*damage \| GCD=2\.47/);
+  for (const [id, sync, gcd, minTenacity, clanIndex] of [
+    ["drk-i795-gcd217-ten2550-hellsguard", 795, 2.17, 2550, 9],
+    ["drk-i785-gcd219-ten2450", 785, 2.19, 2450, 3],
+    ["gnb-i795-gcd223-ten2550", 795, 2.23, 2550, 11],
+  ]) {
+    const index = ids.indexOf(id);
+    assert.ok(index >= 0, id);
+    assert.ok(lines[index].includes(` | 90-795 sync${sync} |`), lines[index]);
+    assert.ok(lines[index].includes(` | damage | GCD=${gcd.toFixed(2)} |`), lines[index]);
+    assert.equal(SINGLE_PRESSURE_CASES[index].singleConfig.minTenacity, minTenacity);
+    assert.equal(SINGLE_PRESSURE_CASES[index].singleConfig.clanIndex, clanIndex);
+  }
   const tenacity = SINGLE_PRESSURE_CASES[ids.indexOf("pld-i795-fixed-ten2800")].singleConfig;
   const relic = SINGLE_PRESSURE_CASES[ids.indexOf("pld-i535-auto-relic-fixed-p15")].singleConfig;
   assert.equal(tenacity.minTenacity, 2800);

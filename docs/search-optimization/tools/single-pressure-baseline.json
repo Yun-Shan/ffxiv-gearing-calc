@@ -1160,6 +1160,129 @@
         "recordSha256": "808b7a92c441b7561f7ea6e1b0ae2188eddf00c9ab4ed95c70f3acf56e43227e",
         "elapsedMs": 98980.848
       }
+    },
+    "drk-i795-gcd217-ten2550-hellsguard": {
+      "config": {
+        "clanIndex": 9,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "maximizeTenacity": false,
+        "jobId": "DRK",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "gcdChoices": [
+          2.17
+        ],
+        "minTenacity": 2550,
+        "objective": "damage"
+      },
+      "exactObjective": {
+        "numerator": "2621141324844476565888",
+        "denominator": "1"
+      },
+      "source": "frozen-6284c95-complete-search-from-verified-suboptimal-seed",
+      "sourceEvidence": {
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "record": ".tmp/single-pressure-wave2/bench/runs/drk-frozen-reference-20261122T153258730Z/result.json",
+        "recordSha256": "231d2ed6beaeacb542fd577705ec8a2a3e5a0b2418430b79126c5e2c1a99f8e5",
+        "resultSha256": "f2208c6f7adc0ffc59d20f60e30d0016c8bb07a8664426292b61f00de4351e1d",
+        "audit": ".tmp/single-pressure-wave2/bench/runs/drk-frozen-reference-20261122T153258730Z/audit.json",
+        "auditSha256": "86fefdbd4a02f905b22506ee894dd2b7248d1c85344f0ef5e972fb78cb197831",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "hook": ".tmp/single-pressure-wave2/drk-hook.mjs",
+        "hookSha256": "92bf2df90f2a4b8977ea897ceb8c7eca4e2a56490f0c98968d5def6343c935a8",
+        "seedExactObjective": {
+          "numerator": "2619279935842074734592",
+          "denominator": "1"
+        },
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/bench/runs/baseline-2026-11-22T15-18-48-201Z/drk-i795-gcd217-ten2550-hellsguard/verification.json",
+          "recordSha256": "d0871f1fb2abbedcef5a10258bd53243222b6c3f81dcb1f59791b7ef60c72165",
+          "watchdogMs": 225000
+        }
+      }
+    },
+    "drk-i785-gcd219-ten2450": {
+      "config": {
+        "clanIndex": 3,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 90,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "gcdChoices": [
+          2.19
+        ],
+        "minTenacity": 2450
+      },
+      "exactObjective": {
+        "numerator": "2574486188046269546496",
+        "denominator": "1"
+      },
+      "source": "frozen-pre-speed-seed-complete-search",
+      "sourceEvidence": {
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "record": ".tmp/single-pressure-wave2/bench/runs/holdouts-endpoints-2026-11-22T15-28-31-087Z/holdout-drk-i785-gcd219-ten2450/result.json",
+        "recordSha256": "2169705b5f063b8fc9083e12449cbef9f0ba6748c0dc226b20f825f4c8be744a",
+        "resultSha256": "9d8c955d1b6dea2a55ce83299fa5ee004a95e1fb9648c7525ace7d8b69102fca",
+        "snapshot": ".tmp/single-pressure-wave2/bench/candidate-endpoints/candidate-source.json",
+        "snapshotSha256": "ef5de9c769b1eca9806093716bcc2b7e41904b8b797fac295772316e7d1a9424",
+        "snapshotManifestSha256": "d715f0b1ec30996b7de9f3aaecc779efbb1ce0bca9b106a89a5d8aee694dadf0",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 128454.68460000001
+      }
+    },
+    "gnb-i795-gcd223-ten2550": {
+      "config": {
+        "clanIndex": 11,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 90,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "gcdChoices": [
+          2.23
+        ],
+        "minTenacity": 2550
+      },
+      "exactObjective": {
+        "numerator": "2762324949637706022720",
+        "denominator": "1"
+      },
+      "source": "frozen-pre-speed-seed-complete-search",
+      "sourceEvidence": {
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "record": ".tmp/single-pressure-wave2/bench/runs/holdouts-endpoints-2026-11-22T15-28-31-087Z/holdout-gnb-i795-gcd223-ten2550/result.json",
+        "recordSha256": "275d15a552f70e6bda8bd4afd15e398d3090e0549d2762fb684cd55e74af9c19",
+        "resultSha256": "84286ac6307dd9d4d21d7658a037cb1ac2e2168b432d2b0e52e7d57270cdc2ef",
+        "snapshot": ".tmp/single-pressure-wave2/bench/candidate-endpoints/candidate-source.json",
+        "snapshotSha256": "ef5de9c769b1eca9806093716bcc2b7e41904b8b797fac295772316e7d1a9424",
+        "snapshotManifestSha256": "d715f0b1ec30996b7de9f3aaecc779efbb1ce0bca9b106a89a5d8aee694dadf0",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 215270.24469999998
+      }
     }
   }
 }

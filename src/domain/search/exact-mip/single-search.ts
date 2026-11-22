@@ -44,7 +44,7 @@ import { normalizeSearchStrategies, strategyEnabled } from "../strategies.ts";
 import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
 import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
-import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
+import { projectAttainableTenacity, projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent, type SingleJobProjection } from "./single-gcd-incumbent.ts";
 import { DETAILED_PRICE_CANDIDATES } from "./single-gcd-price-projection.ts";
 import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
@@ -255,7 +255,7 @@ export async function findBestLoadoutExactMip(
     const fullPrepared = prepared;
     let projectedDomain = false;
     if (candidateProjectionEnabled) {
-      const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
+      const applyProjection = async (projection: SingleJobProjection | undefined) => {
         if (!projection) return false;
         const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
         if (reduced !== undefined) {
@@ -271,10 +271,13 @@ export async function findBestLoadoutExactMip(
         return reduced !== undefined;
       };
       const count = (slots: ExactMipOptions["slots"]) => slots.reduce((sum, slot) => sum + slot.length, 0);
+      if (modelOptions.constraints?.maxToughnessMode) {
+        projectedDomain = await applyProjection(projectAttainableTenacity(modelOptions, prepared, requireSearchActive));
+      }
       const supportFirst = options.strategies?.singleJobCandidateProjection === "on" ||
         (singleGcd ? [...fullPrepared.model.ranges.keys()].some(axis => axis !== fullPrepared.speedAttribute)
           : count(modelOptions.slots) * Math.max(1, modelOptions.foods.length) <= 16_000);
-      if (supportFirst) projectedDomain = await applyProjection(
+      if (supportFirst && !projectedDomain) projectedDomain = await applyProjection(
         projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive, initialMipStart, !singleGcd),
       );
       let priceDomainSize = count(modelOptions.slots);

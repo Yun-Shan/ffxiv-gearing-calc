@@ -7,19 +7,24 @@ import { prepareSingleGcdIncumbentBound } from "./single-gcd-signature-bound.ts"
 import { improveBroadSingleGcdHint, improveSingleGcdHint, improveReducedSingleGcdHint } from "./single-gcd-hint.ts";
 import { improveRestartedSingleGcdHint } from "./single-gcd-restart.ts";
 import { improveResistanceSingleGcdHint } from "./single-gcd-resistance-hint.ts";
+import { proposeSpeedRangeSeed } from "./single-gcd-speed-seed.ts";
 import { DETAILED_PRICE_CANDIDATES, projectSingleGcdPrices, supportsSingleGcdPricing } from "./single-gcd-price-projection.ts";
 import type { ExactMipOptions } from "./types.ts";
 import { pruneCoveredAllocations } from "./allocation-dominance.ts";
 import { bindAllocationPriceRows } from "./allocation-price-bounds.ts";
+import { getAttributeVector } from "./attributes.ts";
+import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
+import { fixedWeaponPriceGroups } from "./fixed-weapon-price-groups.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 type Bound = NonNullable<ReturnType<typeof prepareSingleGcdIncumbentBound>>;
-type Projection = {
+export type SingleJobProjection = {
   options: ExactMipOptions;
   start: GreedyMipStart;
-  factorValues: ReadonlyMap<string, ReadonlySet<number>>;
+  factorValues?: ReadonlyMap<string, ReadonlySet<number>>;
   addAllocationRows?: (model: Prepared["model"], checkActive: () => void) => void;
 };
+type Projection = SingleJobProjection & Required<Pick<SingleJobProjection, "factorValues">>;
 
 export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
   const { model, groups, factorEvaluator } = prepared;
@@ -124,6 +129,32 @@ function remapSeed(options: ExactMipOptions, prepared: Prepared, seed: GreedyMip
   return hint && { ...seed, hint };
 }
 
+/** A verified achievable tenacity bounds the first phase before its optimum is known. */
+export function projectAttainableTenacity(
+  options: ExactMipOptions, prepared: Prepared, checkActive: () => void,
+): SingleJobProjection | undefined {
+  const count = options.slots.reduce((total, slot) => total + slot.length, 0);
+  const axis = prepared.tenAttribute;
+  if (!options.constraints?.maxToughnessMode || axis === undefined || options.attributeIds[axis] !== options.toughnessAttributeId ||
+      !strategyEnabled(options.strategies, "singleJobCandidateProjection", count >= 512)) return;
+  const start = proposeSpeedRangeSeed(options, prepared, checkActive, hint => verifiedSingleGcdScore(options, prepared, hint));
+  if (!start) return;
+  const minimum = getAttributeVector(start.selection, start.food, options.attributeIds, undefined, options.statIndexes)[axis]!;
+  const domain = projectMaximumTenacityDomain(options, prepared.model, minimum, checkActive);
+  if (!domain || !domain.slots.every((slot, i) => slot.includes(start.selection[i]!)) ||
+      (start.food !== undefined && !domain.foods.includes(start.food))) return;
+  const retained = domain.slots.reduce((total, slot) => total + slot.length, 0);
+  if (retained === count && domain.foods.length === options.foods.length) return;
+  const halved = retained * 2 <= count || (options.foods.length > 1 && domain.foods.length * 2 <= options.foods.length);
+  if (!strategyEnabled(options.strategies, "singleJobCandidateProjection", halved)) return;
+  emitProfileEvent(options.onSolverProgress, "HiGHS", options.job + ":attainable_tenacity_domain", "attainable-tenacity-domain", {
+    candidatesBefore: count, candidatesAfter: retained, foodsBefore: options.foods.length, foodsAfter: domain.foods.length, minimum,
+  });
+  return { start, options: inheritCanonicalEvaluatorCandidateUpperBound(options, {
+    ...options, ...domain, constraints: { ...options.constraints, toughMin: Math.max(options.constraints.toughMin ?? 0, minimum) },
+  }) };
+}
+
 /** Search a small high-main-stat neighborhood for a witness. Pricing still sees every original option. */
 async function improveWideDomainSeed(
   options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart, checkActive: () => void, variableGcd: boolean,
@@ -173,20 +204,33 @@ export async function projectSingleGcdPricedIncumbent(
   const automatic = count >= 512 &&
     !(!adjustable && hasOtherRange && options.foods.length <= 8 && count <= 8_000 && ringPairs <= 100_000);
   if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1) ||
-      !strategyEnabled(options.strategies, "singleJobCandidateProjection", automatic) || !supportsSingleGcdPricing(options, prepared, count)) return;
+      !strategyEnabled(options.strategies, "singleJobCandidateProjection", automatic)) return;
+  const priceGroups = fixedWeaponPriceGroups(prepared, checkActive);
+  const pricing = priceGroups ? { ...prepared, groups: priceGroups } : prepared;
+  if (!supportsSingleGcdPricing(options, pricing, count)) return;
   const verify = (start: GreedyMipStart) => verifiedSingleGcdScore(options, prepared, start);
   let seed = existing ?? greedyMipStart(options, model, prepared.useDps, { maxEvaluations: 50_000 },
     () => { checkActive(); return false; });
+  const tenacity = prepared.tenAttribute;
+  // A wide domain with a legal start benefits from balancing two hard axes
+  // only when some equipment choices can actually miss the tenacity floor.
+  const improveWideStart = count > DETAILED_PRICE_CANDIDATES && tenacity !== undefined &&
+    (model.ranges.get(tenacity)?.min ?? 0) > model.finalMinimums[tenacity]!;
+  const hasSpeedRange = model.gcdChoiceRanges.length > 0 || model.ranges.has(prepared.speedAttribute);
+  if (hasSpeedRange && hasOtherRange && (!seed || improveWideStart)) {
+    const proposed = proposeSpeedRangeSeed(options, prepared, checkActive, verify);
+    if (proposed && (!seed || (verify(proposed) ?? -Infinity) > (verify(seed) ?? -Infinity))) seed = proposed;
+  }
   if (seed && count > DETAILED_PRICE_CANDIDATES) seed = await improveWideDomainSeed(options, prepared, seed, checkActive, variableGcd);
   if (seed) {
-    const ordinary = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, forced, variableGcd);
+    const ordinary = improveRestartedSingleGcdHint(options, pricing, seed, checkActive, forced, variableGcd);
     if (ordinary !== seed && (verify(ordinary) ?? -Infinity) > (verify(seed) ?? -Infinity)) seed = ordinary;
   }
   if (adjustable) seed = improveResistanceSingleGcdHint(options, prepared, seed, checkActive, verify, variableGcd);
   if (!seed) return;
   const q = verify(seed);
   if (q === undefined) return;
-  const bound = await projectSingleGcdPrices(options, prepared, q - prepared.groups.length, checkActive, variableGcd);
+  const bound = await projectSingleGcdPrices(options, pricing, q - prepared.groups.length, checkActive, variableGcd);
   if (!bound) return;
   if (adjustable && strategyEnabled(options.strategies, "candidateDominance")) {
     pruneCoveredAllocations(options.slots, model, bound.slotMasks, seed.selection, checkActive);
@@ -196,6 +240,11 @@ export async function projectSingleGcdPricedIncumbent(
   if (!slots.every((slot, i) => slot.includes(seed.selection[i]!)) || !seed.food || !foods.includes(seed.food)) return;
   const retained = slots.reduce((sum, slot) => sum + slot.length, 0);
   const factorValues = new Map(bound.groups.map(group => [group.name, new Set(group.classes.map(entry => entry.value))]));
+  if (priceGroups) {
+    // Only the original factor classes can be used to rebuild the physical proof model.
+    const weapon = prepared.groups.find(group => group.name === "weapon")!;
+    factorValues.set("weapon", new Set(weapon.classes.map(entry => entry.value)));
+  }
   const addAllocationRows = bound.allocationBounds && bindAllocationPriceRows(slots, bound.allocationBounds);
   if (!addAllocationRows && retained === count && foods.length === options.foods.length &&
       prepared.groups.every(group => factorValues.get(group.name)!.size === group.classes.length)) return;

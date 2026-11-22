@@ -93,6 +93,55 @@ const inputs = [
     ...equipmentDefaults, jobId: "DRK", minItemLevel: 535, maxItemLevel: 785, objective: "dps",
     sync: { kind: "itemLevel", value: 615 }, speedMin: 640, speedMax: 1070, minTenacity: 1590,
   }],
+  ["pld-i345-speed550-980-ten715", "骑士同步 345，选装 90–795，技速 550–980，面板坚韧至少 715", {
+    ...equipmentDefaults, jobId: "PLD", minItemLevel: 90, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 345 }, speedMin: 550, speedMax: 980, minTenacity: 715,
+  }],
+  ["pld-i535-any-ten1480-relics", "骑士同步 535，选装 90–535，不限 GCD，面板坚韧至少 1480，义军主手和盾牌自动分配", {
+    ...equipmentDefaults, jobId: "PLD", minItemLevel: 90, maxItemLevel: 535, objective: "dps",
+    sync: { kind: "itemLevel", value: 535 }, minTenacity: 1480, forcedGear: { weapon: 33462, offhand: 33479 },
+  }],
+  ["drk-i795-speed3265-3274-ten2550", "暗黑骑士红焰之民，同步 795，选装 90–795，技速 3265–3274，面板坚韧至少 2550", {
+    ...equipmentDefaults, jobId: "DRK", minItemLevel: 90, maxItemLevel: 795, objective: "damage", clanIndex: 9,
+    sync: { kind: "itemLevel", value: 795 }, speedMin: 3265, speedMax: 3274, minTenacity: 2550,
+  }],
+  ["gnb-i795-speed3349-3368-ten2850", "绝枪战士同步 795，选装 90–795，技速 3349–3368，面板坚韧至少 2850", {
+    ...equipmentDefaults, jobId: "GNB", minItemLevel: 90, maxItemLevel: 795, objective: "dps", clanIndex: 11,
+    sync: { kind: "itemLevel", value: 795 }, speedMin: 3349, speedMax: 3368, minTenacity: 2850,
+  }],
+  ["drk-i790-speed3171-3187-ten2510", "暗黑骑士同步 790，选装 90–795，技速 3171–3187 跨两个档位，面板坚韧至少 2510", {
+    ...equipmentDefaults, jobId: "DRK", minItemLevel: 90, maxItemLevel: 795, objective: "dps", clanIndex: 9,
+    sync: { kind: "itemLevel", value: 790 }, speedMin: 3171, speedMax: 3187, minTenacity: 2510,
+  }],
+  ["war-i785-speed2916-2928-ten2580", "战士同步 785，选装 100–795，技速 2916–2928 跨两个档位，面板坚韧至少 2580", {
+    ...equipmentDefaults, jobId: "WAR", minItemLevel: 100, maxItemLevel: 795, objective: "dps", clanIndex: 4,
+    sync: { kind: "itemLevel", value: 785 }, speedMin: 2916, speedMax: 2928, minTenacity: 2580,
+  }],
+  ["war-unsynced-speed1848-1902-max-tenacity", "战士无同步，选装 90–795，技速 1848–1902，最高坚韧", {
+    ...equipmentDefaults, jobId: "WAR", minItemLevel: 90, maxItemLevel: 795, objective: "damage",
+    speedMin: 1848, speedMax: 1902, maximizeTenacity: true,
+  }],
+  ["gnb-lv90-gcd236-241-246-max-tenacity", "绝枪战士仅等级 90 同步，选装 320–795，离散三档，最高坚韧", {
+    ...equipmentDefaults, jobId: "GNB", minItemLevel: 320, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "jobLevel", value: 90 }, gcdChoices: [2.36, 2.41, 2.46], maximizeTenacity: true,
+  }],
+  ["drk-i795-gcd216-218-ten2550", "暗黑骑士红焰之民，同步 795，选装 90–795，GCD 2.16 或 2.18，面板坚韧至少 2550", {
+    ...equipmentDefaults, jobId: "DRK", minItemLevel: 90, maxItemLevel: 795, objective: "dps", clanIndex: 9,
+    sync: { kind: "itemLevel", value: 795 }, gcdChoices: [2.16, 2.18], minTenacity: 2550,
+  }],
+  ["pld-i535-speed1950-1980-max-tenacity-relics", "骑士同步 535，选装 90–535，双义军自动分配，技速 1950–1980，最高坚韧", {
+    ...equipmentDefaults, jobId: "PLD", minItemLevel: 90, maxItemLevel: 535, objective: "damage",
+    sync: { kind: "itemLevel", value: 535 }, speedMin: 1950, speedMax: 1980, maximizeTenacity: true,
+    forcedGear: { weapon: 33462, offhand: 33479 },
+  }],
+  ["gnb-i795-speed3265-3349-max-tenacity", "绝枪战士同步 795，选装 90–795，技速 3265–3349，最高坚韧", {
+    ...equipmentDefaults, jobId: "GNB", minItemLevel: 90, maxItemLevel: 795, objective: "damage",
+    sync: { kind: "itemLevel", value: 795 }, speedMin: 3265, speedMax: 3349, maximizeTenacity: true,
+  }],
+  ["blu-lv80-sps1633-1641", "青魔法师仅等级 80 同步，选装 90–795，咏速 1633–1641，伤害期望", {
+    ...equipmentDefaults, jobId: "BLU", minItemLevel: 90, maxItemLevel: 795, objective: "damage",
+    sync: { kind: "jobLevel", value: 80 }, speedMin: 1633, speedMax: 1641,
+  }],
 ];
 
 export const VARIABLE_PRESSURE_CASES = inputs.map(([id, title, settings]) => {

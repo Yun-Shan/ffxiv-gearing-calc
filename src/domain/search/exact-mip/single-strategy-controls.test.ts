@@ -131,7 +131,15 @@ test.each([
   vi.stubEnv("FFXIV_PROFILE_TIMING", "1");
   try {
     const result = (await findBestLoadoutExactMip(options, true))!;
-    expect(project).toHaveBeenCalledOnce();
+    const calls = project.mock.invocationCallOrder;
+    const firstSolve = solve.mock.invocationCallOrder[0]!;
+    expect(calls).toHaveLength(choices === undefined ? 1 : 2);
+    expect(calls.at(-1)!).toBeGreaterThan(firstSolve);
+    expect(project.mock.calls.at(-1)![2]).toBe(result.maximumToughness);
+    if (choices !== undefined) {
+      expect(calls[0]!).toBeLessThan(firstSolve);
+      expect(project.mock.calls[0]![2]).toBeLessThanOrEqual(result.maximumToughness!);
+    }
     expect(result.maximumToughness).toBe(expected.maximumToughness);
     expect(exactValue(options, result.selection, result.food)).toEqual(exactValue(baseline, expected.selection, expected.food));
     expect(result.statistics.solverRuns).toBe(solve.mock.calls.length);
@@ -166,7 +174,7 @@ test("keeps the original maximum-tenacity path when projection has little effect
   const project = vi.spyOn(maximumTenacityDomain, "projectMaximumTenacityDomain");
   const result = await findBestLoadoutExactMip(options, true);
   expect(result?.maximumToughness).toBe(45);
-  expect(project).toHaveBeenCalledOnce();
+  expect(project.mock.calls.map(([, , floor]) => floor)).toEqual([45, 45]);
   expect(prepare).toHaveBeenCalledOnce();
 });
 

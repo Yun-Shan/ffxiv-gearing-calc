@@ -34,13 +34,13 @@ const [{ checkSinglePressureResult, checkVariablePressureResult, assertPressureC
 
 const configFor = (id) => VARIABLE_PRESSURE_CASES.find((item) => item.id === id).singleConfig;
 
-test("the variable matrix lists 25 real configurations at a 60-second target", () => {
+test("the variable matrix lists 37 real configurations at a 60-second target", () => {
   const list = (...args) => execFileSync(process.execPath, [runner, "--variable-pressure", "--list", ...args], {
     encoding: "utf8",
   }).trim().split(/\r?\n/);
   const lines = list();
   const ids = lines.map((line) => line.split(" | ")[0]);
-  assert.equal(ids.length, 25);
+  assert.equal(ids.length, 37);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, VARIABLE_PRESSURE_CASES.map(({ id }) => id));
   assert.ok(lines.every((line) => line.endsWith(" | target=60000ms")));
@@ -64,13 +64,47 @@ test("the variable matrix lists 25 real configurations at a 60-second target", (
   assert.match(lines[ids.indexOf("brd-i795-speed")], /765-795 sync795.*dps \| GCD=不限 \| 速度=1982–2067/);
   assert.match(lines[ids.indexOf("gnb705-window")], /590-795 sync705.*damage \| GCD=不限 \| 速度=820–1120 \| 坚韧≥1940/);
   assert.match(lines[ids.indexOf("drk-615-window-ten1590")], /535-785 sync615.*dps \| GCD=不限 \| 速度=640–1070 \| 坚韧≥1590/);
+  assert.match(lines[ids.indexOf("pld-i345-speed550-980-ten715")], /90-795 sync345.*dps \| GCD=不限 \| 速度=550–980 \| 坚韧≥715/);
+  assert.match(lines[ids.indexOf("pld-i535-any-ten1480-relics")], /90-535 sync535.*dps \| GCD=不限.*坚韧≥1480/);
+  assert.deepEqual(configFor("pld-i535-any-ten1480-relics").forcedGear, { weapon: 33462, offhand: 33479 });
+  assert.match(lines[ids.indexOf("drk-i795-speed3265-3274-ten2550")], /90-795 sync795.*damage \| GCD=不限 \| 速度=3265–3274 \| 坚韧≥2550/);
+  assert.match(lines[ids.indexOf("gnb-i795-speed3349-3368-ten2850")], /90-795 sync795.*dps \| GCD=不限 \| 速度=3349–3368 \| 坚韧≥2850/);
+  assert.equal(configFor("gnb-i795-speed3349-3368-ten2850").clanIndex, 11);
+  assert.match(lines[ids.indexOf("drk-i790-speed3171-3187-ten2510")], /90-795 sync790.*dps \| GCD=不限 \| 速度=3171–3187 \| 坚韧≥2510/);
+  assert.match(lines[ids.indexOf("war-i785-speed2916-2928-ten2580")], /100-795 sync785.*dps \| GCD=不限 \| 速度=2916–2928 \| 坚韧≥2580/);
+  assert.match(lines[ids.indexOf("war-unsynced-speed1848-1902-max-tenacity")], /90-795.*damage \| GCD=不限 \| 速度=1848–1902 \| 最高坚韧/);
+  assert.match(lines[ids.indexOf("gnb-lv90-gcd236-241-246-max-tenacity")], /320-795 jobLevel90.*dps \| GCD=2\.36,2\.41,2\.46 \| 最高坚韧/);
+  assert.match(lines[ids.indexOf("drk-i795-gcd216-218-ten2550")], /90-795 sync795.*dps \| GCD=2\.16,2\.18 \| 坚韧≥2550/);
+  assert.match(lines[ids.indexOf("pld-i535-speed1950-1980-max-tenacity-relics")], /90-535 sync535.*damage \| GCD=不限 \| 速度=1950–1980 \| 最高坚韧/);
+  assert.deepEqual(configFor("pld-i535-speed1950-1980-max-tenacity-relics").forcedGear, { weapon: 33462, offhand: 33479 });
+  assert.match(lines[ids.indexOf("gnb-i795-speed3265-3349-max-tenacity")], /90-795 sync795.*damage \| GCD=不限 \| 速度=3265–3349 \| 最高坚韧/);
+  assert.match(lines[ids.indexOf("blu-lv80-sps1633-1641")], /90-795 jobLevel80.*damage \| GCD=不限 \| 速度=1633–1641/);
   assert.deepEqual(list("--job-count", "1", "--strategy", "speed-constrained").map((line) => line.split(" | ")[0]),
     ["rdm665-speed-window", "pld550-ten-speed", "gnb710-raw-speed-window", "war-i765-speed-ten2750", "brd-i795-speed",
-      "gnb705-window", "drk-615-window-ten1590"]);
+      "gnb705-window", "drk-615-window-ten1590", "pld-i345-speed550-980-ten715", "drk-i795-speed3265-3274-ten2550",
+      "gnb-i795-speed3349-3368-ten2850", "drk-i790-speed3171-3187-ten2510", "war-i785-speed2916-2928-ten2580",
+      "war-unsynced-speed1848-1902-max-tenacity", "pld-i535-speed1950-1980-max-tenacity-relics", "gnb-i795-speed3265-3349-max-tenacity",
+      "blu-lv80-sps1633-1641"]);
   for (const flag of ["--single-pressure", "--archive-pressure"]) {
     const child = spawnSync(process.execPath, [runner, "--variable-pressure", flag, "--list"], { encoding: "utf8" });
     assert.equal(child.status, 1);
     assert.match(child.stderr, /请单独选择/);
+  }
+});
+
+test("raw speed windows with one reachable tier keep the UI damage objective", async () => {
+  const [{ findFeasibleGcdsLocally }, { deriveJobObjective }] = await Promise.all([
+    import("../../../src/domain/optimizer/gcd-search.ts"), import("../../../src/ui/features/job-condition/compiler.ts"),
+  ]);
+  assert.equal(configFor("drk-i795-speed3265-3274-ten2550").clanIndex, 9);
+  for (const [id, gcd] of [["drk-i795-speed3265-3274-ten2550", 2.16], ["blu-lv80-sps1633-1641", 2.18]]) {
+    const config = configFor(id);
+    assert.equal(config.gcdChoices, undefined);
+    const feasibleGcds = findFeasibleGcdsLocally(config);
+    assert.deepEqual(feasibleGcds, [gcd]);
+    assert.equal(config.objective, deriveJobObjective({ mode: "speed", min: config.speedMin, max: config.speedMax }, feasibleGcds));
+    assert.equal(config.objective, "damage");
+    assertPressureConfig(config, true);
   }
 });
 
