@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
@@ -52,6 +53,28 @@ function processPeakRssBytes() {
 }
 
 function makeConfig() {
+  const fixedPressureConfig = process.env.DATA_TEST_SINGLE_PRESSURE_CONFIG;
+  const variablePressureConfig = process.env.DATA_TEST_VARIABLE_PRESSURE_CONFIG;
+  if (fixedPressureConfig !== undefined && variablePressureConfig !== undefined) {
+    throw new Error("只可提供一种单职业压力验收配置");
+  }
+  const pressureConfig = fixedPressureConfig ?? variablePressureConfig;
+  const rawPressureFoodIds = process.env.DATA_TEST_SINGLE_PRESSURE_FOOD_IDS;
+  const pressureFoodIds = rawPressureFoodIds === undefined ? undefined : JSON.parse(rawPressureFoodIds);
+  if (rawPressureFoodIds !== undefined && (fixedPressureConfig === undefined || !Array.isArray(pressureFoodIds) ||
+    pressureFoodIds.length === 0 || pressureFoodIds.some((id) => !Number.isSafeInteger(id) || id < 1) ||
+    new Set(pressureFoodIds).size !== pressureFoodIds.length)) {
+    throw new Error("归档食物候选必须是非空、互不重复的物品 ID 列表，并搭配单职业压力配置");
+  }
+  if (pressureConfig !== undefined) {
+    const input = JSON.parse(pressureConfig);
+    if (pressureFoodIds !== undefined && input.foodId !== 0) throw new Error("归档食物候选需要自动食物配置");
+    const maxSearchMs = parseTimeout();
+    const config = { ...input };
+    if (maxSearchMs === UNLIMITED_SEARCH_MS) delete config.maxSearchMs;
+    else config.maxSearchMs = maxSearchMs;
+    return { config, maxSearchMs, pressureConfig: input, pressureFoodIds, variablePressure: variablePressureConfig !== undefined };
+  }
   const jobId = process.env.DATA_TEST_SINGLE_JOB ?? "VPR";
   const schema = jobSchemas[jobId];
   if (!schema) throw new Error(`不支持的职业缩写：${jobId}`);
@@ -97,7 +120,7 @@ function makeConfig() {
   };
 }
 
-function runInWorker(config, maxSearchMs, startedAt, strategies) {
+function runInWorker(config, maxSearchMs, startedAt, strategies, { profilePressure, pressureFoodIds }) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let peakRssBytes = processPeakRssBytes();
@@ -106,6 +129,7 @@ function runInWorker(config, maxSearchMs, startedAt, strategies) {
       if (settled) return false;
       settled = true;
       clearInterval(memoryMonitor);
+      clearInterval(memoryLog);
       clearTimeout(timeWatchdog);
       callback();
       return true;
@@ -128,13 +152,17 @@ function runInWorker(config, maxSearchMs, startedAt, strategies) {
         stopWithError(new Error(`Node 单职业验收 RSS 达到 ${MAX_RSS_BYTES} 字节保护线；搜索未报告成功`));
       }
     }, 50);
+    const memoryLog = profilePressure ? setInterval(() => {
+      console.log(`[压力 RSS] ${JSON.stringify({ elapsedMs: performance.now() - startedAt, peakRssBytes })}`);
+    }, 5000) : undefined;
+    memoryLog?.unref();
     const timeWatchdog = maxSearchMs === UNLIMITED_SEARCH_MS ? undefined : setTimeout(() => {
       stopWithError(new Error(`Node 单职业验收达到 ${maxSearchMs}ms 时限；搜索未完成最优性证明`));
     }, maxSearchMs);
 
     try {
       worker = new Worker(new URL("./single-worker.mjs", import.meta.url), {
-        workerData: { config, dataBinary: generatedDataBytes, strategies },
+        workerData: { config, dataBinary: generatedDataBytes, strategies, profilePressure, pressureFoodIds },
         resourceLimits: { maxOldGenerationSizeMb: 2560 },
       });
     } catch (error) {
@@ -147,7 +175,10 @@ function runInWorker(config, maxSearchMs, startedAt, strategies) {
       if (message?.type === "progress") {
         console.log(`[搜索进度] ${message.message}`);
       } else if (message?.type === "candidateCounts") {
-        console.log(`[候选数] ${JSON.stringify(message.counts)}`);
+        console.log(`[候选数] ${JSON.stringify({
+          ...message.counts,
+          ...(profilePressure ? { preparationMs: message.preparationMs } : {}),
+        })}`);
       } else if (message?.type === "solverProgress") {
         console.log(`[求解器诊断] ${JSON.stringify(message.progress)}`);
       } else if (message?.type === "error") {
@@ -168,6 +199,7 @@ function runInWorker(config, maxSearchMs, startedAt, strategies) {
         finish(() => resolve({
           result: message.result,
           solverStatuses: message.solverStatuses ?? [],
+          pressureFoodIds: message.pressureFoodIds,
           peakRssBytes: peak,
         }));
         void worker.terminate();
@@ -185,6 +217,8 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
   const signatureBandProof = statistics.signatureBandProof === true;
   const exactBandInfeasibilityProof = solverStatuses.some(({ phase, status }) =>
     phase === "exact_damage_band_feasibility" && status === "Infeasible");
+  const maximumTenacityProof = solverStatuses.some(({ phase, status }) =>
+    phase === "maximum_tenacity" && status === "Optimal");
   const output = {
     scenario: {
       jobId: config.jobId,
@@ -192,7 +226,7 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
       ...(config.sync === undefined ? {} : { sync: config.sync }),
       objective: config.objective,
       foodId: config.foodId,
-      maxSearchMs: config.maxSearchMs === UNLIMITED_SEARCH_MS ? "unlimited" : config.maxSearchMs,
+      maxSearchMs: (config.maxSearchMs ?? UNLIMITED_SEARCH_MS) === UNLIMITED_SEARCH_MS ? "unlimited" : config.maxSearchMs,
     },
     gameData: {
       version: gameData.version,
@@ -200,13 +234,17 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
       importedAt: gameData.provenance.importedAt,
     },
     proof: {
-      complete: signatureBandProof || exactBandInfeasibilityProof,
-      method: signatureBandProof
+      complete: (signatureBandProof || exactBandInfeasibilityProof) && (!config.maximizeTenacity || maximumTenacityProof),
+      method: (statistics.singleGcdEnumeration || statistics.variableGcdEnumeration) &&
+          (signatureBandProof || exactBandInfeasibilityProof)
+        ? "固定食物分区整数枚举与实物见证复核"
+        : signatureBandProof
         ? "签名带 BigInt 上界证明"
         : exactBandInfeasibilityProof
         ? "HiGHS 精确带宽不可行性证明"
         : "未确认",
       signatureBandProof,
+      ...(config.maximizeTenacity ? { maximumTenacityProof } : {}),
       solverStatuses,
       solverRuns: statistics.solverRuns,
       excludedSignatures: statistics.excludedSignatures,
@@ -237,17 +275,19 @@ function summarizeResult(config, result, solverStatuses, peakRssBytes) {
       rssLimitBytes: MAX_RSS_BYTES,
     },
   };
-  output.sha256 = createHash("sha256").update(JSON.stringify(output)).digest("hex");
   return output;
 }
 
 async function main() {
   const strategies = parseSearchStrategies();
-  const { config, maxSearchMs } = makeConfig();
+  const { config, maxSearchMs, pressureConfig, pressureFoodIds, variablePressure } = makeConfig();
+  const pressureAudit = pressureConfig === undefined ? undefined : await import("./single-pressure-result.mjs");
+  pressureAudit?.assertPressureConfig(pressureConfig, variablePressure);
   console.log("Node 单职业验收配置：");
   console.log(JSON.stringify({
     ...config,
     strategies,
+    ...(pressureFoodIds !== undefined && { pressureFoodIds }),
     maxSearchMs: maxSearchMs === UNLIMITED_SEARCH_MS ? "unlimited" : maxSearchMs,
     gameData: {
       version: gameData.version,
@@ -258,7 +298,9 @@ async function main() {
   }, null, 2));
 
   const startedAt = performance.now();
-  const { result, solverStatuses, peakRssBytes } = await runInWorker(config, maxSearchMs, startedAt, strategies);
+  const { result, solverStatuses, peakRssBytes, pressureFoodIds: actualFoodIds } = await runInWorker(
+    config, maxSearchMs, startedAt, strategies, { profilePressure: pressureConfig !== undefined, pressureFoodIds },
+  );
   if (!result) {
     console.log(`没有满足全部约束的配装（峰值 RSS ${peakRssBytes} 字节）。`);
     process.exitCode = 2;
@@ -266,11 +308,28 @@ async function main() {
   }
 
   const output = summarizeResult(config, result, solverStatuses, peakRssBytes);
+  if (pressureAudit !== undefined) {
+    output.pressure = {
+      config: pressureConfig, legal: false,
+      ...(variablePressure && { variablePressure: true }),
+      ...(actualFoodIds !== undefined && { foodIds: actualFoodIds }),
+    };
+    try {
+      assert.deepEqual(actualFoodIds, pressureFoodIds, "归档食物候选池与配置不同");
+      if (pressureFoodIds !== undefined) assert.ok(pressureFoodIds.includes(result.food.id), "配装食物位于归档候选池外");
+      const checkResult = variablePressure ? pressureAudit.checkVariablePressureResult : pressureAudit.checkSinglePressureResult;
+      Object.assign(output.pressure, checkResult(pressureConfig, result), { legal: true });
+    } catch (error) {
+      output.pressure.error = error instanceof Error ? error.message : String(error);
+    }
+  }
+  output.sha256 = createHash("sha256").update(JSON.stringify(output)).digest("hex");
   console.log(`搜索完成（${result.statistics.elapsedMs.toFixed(0)}ms；最优性证明=${output.proof.complete}；方法=${output.proof.method}）。`);
   console.log(JSON.stringify(output, null, 2));
   if (!output.proof.complete) {
-    throw new Error("搜索结果没有对应的完整签名带或精确 MIP 不可行性证明");
+    throw new Error("搜索结果缺少完整的伤害或最高坚韧证明");
   }
+  if (output.pressure?.legal === false) throw new Error(output.pressure.error);
 }
 
 main().catch((error) => {

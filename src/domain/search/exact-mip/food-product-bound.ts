@@ -136,7 +136,7 @@ export function completeProductBounds(input: BoundInput, limits: BoundLimits = {
     statistics.work += amount;
     if (limits.cancelled?.()) { const error = new Error("cancelled"); error.name = "AbortError"; throw error; }
     if (statistics.work > maxWork) throw new Abandon("work-budget");
-    if (performance.now() >= deadline) throw new Abandon("time-budget");
+    if (deadline !== Infinity && performance.now() >= deadline) throw new Abandon("time-budget");
   };
   const memory = (size: number) => {
     statistics.peakPoints = Math.max(statistics.peakPoints, size);
@@ -361,7 +361,7 @@ export function prepareFoodProductBound(
   const maxWork = limits.maxWork ?? 2_000_000;
   const checkpoint = () => {
     throwIfCancelled(options.isCancelled);
-    if (performance.now() >= deadline) throw new Abandon("time-budget");
+    if (deadline !== Infinity && performance.now() >= deadline) throw new Abandon("time-budget");
     if (statistics.work > maxWork) throw new Abandon("work-budget");
   };
   const { model, groups } = prepared;

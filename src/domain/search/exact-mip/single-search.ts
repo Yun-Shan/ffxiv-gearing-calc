@@ -6,7 +6,7 @@ import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candi
 import { prepareFoodProductBound } from "./food-product-bound.ts";
 import { hasCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { shouldEnableCanonicalCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
-import { isProfileTimingEnabled } from "../core/diagnostics.ts";
+import { emitProfileEvent, isProfileTimingEnabled } from "../core/diagnostics.ts";
 import type { GreedyMipStart } from "./initial-solution.ts";
 import type { ExactMipSearchStatistics } from "./types.ts";
 import type { CandidateUpperBoundResult } from "./candidate-bounds.ts";
@@ -42,9 +42,15 @@ import { getMemoryUsageSnapshot } from "../memory-usage.ts";
 import { assertClanIndex } from "../../clans.ts";
 import { normalizeSearchStrategies, strategyEnabled } from "../strategies.ts";
 import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
+import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
+import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
+import { projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
+import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
+import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
 
 export async function findBestLoadoutExactMip(
   options: ExactMipOptions,
+  standaloneSingleJob = false,
 ): Promise<ExactMipResult | undefined> {
   const startedAt = performance.now();
   options = inheritCanonicalEvaluatorCandidateUpperBound(options, {
@@ -68,8 +74,36 @@ export async function findBestLoadoutExactMip(
   };
   requireSearchActive();
   const modelPreparationStartedAt = performance.now();
-  const candidateUpperBoundCandidateCount = options.slots.reduce((total, slot) => total + slot.length, 0);
   const canonicalCandidateUpperBoundTrusted = hasCanonicalEvaluatorCandidateUpperBound(options);
+  const workLimited = standaloneSingleJob && canonicalCandidateUpperBoundTrusted && options.equipmentAttributeExtractor === undefined;
+  const singleGcd = workLimited && options.constraints?.gcdChoices?.length === 1;
+  // Explicit cancellation or a caller's overall timeout terminates the search.
+  // Optional preparation for a standalone job spends work units.
+  const checkPreparation = () => { requireSearchActive(); return false; };
+  let originalModel: ReturnType<typeof buildLinearAttributeModel>;
+  if (singleGcd && strategyEnabled(options.strategies, "speedFoodProjection")) {
+    originalModel = buildLinearAttributeModel(options);
+    requireSearchActive();
+    if (originalModel === undefined) return undefined;
+    const projection = projectSingleGcdDomain(options, originalModel, requireSearchActive);
+    requireSearchActive();
+    if (projection !== undefined) {
+      const reduced = projection.options;
+      emitProfileEvent(options.onSolverProgress, "HiGHS", `${options.job}:single_gcd_domain`, "single-gcd-domain", {
+        candidatesBefore: options.slots.reduce((sum, slot) => sum + slot.length, 0),
+        candidatesAfter: reduced?.slots.reduce((sum, slot) => sum + slot.length, 0) ?? 0,
+        foodsBefore: options.foods.length, foodsAfter: reduced?.foods.length ?? 0, work: projection.work,
+        elapsedMs: performance.now() - modelPreparationStartedAt,
+      });
+      if (reduced === null) {
+        requireSearchActive();
+        return undefined;
+      }
+      if (reduced !== options) originalModel = undefined;
+      options = reduced;
+    }
+  }
+  const candidateUpperBoundCandidateCount = options.slots.reduce((total, slot) => total + slot.length, 0);
   const candidateUpperBoundEnabled = shouldEnableCanonicalCandidateUpperBound(
     options,
     canonicalCandidateUpperBoundTrusted,
@@ -102,9 +136,11 @@ export async function findBestLoadoutExactMip(
   let foodProductBound: ExactMipSearchStatistics["foodProductBound"];
   let greedyMipStartMs = 0;
   let modelPreparationMs = 0;
+  let pricedEnumeration: ExactMipSearchStatistics["singleGcdEnumeration"];
   let prepared: Awaited<ReturnType<typeof prepareExactMipModel>> | undefined;
   if (candidateUpperBoundEnabled) {
-    let initialModel = buildLinearAttributeModel(options);
+    let initialModel = originalModel ?? buildLinearAttributeModel(options);
+    originalModel = undefined;
     requireSearchActive();
     if (initialModel === undefined) return undefined;
     const initialBuildMs = performance.now() - modelPreparationStartedAt;
@@ -114,15 +150,15 @@ export async function findBestLoadoutExactMip(
       options,
       initialModel,
       candidateUseDps,
-      Math.min(searchDeadline, performance.now() + 1_000),
-      () => options.isCancelled?.() === true || timeLimitReached(),
+      workLimited ? { maxEvaluations: 50_000 } : Math.min(searchDeadline, performance.now() + 1_000),
+      workLimited ? checkPreparation : () => options.isCancelled?.() === true || timeLimitReached(),
     );
     greedyMipStartMs = performance.now() - greedyStartedAt;
     let candidateBoundMs = 0;
-    const remainingAfterGreedyMs = searchDeadline - performance.now();
+    const remainingAfterGreedyMs = workLimited ? Infinity : searchDeadline - performance.now();
     if (candidateGreedyStart !== undefined && remainingAfterGreedyMs > 1_000) {
       const candidateBoundStartedAt = performance.now();
-      const boundDeadline = Math.min(
+      const boundLimit = workLimited ? { maxWork: 2_000_000 } : Math.min(
         searchDeadline,
         performance.now() + Math.min(10_000, remainingAfterGreedyMs - 1_000),
       );
@@ -134,12 +170,12 @@ export async function findBestLoadoutExactMip(
           createIntegerDamageFactorEvaluator(options.job, options.jobLevel, options.statIndexes, options.clanIndex),
           candidateUseDps,
           candidateGreedyStart,
-          boundDeadline,
-          () => options.isCancelled?.() === true,
+          boundLimit,
+          workLimited ? checkPreparation : () => options.isCancelled?.() === true,
         );
       } catch {
         // 上界不确定只会错过一次优化；原始模型仍会证明结果。
-        throwIfCancelled(options.isCancelled);
+        requireSearchActive();
       }
       candidateBoundMs = performance.now() - candidateBoundStartedAt;
       if (pruning !== undefined) {
@@ -180,18 +216,59 @@ export async function findBestLoadoutExactMip(
       initialMipStart = candidateGreedyStart;
     }
   } else {
-    const ordinaryPreparationStartedAt = performance.now();
     prepared = await prepareExactMipModel(
       options,
       primaryResourceSupportsEnabled,
+      originalModel,
     );
-    modelPreparationMs = performance.now() - ordinaryPreparationStartedAt;
+    modelPreparationMs = performance.now() - modelPreparationStartedAt;
   }
   throwIfCancelled(options.isCancelled);
   requireSearchActive();
   if (prepared === undefined) return undefined;
+  const candidateProjectionEnabled = strategyEnabled(options.strategies, "singleJobCandidateProjection");
+  const integerEnumerationEnabled = strategyEnabled(options.strategies, "singleJobIntegerEnumeration");
+  if (workLimited && (candidateProjectionEnabled || integerEnumerationEnabled)) {
+    const projectionStarted = performance.now();
+    const fullOptions = modelOptions;
+    const fullPrepared = prepared;
+    let pricedProjectionApplied = false;
+    if (candidateProjectionEnabled) {
+      const applyProjection = async (projection: ReturnType<typeof projectSingleGcdIncumbent>) => {
+        if (!projection) return false;
+        const reduced = await prepareExactMipModel(projection.options, primaryResourceSupportsEnabled, undefined, projection.factorValues);
+        if (reduced !== undefined) {
+          modelOptions = projection.options;
+          options = modelOptions;
+          prepared = reduced;
+          const { selection, food } = projection.start;
+          const hint = sparseMipStart(options.slots, options.foods, reduced.model.slotVariables,
+            reduced.model.foodVariables, selection, food);
+          initialMipStart = hint === undefined ? undefined : { ...projection.start, hint };
+        }
+        return reduced !== undefined;
+      };
+      if (singleGcd) await applyProjection(projectSingleGcdIncumbent(modelOptions, prepared, requireSearchActive));
+      const pricedProjection = await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd);
+      pricedProjectionApplied = await applyProjection(pricedProjection);
+    }
+    if (integerEnumerationEnabled) {
+      let certified = await certifiedSingleGcdModel(modelOptions, prepared, initialMipStart, fullOptions, fullPrepared,
+        requireSearchActive, pricedProjectionApplied, !singleGcd);
+      if (!certified && !singleGcd) certified = await certifySeparatedGcdTiers(fullOptions, fullPrepared, requireSearchActive);
+      if (certified) {
+        options = modelOptions = certified.options;
+        prepared = certified.prepared;
+        initialMipStart = certified.start;
+        pricedEnumeration = certified.statistics;
+      }
+    }
+    requireSearchActive();
+    modelPreparationMs += performance.now() - projectionStarted;
+  }
+  const finalPrepared = prepared;
   const { model, groups, factorEvaluator, useDps, qByVariable,
-    mainAttribute, weaponAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute, speedAttribute } = prepared;
+    mainAttribute, weaponAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute, speedAttribute } = finalPrepared;
   // Resource-budget bounds are an independent optional proof aid, not a child
   // of independent-coordinate pruning. In auto, retain the original size gate.
   const resourceBudgetAutomatic = candidateUpperBoundEnabled
@@ -201,10 +278,10 @@ export async function findBestLoadoutExactMip(
       options.constraints?.maxToughnessMode !== true && options.job !== "BLU" &&
       strategyEnabled(options.strategies, "resourceBudgetCandidateBounds", resourceBudgetAutomatic) &&
       (options.strategies?.resourceBudgetCandidateBounds === "on" || options.resourceBudgetCandidateProfile !== "disabled")) {
-    const remainingAfterModelMs = searchDeadline - performance.now() - 1_000;
+    const remainingAfterModelMs = workLimited ? Infinity : searchDeadline - performance.now() - 1_000;
     if (remainingAfterModelMs > 0) {
       const resourceBudgetStartedAt = performance.now();
-      const resourceBudgetDeadline = Math.min(
+      const resourceBudgetLimit = workLimited ? { maxWork: 2_000_000 } : Math.min(
         searchDeadline - 1_000,
         performance.now() + Math.min(250, Math.max(1, preparationBudgetBaseMs * 0.02)),
       );
@@ -216,8 +293,8 @@ export async function findBestLoadoutExactMip(
           ["main", mainAttribute], ["weapon", weaponAttribute], ["det", detAttribute],
           ["ten", tenAttribute], ["crt", crtAttribute], ["dht", dhtAttribute], ["gcd", speedAttribute],
         ]),
-        resourceBudgetDeadline,
-        () => options.isCancelled?.() === true,
+        resourceBudgetLimit,
+        workLimited ? checkPreparation : () => options.isCancelled?.() === true,
         options.strategies?.resourceBudgetCandidateBounds === "on",
       );
       const elapsedMs = performance.now() - resourceBudgetStartedAt;
@@ -247,13 +324,15 @@ export async function findBestLoadoutExactMip(
       }
     }
   }
-  if (!candidateUpperBoundEnabled && (seedHintsEnabled || strategyEnabled(options.strategies, "foodProductBound"))) {
+  if (!candidateUpperBoundEnabled && initialMipStart === undefined &&
+      (seedHintsEnabled || strategyEnabled(options.strategies, "foodProductBound"))) {
     const greedyMipStartStartedAt = performance.now();
     initialMipStart = greedyMipStart(options, model, useDps,
-      Math.min(searchDeadline, performance.now() + 100),
-      () => options.isCancelled?.() === true || timeLimitReached());
+      workLimited ? { maxEvaluations: 12_000 } : Math.min(searchDeadline, performance.now() + 100),
+      workLimited ? checkPreparation : () => options.isCancelled?.() === true || timeLimitReached());
     greedyMipStartMs = performance.now() - greedyMipStartStartedAt;
   }
+  let verifiedStart: { q: number; tenacity?: number; factors: IntegerDamageFactors } | undefined;
   if (initialMipStart !== undefined) {
     const completeHint = completeFeasibleMipStart(
       modelOptions,
@@ -270,11 +349,22 @@ export async function findBestLoadoutExactMip(
         gcd: speedAttribute,
       },
     );
+    if (workLimited && completeHint !== initialMipStart.hint) {
+      const factors = factorEvaluator(model.finalVariables.map(variable => completeHint.get(variable)!));
+      if (factors) {
+        const q = groups.reduce((sum, group) =>
+          sum + group.classes.find(entry => completeHint.get(entry.variable) === 1)!.q, 0);
+        const tenIndex = options.toughnessAttributeId === undefined ? undefined : model.idToIndex.get(options.toughnessAttributeId);
+        verifiedStart = { q, factors, tenacity: tenIndex === undefined ? undefined : completeHint.get(model.finalVariables[tenIndex]!) };
+      }
+    }
     initialMipStart = { ...initialMipStart, hint: completeHint };
   }
+  const optionalPreparationOptions = inheritCanonicalEvaluatorCandidateUpperBound(options,
+    workLimited ? { ...modelOptions, isCancelled: checkPreparation } : modelOptions);
   const foodBound = prepareFoodProductBound(
-    inheritCanonicalEvaluatorCandidateUpperBound(options, modelOptions), prepared, initialMipStart,
-    { deadline: Math.min(searchDeadline, performance.now() + 500) },
+    optionalPreparationOptions, prepared, initialMipStart,
+    { deadline: workLimited ? Infinity : Math.min(searchDeadline, performance.now() + 500) },
   );
   foodProductBound = foodBound.statistics;
   modelPreparationMs += foodBound.statistics.elapsedMs;
@@ -285,7 +375,7 @@ export async function findBestLoadoutExactMip(
       message: `PROFILE ${JSON.stringify({ phase: "food-product-bound", job: options.job, ...foodProductBound })}`,
     });
   }
-  const materiaPreparation = prepareMateriaFamilies(modelOptions);
+  const materiaPreparation = prepareMateriaFamilies(optionalPreparationOptions, workLimited ? { maxMs: Infinity } : undefined);
   modelPreparationMs += materiaPreparation.elapsedMs;
   const materiaFamilies = materiaModelFamilies(materiaPreparation, model);
   const materiaStatistics: NonNullable<ExactMipSearchStatistics["materiaFamilies"]> = {
@@ -301,6 +391,10 @@ export async function findBestLoadoutExactMip(
   const initialStart = seedHintsEnabled ? initialMipStart?.hint : undefined;
   const { signatureBandGroups, isPossiblyFeasibleFactorTuple } =
     prepareSignatureFeasibility(options, prepared);
+  // This native proof aid removes factor classes from the signature band only.
+  const singleGcdBoundsEnabled = singleGcd && strategyEnabled(options.strategies, "factorReachability");
+  let boundedBandGroups: typeof groups | undefined;
+  const excludedBandClasses = new Set<string>();
   const excludedSignatures: string[][] = [];
   const toughnessIndex = options.toughnessAttributeId === undefined
     ? undefined
@@ -359,9 +453,9 @@ export async function findBestLoadoutExactMip(
         incumbentCandidateUpperBoundCuts.add(variable);
       }
     }
-    const solveBounds = strictImprovementCandidateVariables.size === 0
+    const solveBounds = strictImprovementCandidateVariables.size === 0 && excludedBandClasses.size === 0
       ? model.bounds
-      : model.bounds.map((bound) => strictImprovementCandidateVariables.has(bound.name)
+      : model.bounds.map((bound) => strictImprovementCandidateVariables.has(bound.name) || excludedBandClasses.has(bound.name)
         ? { ...bound, max: 0 }
         : bound);
     if (minimumSurrogate !== undefined) {
@@ -385,7 +479,8 @@ export async function findBestLoadoutExactMip(
         strategyEnabled(options.strategies, "factorReachability")) {
       const coverStartedAt = performance.now();
       const cover = prepareStrictImprovementCover({
-        prepared, rows, variables: solveBounds, incumbent: best.factors,
+        workOnly: workLimited,
+        prepared: finalPrepared, rows, variables: solveBounds, incumbent: best.factors,
         gcdChoiceAttribute: options.speedAttributeId === undefined ? undefined : model.idToIndex.get(options.speedAttributeId),
         qMinimum: minimumSurrogate, qMaximum: firstSurrogate,
         checkActive: requireSearchActive,
@@ -402,6 +497,7 @@ export async function findBestLoadoutExactMip(
     let materiaRequestStatistics: MateriaFamilyProjectionStatistics | undefined;
     requireSearchActive();
     const output = await solveIntegerModel({
+      ...(workLimited ? { workLimitedPreparation: true } : {}),
       strategies: options.strategies,
       name: phaseName,
       objective,
@@ -442,10 +538,17 @@ export async function findBestLoadoutExactMip(
     const tenVariable = model.finalVariables[toughnessIndex!]!;
     const { solution: phaseOne } = await solveModel(new Map([[tenVariable, 1]]), "maximum_tenacity");
     requireSearchActive();
-    if (phaseOne.Status === "Infeasible") return undefined;
+    if (phaseOne.Status === "Infeasible") {
+      if (verifiedStart) throw new Error("最高坚韧阶段的不可行报告与已核验配装矛盾");
+      return undefined;
+    }
     if (phaseOne.Status !== "Optimal") throw new Error(`最高坚韧阶段未证明最优：${phaseOne.Status}`);
     const maximumTenacity = phaseOne.Columns[tenVariable]?.Primal;
     if (!Number.isSafeInteger(maximumTenacity)) throw new Error("最高坚韧阶段返回了非整数解");
+    if (verifiedStart?.tenacity !== undefined && maximumTenacity! < verifiedStart.tenacity) {
+      throw new Error("求解器报告的最高坚韧低于已核验配装");
+    }
+    if (verifiedStart?.tenacity !== maximumTenacity) verifiedStart = undefined;
     maximumToughness = maximumTenacity;
     setRange(tenVariable, maximumTenacity, maximumTenacity);
   }
@@ -480,15 +583,28 @@ export async function findBestLoadoutExactMip(
       if (incumbentKey !== lastSignatureBandIncumbent) {
         signatureBandChecks++;
         const bandStartedAt = performance.now();
-        lastSignatureBandMayContainBetter = hasStrictlyBetterFactorCombination({
-          groups: signatureBandGroups,
+        const incumbent = best.factors;
+        const qMaximum = firstSurrogate;
+        const checkBand = (remaining: typeof signatureBandGroups) => hasStrictlyBetterFactorCombination({
+          groups: remaining,
           objective: useDps ? "dps" : "damage",
-          incumbent: best.factors,
-          qMinimum: firstSurrogate - errorBand,
-          qMaximum: firstSurrogate,
-          deadline: timeLimitReached,
+          incumbent,
+          qMinimum: qMaximum - errorBand,
+          qMaximum,
+          deadline: workLimited ? () => options.isCancelled?.() === true || timeLimitReached() : timeLimitReached,
           isPossiblyFeasible: isPossiblyFeasibleFactorTuple,
         });
+        lastSignatureBandMayContainBetter = checkBand(boundedBandGroups ?? signatureBandGroups);
+        if (lastSignatureBandMayContainBetter && singleGcdBoundsEnabled && signatureBandChecks === 1) {
+          boundedBandGroups = prepareSingleGcdSignatureBound(modelOptions, prepared, firstSurrogate - errorBand, requireSearchActive);
+          if (boundedBandGroups !== undefined) {
+            const retained = new Set(boundedBandGroups.flatMap((group) => group.classes.map((entry) => entry.variable)));
+            for (const group of groups) for (const entry of group.classes) {
+              if (!retained.has(entry.variable)) excludedBandClasses.add(entry.variable);
+            }
+            lastSignatureBandMayContainBetter = checkBand(boundedBandGroups);
+          }
+        }
         signatureBandElapsedMs += performance.now() - bandStartedAt;
         lastSignatureBandIncumbent = incumbentKey;
       }
@@ -512,6 +628,9 @@ export async function findBestLoadoutExactMip(
     }
     if (output.Status === "Infeasible") {
       if (best === undefined) {
+        if (workLimited && (verifiedStart || maximumToughness !== undefined)) {
+          throw new Error("初始求解的不可行报告与已核验配装矛盾");
+        }
         return undefined;
       }
       break;
@@ -595,11 +714,14 @@ export async function findBestLoadoutExactMip(
     }
     if (best === undefined || betterFactors(factors, best.factors, useDps)) best = candidate;
     if (firstSurrogate === undefined) {
+      if (verifiedStart && surrogate < verifiedStart.q) {
+        throw new Error("求解器报告的最优代理分低于已核验配装，无法确认最优性");
+      }
       firstSurrogate = surrogate;
       maximumSurrogate = surrogate;
     } else {
       nextSurrogate = surrogate;
-      if (surrogate < firstSurrogate - errorBand) {
+      if (surrogate > firstSurrogate || surrogate < firstSurrogate - errorBand) {
         throw new Error(`${solverName} 返回了不满足 surrogate 带宽约束的签名`);
       }
     }
@@ -609,6 +731,9 @@ export async function findBestLoadoutExactMip(
   }
   requireSearchActive();
   if (best === undefined) return undefined;
+  if (verifiedStart && betterFactors(verifiedStart.factors, best.factors, useDps)) {
+    throw new Error("求解器报告的精确目标低于已核验配装，无法确认最优性");
+  }
   const statistics = createStatistics();
   if (options.onSolverProgress !== undefined && isProfileTimingEnabled()) {
     options.onSolverProgress({
@@ -649,18 +774,20 @@ export async function findBestLoadoutExactMip(
       ...(foodProductBound === undefined ? {} : { foodProductBound }),
       materiaFamilies: materiaStatistics,
       solverRuns,
+      ...(pricedEnumeration && (singleGcd ? { singleGcdEnumeration: pricedEnumeration } : { variableGcdEnumeration: pricedEnumeration })),
       incumbentCandidateUpperBoundCuts: incumbentCandidateUpperBoundCuts.size,
       excludedSignatures: excludedSignatures.length,
       signatureBandChecks,
       signatureBandElapsedMs,
       signatureBandProof,
+      ...(excludedBandClasses.size > 0 ? { singleGcdBandClassesRemoved: excludedBandClasses.size } : {}),
       variables: model!.bounds.length,
       constraints: model!.rows.length + excludedSignatures.length,
       reachableFactorClassesRemoved: prepared!.reachableFactorClassesRemoved,
       reachableAttributePruningSkipped: prepared!.reachableAttributePruningSkipped,
       reachableWeaponFactorClassesRemoved: prepared!.reachableWeaponFactorClassesRemoved,
       reachableWeaponPruningSkipped: prepared!.reachableWeaponPruningSkipped,
-      maximumSurrogate,
+      maximumSurrogate: pricedEnumeration?.maximumQ ?? maximumSurrogate,
       nextSurrogate,
       memoryUsage: getMemoryUsageSnapshot(),
       ...(prepared!.conditionalResourceSupport === undefined

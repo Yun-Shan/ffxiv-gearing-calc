@@ -60,6 +60,7 @@ function fixture() {
     config: {
       cancelled?: () => boolean;
       deadline?: number;
+      maxWork?: number;
       includeAll?: boolean;
     } = {},
   ) =>
@@ -68,7 +69,7 @@ function fixture() {
       model,
       groups,
       axes,
-      config.deadline ?? Infinity,
+      config.maxWork === undefined ? config.deadline ?? Infinity : { maxWork: config.maxWork },
       config.cancelled ?? (() => false),
       config.includeAll,
     );
@@ -86,6 +87,23 @@ test("three-state resource-budget policy overrides only the legacy performance p
   options.strategies = { resourceBudgetCandidateBounds: "off" };
   options.resourceBudgetCandidateProfile = "weighted";
   expect(run()).toBeUndefined();
+});
+
+test("work-limited resource builds keep full base coverage and can skip expensive optional weights", () => {
+  const { options, run } = fixture();
+  const legacy = run()!;
+  let clock = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => (clock += 10 ** 9));
+  const complete = run({ maxWork: 100_000 })!;
+  expect(complete.bySlot).toEqual(legacy.bySlot);
+  expect(complete.supportCount).toBe(legacy.supportCount);
+  expect(complete.additionalBudgetCount).toBeGreaterThan(0);
+  expect(run({ maxWork: 1 })).toBeUndefined();
+  expect(run({ maxWork: 100_000, cancelled: () => true })).toBeUndefined();
+  const limited = run({ maxWork: 112 })!;
+  expect(limited.additionalBudgetCount).toBe(0);
+  options.resourceBudgetCandidateProfile = "uniform-only";
+  expect(limited.bySlot).toEqual(run({ maxWork: 100_000 })?.bySlot);
 });
 
 describe("candidate resource-budget upper bounds", () => {

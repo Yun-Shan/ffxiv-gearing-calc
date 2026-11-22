@@ -1,0 +1,1097 @@
+{
+  "schemaVersion": 1,
+  "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+  "baselineCommit": "bbc4552e6e6500a6d826538354963a676b750b6e",
+  "cases": {
+    "pld-unsynced-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "gcdChoices": [
+          2.47
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3180688717536946571640",
+        "denominator": "247"
+      },
+      "source": "frozen-baseline-exhaustive-food-partitions"
+    },
+    "war-unsynced-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "gcdChoices": [
+          2.47
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3222558429811976932560",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "pld-unsynced-slowest-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "gcdChoices": [
+          2.5
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3209258626655413201632",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "brd-unsynced-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BRD",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "gcdChoices": [
+          2.32
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3872625243601920000000",
+        "denominator": "232"
+      },
+      "source": "frozen-baseline"
+    },
+    "war-unsynced-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "gcdChoices": [
+          2.5
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3021374998460221228800",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3696,
+      "source": "frozen-baseline"
+    },
+    "whm-sync785-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WHM",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "gcdChoices": [
+          2.43
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3795727300871850816000",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "vpr-sync735-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "VPR",
+        "minItemLevel": 715,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 735
+        },
+        "gcdChoices": [
+          2.08
+        ]
+      },
+      "exactObjective": {
+        "numerator": "2739459864728171520000",
+        "denominator": "208"
+      },
+      "source": "frozen-baseline"
+    },
+    "sam-unsynced-wide-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "SAM",
+        "minItemLevel": 750,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "gcdChoices": [
+          2.14
+        ]
+      },
+      "exactObjective": {
+        "numerator": "4070857992970977504000",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "war-unsynced-catalog-gcd": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "gcdChoices": [
+          2.48
+        ]
+      },
+      "exactObjective": {
+        "numerator": "3236483565681991704576",
+        "denominator": "248"
+      },
+      "source": "single-gcd-optimizer-with-variable-weapon-bound"
+    },
+    "blm-unsynced-relic-era": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BLM",
+        "minItemLevel": 500,
+        "maxItemLevel": 535,
+        "objective": "damage",
+        "gcdChoices": [
+          2.45
+        ]
+      },
+      "exactObjective": {
+        "numerator": "753058087713360000000",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "blm-level80-resistance": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "BLM",
+        "minItemLevel": 500,
+        "maxItemLevel": 535,
+        "objective": "damage",
+        "sync": {
+          "kind": "jobLevel",
+          "value": 80
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "forcedGear": {
+          "weapon": 33471
+        }
+      },
+      "exactObjective": {
+        "numerator": "742602317468760000000",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "rdm-level90-manderville": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "RDM",
+        "minItemLevel": 600,
+        "maxItemLevel": 665,
+        "objective": "damage",
+        "sync": {
+          "kind": "jobLevel",
+          "value": 90
+        },
+        "gcdChoices": [
+          2.42
+        ]
+      },
+      "exactObjective": {
+        "numerator": "1620138029400000000000",
+        "denominator": "1"
+      },
+      "source": "frozen-baseline"
+    },
+    "archive-product-p10": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 580,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 605
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "objective": "damage",
+        "toughnessMinPercent": 10,
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "856874045085108019200",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-optimizer-with-initial-bound"
+    },
+    "archive-product-p15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 580,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 605
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "objective": "damage",
+        "toughnessMinPercent": 15,
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "853209123344158283325",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-optimizer-with-initial-bound"
+    },
+    "archive-product-w15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 350,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "objective": "damage",
+        "toughnessMinPercent": 15,
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "323884377248616898560",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-optimizer-before-initial-bound"
+    },
+    "archive-product-w10": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 350,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "objective": "damage",
+        "toughnessMinPercent": 10,
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "326430395280000000000",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-optimizer-before-initial-bound"
+    },
+    "archive-product-n20": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "WAR",
+        "minItemLevel": 350,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.5
+        ],
+        "objective": "damage",
+        "toughnessMinPercent": 20,
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "321719768437317304320",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-optimizer-before-initial-bound"
+    },
+    "pld-sync130-wide-tenacity20": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 100,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 130
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 20
+      },
+      "exactObjective": {
+        "numerator": "108474301316742108800",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-low-sync-probe"
+    },
+    "war-sync275-wide-tenacity20": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 240,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 275
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 20
+      },
+      "exactObjective": {
+        "numerator": "219718199269148580000",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-low-sync-probe"
+    },
+    "war-sync345-melded-tenacity15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 320,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "291495007595911719600",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-low-sync-probe"
+    },
+    "war-sync345-wide-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 350,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "289739073312000000000",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "war-sync375-medium-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 415,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 350,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "314382895655983372800",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "pld-sync375-medium-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 350,
+        "maxItemLevel": 415,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "308695231432425600000",
+        "denominator": "1"
+      },
+      "source": "09b8770-exhaustive-food-frozen-optimization-and-cutoff-certificates"
+    },
+    "pld-sync375-medium-tenacity-fixed-food": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 49240,
+        "jobId": "PLD",
+        "minItemLevel": 350,
+        "maxItemLevel": 415,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.48
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "308695231432425600000",
+        "denominator": "1"
+      },
+      "source": "09b8770-frozen-fixed-food-optimal"
+    },
+    "drk-375-320-415-p14-5": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "DRK",
+        "minItemLevel": 320,
+        "maxItemLevel": 415,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.46
+        ],
+        "toughnessMinPercent": 14.5
+      },
+      "exactObjective": {
+        "numerator": "312000295301803468800",
+        "denominator": "246"
+      },
+      "source": "09b8770-frozen-serial-search"
+    },
+    "gnb-405-350-480-ten1050": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "GNB",
+        "minItemLevel": 350,
+        "maxItemLevel": 480,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "sync": {
+          "kind": "itemLevel",
+          "value": 405
+        },
+        "gcdChoices": [
+          2.47
+        ],
+        "minTenacity": 1050
+      },
+      "exactObjective": {
+        "numerator": "342683659256679817076",
+        "denominator": "1"
+      },
+      "source": "09b8770-frozen-serial-search"
+    },
+    "war-sync475-wide-integer-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 450,
+        "gcdChoices": [
+          2.47
+        ],
+        "minTenacity": 900,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 475
+        }
+      },
+      "exactObjective": {
+        "numerator": "422254010055398400000",
+        "denominator": "247"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "war-sync530-wide-integer-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 450,
+        "gcdChoices": [
+          2.47
+        ],
+        "minTenacity": 900,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 530
+        }
+      },
+      "exactObjective": {
+        "numerator": "515939517884230182400",
+        "denominator": "247"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "pld-sync605-fixed-food-integer-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 49248,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 580,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 605
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1825
+      },
+      "exactObjective": {
+        "numerator": "853209123344158283325",
+        "denominator": "245"
+      },
+      "source": "archive-product-p15-equivalent-constraints"
+    },
+    "gnb-625-580-655-ten1750": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "GNB",
+        "minItemLevel": 580,
+        "maxItemLevel": 655,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "sync": {
+          "kind": "itemLevel",
+          "value": 625
+        },
+        "gcdChoices": [
+          2.44
+        ],
+        "minTenacity": 1750
+      },
+      "exactObjective": {
+        "numerator": "963221116968069361920",
+        "denominator": "1"
+      },
+      "source": "fixed-food-integer-enumeration-and-validated-witness"
+    },
+    "pld-sync635-wide-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 580,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 635
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "1039316411858514197760",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-cross-food-seed-probe"
+    },
+    "pld-sync660-wide-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 580,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 660
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "1243429303005090816000",
+        "denominator": "1"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "war-sync765-wide-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 715,
+        "gcdChoices": [
+          2.47
+        ],
+        "sync": {
+          "kind": "itemLevel",
+          "value": 765
+        }
+      },
+      "exactObjective": {
+        "numerator": "2542961838914410815000",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3543,
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "war-sync785-wide-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 715,
+        "gcdChoices": [
+          2.47
+        ],
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        }
+      },
+      "exactObjective": {
+        "numerator": "2865556392300480186000",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3654,
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "gnb-sync785-medium-integer-tenacity": {
+      "config": {
+        "clanIndex": 9,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 740,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1800
+      },
+      "exactObjective": {
+        "numerator": "2942135780407404134400",
+        "denominator": "245"
+      },
+      "source": "fixed-gcd-work-budget-probe"
+    },
+    "gnb-420-350-795-245-ten1000": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 350,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 420
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1000
+      },
+      "exactObjective": {
+        "numerator": "336491911614237603840",
+        "denominator": "245"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "drk-510-420-795-245-ten1235": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 420,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 510
+        },
+        "gcdChoices": [
+          2.45
+        ],
+        "minTenacity": 1235
+      },
+      "exactObjective": {
+        "numerator": "491300905209175035000",
+        "denominator": "245"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "pld-345-320-795-246-p15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 320,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "gcdChoices": [
+          2.46
+        ],
+        "toughnessMinPercent": 15
+      },
+      "exactObjective": {
+        "numerator": "285476412657300134400",
+        "denominator": "1"
+      },
+      "source": "frozen-09b8770-exhaustive-food-partitions"
+    },
+    "pld-680-540-795-244-ten2100": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 540,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 680
+        },
+        "gcdChoices": [
+          2.44
+        ],
+        "minTenacity": 2100
+      },
+      "exactObjective": {
+        "numerator": "1431940171479923465568",
+        "denominator": "1"
+      },
+      "source": "frozen-09b8770-independent-priced-branch-enumeration"
+    },
+    "repair-mch-655-540-795-235": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "excludedGearIds": [],
+        "excludedSources": [],
+        "forcedGear": {},
+        "jobId": "MCH",
+        "minItemLevel": 540,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 655
+        },
+        "gcdChoices": [
+          2.35
+        ]
+      },
+      "exactObjective": {
+        "numerator": "1508205144878163072000",
+        "denominator": "235"
+      },
+      "source": "frozen-09b8770-complete-domain"
+    },
+    "pld-585-505-795-242-ten1490": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 505,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 585
+        },
+        "gcdChoices": [
+          2.42
+        ],
+        "minTenacity": 1490
+      },
+      "exactObjective": {
+        "numerator": "755942463364600948800",
+        "denominator": "242"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration"
+    },
+    "drk-555-480-795-243-ten1320": {
+      "config": {
+        "jobId": "DRK",
+        "minItemLevel": 480,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 555
+        },
+        "gcdChoices": [
+          2.43
+        ],
+        "minTenacity": 1320
+      },
+      "exactObjective": {
+        "numerator": "615493651993405836000",
+        "denominator": "243"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration"
+    },
+    "pld-645-570-775-247-ten1780": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 570,
+        "maxItemLevel": 775,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 645
+        },
+        "gcdChoices": [
+          2.47
+        ],
+        "minTenacity": 1780
+      },
+      "exactObjective": {
+        "numerator": "1151877798827193084416",
+        "denominator": "1"
+      },
+      "source": "frozen-9bed4b0-independent-food-and-critical-factor-enumeration",
+      "sourceEvidence": {
+        "record": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.certificate-96-1-6.json",
+        "recordSha256": "a83c644a19282041b0ebc6eed99db9a62bd3e300845cdd3817959978d9b61ca5",
+        "witnessLogSha256": "cb470c77943a2135350957c290aa79d649c9f0d44424285ac105e3c9018c6f60",
+        "enumeratedWitnesses": ".tmp/round3-pressure/fixed/pld645-fixed-certificate/pld645-fixed-247.enumerated-witnesses.json",
+        "enumeratedWitnessesSha256": "edf7e963d73a4a2fcf50cdf20abd6ec2f0643dfbe07a8a2a3299ae8526ef7e44",
+        "originalRun": {
+          "record": ".tmp/round3-pressure/after585-holdout/source/.tmp/single-pressure-bench/runs/20261121T225140705Z/suite.json",
+          "recordSha256": "f83cbfeac0dcba19eedd160a20f15623a9948f03c48a8fdd9bed2b5773fe180b",
+          "caseId": "pld645-pair-fixed-247",
+          "timedOut": true,
+          "watchdogMs": 180000
+        },
+        "certificateCaseId": "pld645-fixed-247"
+      }
+    }
+  }
+}

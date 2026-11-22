@@ -116,7 +116,7 @@ function fixture(count = 2) {
 }
 
 // The gate intentionally depends on seven mathematical support policies.
-// The other eleven retain their own candidate, representation, hint and reuse
+// The remaining strategies retain their own candidate, representation, hint and reuse
 // policies. In particular equalityQuotient off must not disable this projector.
 const expectedDependency: Record<SearchStrategyId, boolean> = {
   candidateDominance: false,
@@ -124,6 +124,8 @@ const expectedDependency: Record<SearchStrategyId, boolean> = {
   speedFoodProjection: true,
   foodProductBound: false,
   candidateUpperBound: false,
+  singleJobCandidateProjection: false,
+  singleJobIntegerEnumeration: false,
   resourceSupports: true,
   conditionalResourceSupports: true,
   resourceBudgetCandidateBounds: false,
@@ -154,8 +156,7 @@ afterEach(() => {
 });
 
 describe("shared physical-domain strategy selection", () => {
-  test("the explicit policy table covers exactly the eighteen public strategies", () => {
-    expect(SEARCH_STRATEGY_IDS).toHaveLength(18);
+  test("the explicit policy table covers all public strategies", () => {
     expect(Object.keys(expectedDependency).sort()).toEqual(
       [...SEARCH_STRATEGY_IDS].sort(),
     );

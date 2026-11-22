@@ -118,7 +118,7 @@ function FeedbackContent({ children }: { children: ReactNode }) {
           <Dialog.Popup className={`${styles.dialog} ${styles.advancedDialog}`} finalFocus={advancedTrigger}>
             <Dialog.Title className={styles.dialogTitle}>高级设置</Dialog.Title>
             <Dialog.Description className={styles.advancedDescription}>
-              配置全局搜索优化策略，单职业与联合搜索共用。
+              配置全局搜索优化策略，对下一次搜索生效。
             </Dialog.Description>
             <div className={styles.advancedContent}>
               <StrategySettings />

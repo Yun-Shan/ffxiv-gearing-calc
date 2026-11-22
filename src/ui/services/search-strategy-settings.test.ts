@@ -30,6 +30,27 @@ describe("global search strategy settings", () => {
     expect(getSearchStrategySettings()).not.toHaveProperty("objective");
   });
 
+  it("defaults new strategies independently of existing preferences and persists each change", () => {
+    const previous = JSON.stringify({ version: 1, strategies: { factorReachability: "off", equalityQuotient: "on" } });
+    localStorage.setItem(storageKey, previous);
+    const initial = getSearchStrategySettings();
+    expect(initial).toEqual({ ...expectedDefaults, factorReachability: "off", equalityQuotient: "on" });
+    expect(initial.singleJobCandidateProjection).toBe("auto");
+    expect(initial.singleJobIntegerEnumeration).toBe("auto");
+    expect(getSearchStrategySettings()).toBe(initial);
+    expect(localStorage.getItem(storageKey)).toBe(previous);
+
+    setSearchStrategy("singleJobCandidateProjection", "on");
+    const next = { ...expectedDefaults, factorReachability: "off", equalityQuotient: "on", singleJobCandidateProjection: "on" };
+    expect(getSearchStrategySettings()).toEqual(next);
+    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual({ version: 1, strategies: next });
+
+    setSearchStrategy("singleJobIntegerEnumeration", "off");
+    const independent = { ...next, singleJobIntegerEnumeration: "off" };
+    expect(getSearchStrategySettings()).toEqual(independent);
+    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual({ version: 1, strategies: independent });
+  });
+
   it("notifies settings subscribers and resets only these settings to auto", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeSearchStrategySettings(listener);

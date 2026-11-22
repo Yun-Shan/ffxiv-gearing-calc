@@ -230,3 +230,14 @@ test.each(["cancelled", "overall deadline"])("caller %s exceptions propagate unc
   expect(() => prepareStrictImprovementCover(options)).toThrow(error);
   expect(checks).toBe(2);
 });
+
+test("work-limited cover uses its enumeration cap across clock speeds", () => {
+  const options = fixture();
+  options.workOnly = true;
+  options.limits = { localMs: 1 };
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now += 1_000_000);
+  expect(prepareStrictImprovementCover(options)).toMatchObject({ status: "covered", targetCount: 5 });
+  options.limits.maxWork = 1;
+  expect(prepareStrictImprovementCover(options).status).toBe("skipped");
+});

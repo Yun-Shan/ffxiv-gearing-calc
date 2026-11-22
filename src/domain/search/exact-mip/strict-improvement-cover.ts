@@ -26,6 +26,7 @@ type CoverOptions = {
   /** Proven optimum of the preceding original surrogate maximization. */
   qMaximum: number;
   checkActive: () => void;
+  workOnly?: boolean;
   limits?: Partial<CoverLimits>;
 };
 export type StrictImprovementCover =
@@ -66,7 +67,7 @@ export function prepareStrictImprovementCover(options: CoverOptions): StrictImpr
     // The caller owns cancellation and the overall deadline. Never turn its
     // exception into an optional-strategy fallback.
     try { options.checkActive(); } catch (error) { callerFailed = true; throw error; }
-    need(performance.now() - startedAt < limits.localMs, "local time budget");
+    if (!options.workOnly) need(performance.now() - startedAt < limits.localMs, "local time budget");
     need(work <= limits.maxWork, "work budget");
   };
   const tick = () => { if ((++work & 1023) === 0) check(); };

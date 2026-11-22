@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { Stat } from "../../types.ts";
 import type { EquipInfo } from "../types.ts";
 import type { ExactMipOptions } from "./types.ts";
-import { createDamageGcdVectorEvaluator, createIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, createIntegerDamageFactorEvaluator, equippedSpeedRangeForGcd } from "../equipped-effects.ts";
 import { markCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { getAttributeVector } from "./attributes.ts";
 import { exactProduct } from "./factor-model.ts";
@@ -10,6 +10,7 @@ import { findBestLoadoutExactMip } from "./single-search.ts";
 import * as coverModule from "./strict-improvement-cover.ts";
 import * as signatureBand from "../signature-band.ts";
 import * as highs from "../core/highs-solver.ts";
+import * as fixedGcdBound from "./single-gcd-signature-bound.ts";
 
 const ids = [-1, 1, 2, 3, 4, 5];
 const indexes = new Map<Stat, number>([
@@ -24,7 +25,10 @@ function fixture(): ExactMipOptions {
     job: "RDM", jobLevel: 100, clanIndex: 0, objective: "damage", attributeIds: ids,
     statIndexes: indexes, slots: [[equipment(1, 0), equipment(2, 100)]], foods: [],
     speedAttributeId: 5, maxSearchMs: 10_000,
-    strategies: { resourceSupports: "off", candidateUpperBound: "off", resourceBudgetCandidateBounds: "off" },
+    strategies: {
+      resourceSupports: "off", candidateUpperBound: "off", resourceBudgetCandidateBounds: "off",
+      singleJobCandidateProjection: "off", singleJobIntegerEnumeration: "off",
+    },
     evaluationFunction: createDamageGcdVectorEvaluator("RDM", 100, indexes),
   } satisfies ExactMipOptions);
 }
@@ -34,6 +38,28 @@ function product(options: ExactMipOptions, selection: readonly EquipInfo[]) {
   )!);
 }
 afterEach(() => vi.restoreAllMocks());
+
+test.each([
+  { standalone: true, choices: [2.50], mode: "on", enabled: true },
+  { standalone: true, choices: [2.50], mode: "off", enabled: false },
+  { standalone: false, choices: [2.50], mode: "on", enabled: false },
+  { standalone: true, choices: [2.50, 2.49], mode: "on", enabled: false },
+] as const)("standalone=$standalone with choices=$choices and factor reachability=$mode uses only the applicable fixed-GCD proof", async ({ standalone, choices, mode, enabled }) => {
+  const options = fixture();
+  options.constraints = { gcdChoices: choices };
+  options.strategies = { ...options.strategies, factorReachability: mode };
+  options.objective = "dps";
+  options.gcdToSpeedRange = (gcd) => equippedSpeedRangeForGcd("RDM", 100, gcd, 0);
+  const bound = vi.spyOn(fixedGcdBound, "prepareSingleGcdSignatureBound");
+  vi.spyOn(signatureBand, "hasStrictlyBetterFactorCombination").mockReturnValueOnce(true);
+  const result = (await findBestLoadoutExactMip(options, standalone))!;
+  expect(bound.mock.calls.length).toBe(Number(enabled));
+  expect(product(options, result.selection)).toBe(product(options, [options.slots[0]![0]!]));
+  if (enabled) {
+    expect(result.statistics.singleGcdBandClassesRemoved).toBeGreaterThan(0);
+    expect(result.statistics.signatureBandProof).toBe(true);
+  }
+});
 
 test("real generated classes, original rows and native feasible solutions continue through an empty cover", async () => {
   // Exercise the native band even when the existing optional BigInt shortcut
@@ -119,4 +145,19 @@ test("cancellation during cover preparation propagates before submitting a nativ
   const solve = vi.spyOn(highs, "solveIntegerModel");
   await expect(findBestLoadoutExactMip(options)).rejects.toThrow();
   expect(solve.mock.calls.map(([request]) => request.name)).toEqual(["exact_damage_initial"]);
+});
+
+test("the standalone fixed-tier signature check sees cancellation during enumeration", async () => {
+  const options = fixture();
+  options.constraints = { gcdChoices: [2.50] };
+  options.gcdToSpeedRange = gcd => equippedSpeedRangeForGcd("RDM", 100, gcd, 0);
+  let cancelled = false;
+  options.isCancelled = () => cancelled;
+  const band = vi.spyOn(signatureBand, "hasStrictlyBetterFactorCombination").mockImplementation(request => {
+    cancelled = true;
+    expect(request.deadline?.()).toBe(true);
+    return true;
+  });
+  await expect(findBestLoadoutExactMip(options, true)).rejects.toMatchObject({ name: "AbortError" });
+  expect(band).toHaveBeenCalledOnce();
 });

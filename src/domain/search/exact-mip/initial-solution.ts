@@ -1,5 +1,6 @@
 import type { EquipInfo } from "../types.ts";
 import type { FoodInfo } from "../types.ts";
+import type { CustomizableStat } from "../../types.ts";
 import type { ExactMipOptions } from "./types.ts";
 import type { buildLinearAttributeModel } from "./attribute-model.ts";
 import { getAttributeVector } from "./attributes.ts";
@@ -12,6 +13,8 @@ export type GreedyMipStart = {
   hint: Map<string, number>;
   selection: EquipInfo[];
   food: FoodInfo | undefined;
+  /** Allocation amounts by selection slot and stat, independent of model column names. */
+  resistanceAllocations?: ReadonlyMap<number, ReadonlyMap<CustomizableStat, number>>;
 };
 
 export function sparseMipStart(
@@ -49,8 +52,15 @@ export function sparseMipStart(
 }
 
 export function greedyMipStart(options: ExactMipOptions,
-  model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>, useDps: boolean, deadline: number,
+  model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>, useDps: boolean,
+  limit: number | { maxEvaluations: number },
   isCancelled: () => boolean): GreedyMipStart | undefined {
+  const maxEvaluations = typeof limit === "number" ? undefined : limit.maxEvaluations;
+  if (typeof limit !== "number" &&
+    (!Number.isSafeInteger(limit.maxEvaluations) || limit.maxEvaluations < 1 || isCancelled())) return undefined;
+  const deadlineReached = () => typeof limit === "number" && performance.now() >= limit;
+  let evaluations = 0;
+  const evaluationLimitReached = () => maxEvaluations !== undefined && evaluations >= maxEvaluations;
   const selection = options.slots.map((slot) => slot[0]!);
   let chosenFood = options.foods[0];
   const speedIndex = options.speedAttributeId === undefined ? undefined : model.idToIndex.get(options.speedAttributeId);
@@ -65,6 +75,7 @@ export function greedyMipStart(options: ExactMipOptions,
     if (ringSlotIndex === 0 || ringSlotIndex === 1) ringSlotIndexes.set(ringSlotIndex, index);
   });
   const evaluate = () => {
+    evaluations++;
     const attributes = getAttributeVector(selection, chosenFood, options.attributeIds, options.equipmentAttributeExtractor, options.statIndexes);
     const evaluation = options.evaluationFunction(attributes);
     if (evaluation === undefined || !Number.isFinite(evaluation.damage) || !Number.isFinite(evaluation.gcd) || evaluation.gcd <= 0) return undefined;
@@ -132,23 +143,23 @@ export function greedyMipStart(options: ExactMipOptions,
     return hint === undefined ? undefined : { hint, selection, food: bestFeasible.food };
   };
   rememberFeasible(current);
-  let checks = 0;
   // 这段有界坐标搜索只为 MIP 提供提示，绝不作为答案或上界；
   // 每个最终结果仍须经过完整证明。
   for (let pass = 0; pass < 6; pass++) {
     if (isCancelled()) return undefined;
-    if (performance.now() >= deadline) return createStart();
+    if (deadlineReached() || evaluationLimitReached()) return createStart();
     let changed = false;
     for (let slot = 0; slot < selection.length; slot++) {
       const previous = selection[slot]!;
       let winner = previous;
       for (const candidate of options.slots[slot]!) {
-        if ((++checks & 63) === 0) {
+        if (evaluationLimitReached()) return isCancelled() ? undefined : createStart();
+        if ((evaluations & 63) === 0) {
           if (isCancelled()) {
             selection[slot] = winner;
             return undefined;
           }
-          if (performance.now() >= deadline) {
+          if (deadlineReached()) {
             selection[slot] = winner;
             return createStart();
           }
@@ -164,12 +175,13 @@ export function greedyMipStart(options: ExactMipOptions,
     const previousFood = chosenFood;
     let winningFood = previousFood;
     for (const food of options.foods) {
-      if ((++checks & 63) === 0) {
+      if (evaluationLimitReached()) return isCancelled() ? undefined : createStart();
+      if ((evaluations & 63) === 0) {
         if (isCancelled()) {
           chosenFood = winningFood;
           return undefined;
         }
-        if (performance.now() >= deadline) {
+        if (deadlineReached()) {
           chosenFood = winningFood;
           return createStart();
         }
@@ -183,7 +195,7 @@ export function greedyMipStart(options: ExactMipOptions,
     changed ||= chosenFood !== previousFood;
     if (!changed) break;
   }
-  return createStart();
+  return typeof limit !== "number" && isCancelled() ? undefined : createStart();
 }
 
 export function completeFeasibleMipStart(
@@ -203,18 +215,30 @@ export function completeFeasibleMipStart(
 
     const values = new Map<string, number>(model.bounds.map(({ name }) => [name, 0]));
     const rawAttributes = new Array<number>(model.rawVariables.length).fill(0);
+    const selectedCandidates: number[] = [];
     for (let slotIndex = 0; slotIndex < options.slots.length; slotIndex++) {
       const candidateIndex = options.slots[slotIndex]!.indexOf(greedyStart.selection[slotIndex]!);
       if (candidateIndex < 0 || model.slotVariables[slotIndex]?.[candidateIndex] === undefined) {
         return reject();
       }
       values.set(model.slotVariables[slotIndex]![candidateIndex]!, 1);
+      selectedCandidates.push(candidateIndex);
       const equipmentAttributes = model.fixedEquipmentAttributes[slotIndex]?.[candidateIndex];
       if (equipmentAttributes === undefined || equipmentAttributes.length !== rawAttributes.length) {
         return reject();
       }
       for (let attribute = 0; attribute < rawAttributes.length; attribute++) {
         rawAttributes[attribute] += equipmentAttributes[attribute]!;
+      }
+    }
+    for (const [slot, amounts] of greedyStart.resistanceAllocations ?? []) {
+      if (!Number.isSafeInteger(slot) || selectedCandidates[slot] === undefined) return reject();
+      for (const [stat, amount] of amounts) {
+        const allocation = model.resistanceAllocationVariables.find(entry => entry.slotIndex === slot &&
+          entry.candidateIndex === selectedCandidates[slot] && entry.stat === stat);
+        if (!allocation || !Number.isSafeInteger(amount) || amount < 0 || amount > allocation.maxValue) return reject();
+        values.set(allocation.variable, amount);
+        rawAttributes[allocation.attributeIndex] += amount;
       }
     }
 

@@ -38,7 +38,7 @@ export function prepareMateriaFamilies(options: ExactMipOptions, limits: Limits 
   const check = () => {
     throwIfCancelled(options.isCancelled);
     if (++points > (limits.maxPoints ?? 200_000)) throw new Abandon("work-budget");
-    if (performance.now() - started >= (limits.maxMs ?? 100)) throw new Abandon("time-budget");
+    if (limits.maxMs !== Infinity && performance.now() - started >= (limits.maxMs ?? 100)) throw new Abandon("time-budget");
   };
   try {
     check();

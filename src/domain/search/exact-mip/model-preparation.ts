@@ -138,6 +138,7 @@ export async function prepareExactMipModel(
   options: ExactMipOptions,
   addPrimaryResourceSupports = false,
   prebuiltModel?: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
+  certifiedFactorValues?: ReadonlyMap<string, ReadonlySet<number>>,
 ) {
   throwIfCancelled(options.isCancelled);
   const resourceSupportsEnabled = strategyEnabled(options.strategies, "resourceSupports");
@@ -279,6 +280,14 @@ export async function prepareExactMipModel(
     }
   }
   groups.unshift(weaponGroup);
+  if (certifiedFactorValues !== undefined) {
+    for (const group of groups) {
+      const values = certifiedFactorValues.get(group.name);
+      if (!values) return undefined;
+      group.classes = group.classes.filter(entry => values.has(entry.value));
+      if (!group.classes.length) return undefined;
+    }
+  }
 
   const groupedByAttribute = [
     [groups[0]!, undefined, 0] as const,

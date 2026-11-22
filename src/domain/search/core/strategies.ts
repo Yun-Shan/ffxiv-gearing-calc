@@ -5,6 +5,8 @@ export const SEARCH_STRATEGY_IDS = [
   "speedFoodProjection",
   "foodProductBound",
   "candidateUpperBound",
+  "singleJobCandidateProjection",
+  "singleJobIntegerEnumeration",
   "resourceSupports",
   "conditionalResourceSupports",
   "resourceBudgetCandidateBounds",

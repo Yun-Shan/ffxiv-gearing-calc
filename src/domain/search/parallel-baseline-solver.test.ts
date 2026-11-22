@@ -46,6 +46,7 @@ test("worker restores item levels around the resource-prior boundary", async () 
   const solver = vi.mocked(findBestLoadoutExactMip);
   solver.mockClear();
   await solveSerializedBaseline(structuredClone(serializedTask()), {});
+  assert.notEqual(solver.mock.calls[0]![1], true);
   const options = solver.mock.calls[0]![0];
   assert.deepEqual(options.slots.map((slot) => slot.map((item) => item.itemLevel)),
     [[770, 775], [795]]);

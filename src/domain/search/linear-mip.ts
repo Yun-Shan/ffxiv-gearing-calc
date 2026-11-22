@@ -78,6 +78,8 @@ export type LinearMipRequest = {
   /** Object policy also supports a safe integer percentage in [0,100], defaulting to zero. */
   equalityQuotient?: boolean | { maxRowDensityGrowth: number; minVariableReductionPercent?: number };
   materiaFamilies?: readonly MateriaModelFamily[];
+  /** Use structural work limits for optional model preparation on this request. */
+  workLimitedPreparation?: true;
   isCancelled?: () => boolean;
   onMateriaFamilyProjection?: (statistics: MateriaFamilyProjectionStatistics) => void;
   timeLimitMs?: number;
