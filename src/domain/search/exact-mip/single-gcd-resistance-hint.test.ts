@@ -127,6 +127,59 @@ test.each([{ gcdChoices: undefined }, { gcdChoices: [2.49, 2.5] }])(
     expect(start.resistanceAllocations?.size).toBe(2);
   });
 
+function disconnectedFixture(
+  objective: ExactMipOptions["objective"],
+  offhands = [gear(2, { STR: 100, SKS: 2 })],
+  foods = [plain, bonus],
+) {
+  const weapon = { ...gear(1, { PDMG: 140, STR: 1000, SKS: 16, DET: 19, TEN: 40 }), resistanceWeaponAdjust: {
+    stats: ["SKS"] satisfies CustomizableStat[], maxEachStat: 4, maxTotalStats: 4,
+  } };
+  return fixture([[weapon], offhands], {
+    objective, foods,
+    constraints: { gcdChoices: [2.5, 2.49, 2.48], toughMin: 40 },
+    gcdToSpeedRange: gcd => {
+      const value = gcd === 2.5 ? 18 : gcd === 2.49 ? 22 : 110;
+      return { min: value, max: value };
+    },
+  });
+}
+
+test.each([
+  { objective: "damage", speedAllocation: 0, expectedGcd: 250 },
+  { objective: "dps", speedAllocation: 4, expectedGcd: 249 },
+] as const)(
+  "finds a verified $objective start in disconnected ranges when the fastest is unreachable",
+  async ({ objective, speedAllocation, expectedGcd }) => {
+    const { options, prepared, model, complete, verify } = await disconnectedFixture(objective);
+    expect(model.rawMaximums[prepared.speedAttribute]).toBe(22);
+    const start = improveResistanceSingleGcdHint(options, prepared, undefined, () => {}, verify, true)!;
+    expect(verify(start)).toEqual(expect.any(Number));
+    expect(start.resistanceAllocations?.get(0)?.get("SKS") ?? 0).toBe(speedAllocation);
+    const values = complete(start);
+    const attributes = model.finalVariables.map(variable => values.get(variable)!);
+    expect(prepared.factorEvaluator(attributes)?.gcdCentiseconds).toBe(expectedGcd);
+  },
+);
+
+test("uses the speed union when the estimated split scans exceed the shared budget", async () => {
+  // 3,473 choices, 24 foods, 3 ranges, 16 starts and 9 sweeps exceed 36 million scans.
+  const offhands = Array.from({ length: 3_472 }, (_, index) => gear(index + 2, { STR: 100, SKS: 2 }));
+  const foods = Array.from({ length: 24 }, (_, index) => ({ ...plain, itemId: 20 + index, key: String(index) }));
+  const { options, prepared, model, complete, verify } = await disconnectedFixture("dps", offhands, foods);
+  let firstVerified: GreedyMipStart | undefined;
+  const stop = new Error("first verified seed recorded");
+  expect(() => improveResistanceSingleGcdHint(options, prepared, undefined, () => {
+    if (firstVerified) throw stop;
+  }, candidate => {
+    const q = verify(candidate);
+    if (q !== undefined) firstVerified ??= candidate;
+    return q;
+  }, true)).toThrow(stop);
+  const values = complete(firstVerified!);
+  expect(values.get(model.finalVariables[prepared.speedAttribute]!)).toBe(18);
+});
+
 test("rejects allocation payloads that exceed type, slot, per-stat or combined limits", async () => {
   const { sparse, complete } = await fixture([[sword], [shield]]);
   const sparseStart = sparse([sword, shield], plain);

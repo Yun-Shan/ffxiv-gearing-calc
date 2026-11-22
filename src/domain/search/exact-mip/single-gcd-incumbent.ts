@@ -1,13 +1,13 @@
 import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { emitProfileEvent } from "../core/diagnostics.ts";
 import { strategyEnabled } from "../strategies.ts";
-import { completeFeasibleMipStart, greedyMipStart, type GreedyMipStart } from "./initial-solution.ts";
-import type { prepareExactMipModel } from "./model-preparation.ts";
+import { completeFeasibleMipStart, greedyMipStart, sparseMipStart, type GreedyMipStart } from "./initial-solution.ts";
+import { prepareExactMipModel } from "./model-preparation.ts";
 import { prepareSingleGcdIncumbentBound } from "./single-gcd-signature-bound.ts";
 import { improveBroadSingleGcdHint, improveSingleGcdHint, improveReducedSingleGcdHint } from "./single-gcd-hint.ts";
 import { improveRestartedSingleGcdHint } from "./single-gcd-restart.ts";
 import { improveResistanceSingleGcdHint } from "./single-gcd-resistance-hint.ts";
-import { projectSingleGcdPrices } from "./single-gcd-price-projection.ts";
+import { DETAILED_PRICE_CANDIDATES, projectSingleGcdPrices, supportsSingleGcdPricing } from "./single-gcd-price-projection.ts";
 import type { ExactMipOptions } from "./types.ts";
 import { pruneCoveredAllocations } from "./allocation-dominance.ts";
 import { bindAllocationPriceRows } from "./allocation-price-bounds.ts";
@@ -60,7 +60,7 @@ export function projectSingleGcdIncumbent(
   if (!strategyEnabled(options.strategies, "singleJobCandidateProjection", count >= 256)) return;
   // Six coordinate sweeps are bounded on smaller domains. Wide domains can
   // still use the full support bound with an already available physical seed.
-  const searchSeed = count <= 16_000;
+  const searchSeed = count <= DETAILED_PRICE_CANDIDATES;
   const maxEvaluations = 1 + 6 * (count + options.foods.length);
   const start = searchSeed ? greedyMipStart(options, model, prepared.useDps, { maxEvaluations }, () => {
     checkActive();
@@ -118,6 +118,46 @@ export function projectSingleGcdIncumbent(
   return { options: inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots, foods }), start: seed, factorValues };
 }
 
+function remapSeed(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart) {
+  const hint = sparseMipStart(options.slots, options.foods, prepared.model.slotVariables, prepared.model.foodVariables,
+    seed.selection, seed.food);
+  return hint && { ...seed, hint };
+}
+
+/** Search a small high-main-stat neighborhood for a witness. Pricing still sees every original option. */
+async function improveWideDomainSeed(
+  options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart, checkActive: () => void, variableGcd: boolean,
+): Promise<GreedyMipStart> {
+  const slots = options.slots.map((slot, i) => {
+    const vectors = prepared.model.fixedEquipmentAttributes[i]!;
+    let highest = -Infinity, second = -Infinity;
+    for (let j = 0; j < slot.length; j++) {
+      if ((j & 255) === 0) checkActive();
+      const value = vectors[j]![prepared.mainAttribute]!;
+      if (value > highest) { second = highest; highest = value; }
+      else if (value < highest && value > second) second = value;
+    }
+    return slot.filter((item, j) => item === seed.selection[i] || vectors[j]![prepared.mainAttribute]! >= second);
+  });
+  if (slots.reduce((total, slot) => total + slot.length, 0) > 2_048) return seed;
+  const sample = inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots });
+  const model = await prepareExactMipModel(sample, prepared.primaryResourceSupportsEnabled);
+  checkActive();
+  if (!model) return seed;
+  let candidate = remapSeed(sample, model, seed);
+  if (!candidate) return seed;
+  candidate = improveRestartedSingleGcdHint(sample, model, candidate, checkActive, true, variableGcd);
+  if (!variableGcd) candidate = improveBroadSingleGcdHint(sample, model, candidate, checkActive);
+  if (model.model.resistanceAllocationVariables.length) {
+    candidate = improveResistanceSingleGcdHint(sample, model, candidate, checkActive,
+      start => verifiedSingleGcdScore(sample, model, start), variableGcd) ?? candidate;
+  }
+  if (candidate.selection === seed.selection && candidate.food === seed.food && candidate.resistanceAllocations === seed.resistanceAllocations) return seed;
+  const full = remapSeed(options, prepared, candidate);
+  return full && (verifiedSingleGcdScore(options, prepared, full) ?? -Infinity) >
+    (verifiedSingleGcdScore(options, prepared, seed) ?? -Infinity) ? full : seed;
+}
+
 /** Price the full allocation domain after validating a physical incumbent on its original rows. */
 export async function projectSingleGcdPricedIncumbent(
   options: ExactMipOptions, prepared: Prepared, existing: GreedyMipStart | undefined, checkActive: () => void,
@@ -132,11 +172,12 @@ export async function projectSingleGcdPricedIncumbent(
   const ringPairs = options.slots.reduce((pairs, slot) => slot[0]?.ringSlotIndex === undefined ? pairs : pairs * slot.length, 1);
   const automatic = count >= 512 &&
     !(!adjustable && hasOtherRange && options.foods.length <= 8 && count <= 8_000 && ringPairs <= 100_000);
-  if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1) || count > 16_000 ||
-      !strategyEnabled(options.strategies, "singleJobCandidateProjection", automatic)) return;
+  if (options.constraints?.maxToughnessMode || (!variableGcd && model.gcdChoiceRanges.length !== 1) ||
+      !strategyEnabled(options.strategies, "singleJobCandidateProjection", automatic) || !supportsSingleGcdPricing(options, prepared, count)) return;
   const verify = (start: GreedyMipStart) => verifiedSingleGcdScore(options, prepared, start);
   let seed = existing ?? greedyMipStart(options, model, prepared.useDps, { maxEvaluations: 50_000 },
     () => { checkActive(); return false; });
+  if (seed && count > DETAILED_PRICE_CANDIDATES) seed = await improveWideDomainSeed(options, prepared, seed, checkActive, variableGcd);
   if (seed) {
     const ordinary = improveRestartedSingleGcdHint(options, prepared, seed, checkActive, forced, variableGcd);
     if (ordinary !== seed && (verify(ordinary) ?? -Infinity) > (verify(seed) ?? -Infinity)) seed = ordinary;

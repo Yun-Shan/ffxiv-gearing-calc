@@ -1,4 +1,5 @@
 const paladinPair = { jobId: "PLD", minItemLevel: 750, maxItemLevel: 795, gcdChoices: [2.47, 2.50] };
+const equipmentDefaults = { excludedSources: [], excludedGearIds: [], forcedGear: {} };
 
 const inputs = [
   ["pld-pair-dps", "骑士双档 DPS 对照", { ...paladinPair, objective: "dps" }],
@@ -67,6 +68,30 @@ const inputs = [
   ["gnb710-raw-speed-window", "绝枪战士同步 710、技速范围与坚韧下限", {
     jobId: "GNB", minItemLevel: 595, maxItemLevel: 795, objective: "damage",
     sync: { kind: "itemLevel", value: 710 }, speedMin: 790, speedMax: 1150, minTenacity: 2020,
+  }],
+  ["war-i765-speed-ten2750", "战士同步 765，选装 715–795，技速 528–1049，面板坚韧至少 2750", {
+    ...equipmentDefaults, jobId: "WAR", minItemLevel: 715, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 765 }, speedMin: 528, speedMax: 1049, minTenacity: 2750,
+  }],
+  ["pld-i345-multi-p15", "骑士同步 345，选装 320–795，四个离散 GCD 档位，最低减伤 15%", {
+    ...equipmentDefaults, jobId: "PLD", minItemLevel: 320, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 345 }, gcdChoices: [2.42, 2.44, 2.46, 2.48], toughnessMinPercent: 15,
+  }],
+  ["drk-i790-any-ten2900", "暗黑骑士同步 790，选装 760–790，不限 GCD，面板坚韧至少 2900", {
+    ...equipmentDefaults, jobId: "DRK", minItemLevel: 760, maxItemLevel: 790, objective: "dps",
+    sync: { kind: "itemLevel", value: 790 }, minTenacity: 2900,
+  }],
+  ["brd-i795-speed", "吟游诗人同步 795，选装 765–795，技速 1982–2067", {
+    ...equipmentDefaults, jobId: "BRD", minItemLevel: 765, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 795 }, speedMin: 1982, speedMax: 2067,
+  }],
+  ["gnb705-window", "绝枪战士同步 705，选装 590–795，技速 820–1120，面板坚韧至少 1940，伤害期望", {
+    jobId: "GNB", minItemLevel: 590, maxItemLevel: 795, objective: "damage",
+    sync: { kind: "itemLevel", value: 705 }, speedMin: 820, speedMax: 1120, minTenacity: 1940,
+  }],
+  ["drk-615-window-ten1590", "暗黑骑士同步 615，选装 535–785，技速 640–1070，面板坚韧至少 1590", {
+    ...equipmentDefaults, jobId: "DRK", minItemLevel: 535, maxItemLevel: 785, objective: "dps",
+    sync: { kind: "itemLevel", value: 615 }, speedMin: 640, speedMax: 1070, minTenacity: 1590,
   }],
 ];
 

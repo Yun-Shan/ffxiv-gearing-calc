@@ -1,10 +1,11 @@
 import type { CustomizableStat } from "../../types.ts";
+import type { GcdSpeedRange } from "../search-types.ts";
+import type { FoodInfo } from "../types.ts";
 import { applyFoodParameter } from "./attributes.ts";
 import type { GreedyMipStart } from "./initial-solution.ts";
 import type { prepareExactMipModel } from "./model-preparation.ts";
 import { makeSingleGcdHint } from "./single-gcd-hint.ts";
 import { ascendingSpeedDistance, variableGcdSpeedRanges } from "./single-gcd-speed-ranges.ts";
-import type { GcdSpeedRange } from "../search-types.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
@@ -18,6 +19,7 @@ type Choice = {
 };
 type FoodScores = { guide: Float64Array[]; exact: Float64Array[]; minimum: number[]; maximum: number[] };
 type Layout = { selection: Choice[]; score: number };
+type FoodTrial = { foodIndex: number; scores: FoodScores; layouts: Layout[] };
 type Budget = { scans: number; splits: number };
 
 const HARD_RANGE_PENALTY = 700_000_000;
@@ -30,50 +32,59 @@ const MAX_ALLOCATION_SPLITS = 1_000_000;
 const STARTS_PER_FOOD = 16;
 const EMPTY = [0, 0, 0, 0, 0, 0, 0];
 
-function prepareFoodScores(options: ExactMipOptions, prepared: Prepared, axes: readonly number[],
-  speedRanges: readonly GcdSpeedRange[], checkActive: () => void) {
+function prepareFoodAxis(options: ExactMipOptions, prepared: Prepared, food: FoodInfo, index: number, axis: number,
+  speedRanges: readonly GcdSpeedRange[] | undefined, checkActive: () => void) {
+  checkActive();
   const { model, groups } = prepared;
-  return options.foods.map((food): FoodScores | undefined => {
-    const guide: Float64Array[] = [], exact: Float64Array[] = [];
-    const minimum: number[] = [], maximum: number[] = [];
-    for (const [index, axis] of axes.entries()) {
-      checkActive();
-      const group = groups[index]!;
-      const parameter = food.baseParams.find(param => param.baseParamId === options.attributeIds[axis]);
-      const range = model.ranges.get(axis);
-      const lower = range?.min ?? 0;
-      const upper = range?.max ?? Infinity;
-      const length = model.rawMaximums[axis]! + 1;
-      const heuristic = new Float64Array(length);
-      const legal = new Float64Array(length).fill(-Infinity);
-      let position = 0;
-      const speedDistance = axis === prepared.speedAttribute ? ascendingSpeedDistance(speedRanges) : undefined;
-      let first = Infinity, last = -Infinity;
-      for (let raw = 0; raw < length; raw++) {
-        if ((raw & 4095) === 0) checkActive();
-        const value = parameter ? applyFoodParameter(raw, parameter) : raw;
-        while (position + 1 < group.classes.length && value >= group.classes[position + 1]!.min) position++;
-        const entry = group.classes[position]!;
-        const next = group.classes[position + 1];
-        const violation = Math.max(speedDistance?.(value) ?? 0, lower - value, value - upper);
-        // Reward progress within a factor class to guide moves across a score plateau.
-        const progress = next && value >= entry.min
-          ? 0.65 * (next.q - entry.q) * (value - entry.min) / (next.min - entry.min) : 0;
-        heuristic[raw] = entry.q + progress - violation * HARD_RANGE_PENALTY;
-        if (violation === 0 && value >= entry.min && value <= entry.max) {
-          legal[raw] = entry.q;
-          first = Math.min(first, raw);
-          last = raw;
-        }
-      }
-      if (first === Infinity) return;
-      guide.push(heuristic);
-      exact.push(legal);
-      minimum.push(first);
-      maximum.push(last);
+  const group = groups[index]!;
+  const parameter = food.baseParams.find(param => param.baseParamId === options.attributeIds[axis]);
+  const range = model.ranges.get(axis);
+  const lower = range?.min ?? 0;
+  const upper = range?.max ?? Infinity;
+  const length = model.rawMaximums[axis]! + 1;
+  const guide = new Float64Array(length);
+  const exact = new Float64Array(length).fill(-Infinity);
+  let position = 0;
+  const speedDistance = speedRanges === undefined ? undefined : ascendingSpeedDistance(speedRanges);
+  let minimum = Infinity, maximum = -Infinity;
+  for (let raw = 0; raw < length; raw++) {
+    if ((raw & 4095) === 0) checkActive();
+    const value = parameter ? applyFoodParameter(raw, parameter) : raw;
+    while (position + 1 < group.classes.length && value >= group.classes[position + 1]!.min) position++;
+    const entry = group.classes[position]!;
+    const next = group.classes[position + 1];
+    const violation = Math.max(speedDistance?.(value) ?? 0, lower - value, value - upper);
+    // Reward progress within a factor class to guide moves across a score plateau.
+    const progress = next && value >= entry.min
+      ? 0.65 * (next.q - entry.q) * (value - entry.min) / (next.min - entry.min) : 0;
+    guide[raw] = entry.q + progress - violation * HARD_RANGE_PENALTY;
+    if (violation === 0 && value >= entry.min && value <= entry.max) {
+      exact[raw] = entry.q;
+      minimum = Math.min(minimum, raw);
+      maximum = Math.max(maximum, raw);
     }
-    return { guide, exact, minimum, maximum };
-  });
+  }
+  if (minimum !== Infinity) return { guide, exact, minimum, maximum };
+}
+
+function prepareFoodTrials(options: ExactMipOptions, prepared: Prepared, axes: readonly number[], speed: number,
+  rangesByTrial: readonly (readonly GcdSpeedRange[])[], checkActive: () => void): FoodTrial[] {
+  const trialsByRange = rangesByTrial.map((): FoodTrial[] => []);
+  for (const [foodIndex, food] of options.foods.entries()) {
+    const shared = axes.map((axis, index) => index === speed ? undefined
+      : prepareFoodAxis(options, prepared, food, index, axis, undefined, checkActive));
+    if (shared.some((scores, index) => index !== speed && scores === undefined)) continue;
+    for (const [rangeIndex, ranges] of rangesByTrial.entries()) {
+      const speedScores = prepareFoodAxis(options, prepared, food, speed, prepared.speedAttribute, ranges, checkActive);
+      if (!speedScores) continue;
+      const columns = shared.map(scores => scores ?? speedScores);
+      trialsByRange[rangeIndex]!.push({ foodIndex, layouts: [], scores: {
+        guide: columns.map(column => column.guide), exact: columns.map(column => column.exact),
+        minimum: columns.map(column => column.minimum), maximum: columns.map(column => column.maximum),
+      } });
+    }
+  }
+  return trialsByRange.flat();
 }
 
 function score(tables: readonly Float64Array[], raw: readonly number[], added: readonly number[]): number {
@@ -185,9 +196,22 @@ export function improveResistanceSingleGcdHint(
   const lookupEntries = options.foods.length * 2 * axes.reduce((sum, axis) => sum + model.rawMaximums[axis]! + 1, 0);
   if (lookupEntries > MAX_LOOKUP_ENTRIES) return start;
   checkActive();
-  const scores = prepareFoodScores(options, prepared, axes, speedRanges, checkActive);
-  const foodIndexes = scores.flatMap((food, index) => food ? [index] : []);
-  if (!foodIndexes.length) return start;
+  // For DPS, give each disjoint speed range its own allocation target while
+  // sharing the other tables and all restart budgets.
+  const extraSpeedEntries = (speedRanges.length - 1) * options.foods.length * 2 *
+    (model.rawMaximums[prepared.speedAttribute]! + 1);
+  // Estimate a full set of starts per food and range. All trials still share
+  // the same runtime scan and allocation budgets.
+  const splitScanEstimate = count * options.foods.length * speedRanges.length * STARTS_PER_FOOD * MAX_SWEEPS;
+  const splitSpeed = prepared.useDps && speedRanges.length > 1 && speedRanges.length <= STARTS_PER_FOOD &&
+    splitScanEstimate <= MAX_CANDIDATE_SCANS && lookupEntries + extraSpeedEntries <= MAX_LOOKUP_ENTRIES &&
+    model.resistanceAllocationVariables.some(
+      allocation => allocation.attributeIndex === prepared.speedAttribute,
+    );
+  const rangesByTrial = splitSpeed ? speedRanges.toReversed().map(range => [range]) : [speedRanges];
+  const trials = prepareFoodTrials(options, prepared, axes, speed, rangesByTrial, checkActive);
+  if (trials.length === 0) return start;
+  const startsPerTrial = Math.floor(STARTS_PER_FOOD / rangesByTrial.length);
 
   const slots = options.slots.map((slot, slotIndex) => slot.map((item, index): Choice => ({
     index, attributes: axes.map(axis => model.fixedEquipmentAttributes[slotIndex]![index]![axis]!),
@@ -222,10 +246,8 @@ export function improveResistanceSingleGcdHint(
   const fallback = start ?? { selection: options.slots.map(slot => slot[0]!), food: undefined, hint: new Map() };
   let bestStart = start;
   let best = { selection: initial, score: start ? verify(start) ?? -Infinity : -Infinity };
-  let bestFood = start?.food === undefined ? -1 : options.foods.indexOf(start.food);
-  if (!foodIndexes.includes(bestFood)) bestFood = foodIndexes[0]!;
+  let bestTrial = Math.max(0, trials.findIndex(trial => options.foods[trial.foodIndex] === start?.food));
 
-  const pool = scores.map((): Layout[] => []);
   const order = slots.map((_, index) => index);
   const budget = { scans: MAX_CANDIDATE_SCANS, splits: MAX_ALLOCATION_SPLITS };
   let state = 1;
@@ -234,15 +256,15 @@ export function improveResistanceSingleGcdHint(
     return state / 4_294_967_296;
   };
 
-  const consider = (selected: Choice[], foodIndex: number, raw: readonly number[]) => {
-    const value = score(scores[foodIndex]!.exact, raw, EMPTY);
+  const consider = (selected: Choice[], trialIndex: number, raw: readonly number[]) => {
+    const { foodIndex, scores, layouts } = trials[trialIndex]!;
+    const value = score(scores.exact, raw, EMPTY);
     const first = selected[rings[0]!]?.uniqueRing ?? 0;
     if (!Number.isSafeInteger(value) || (first !== 0 && first === selected[rings[1]!]?.uniqueRing)) return;
-    const layouts = pool[foodIndex]!;
-    if ((layouts.length < STARTS_PER_FOOD || value > layouts.at(-1)!.score) && !layouts.some(layout => layout.score === value)) {
+    if ((layouts.length < startsPerTrial || value > layouts.at(-1)!.score) && !layouts.some(layout => layout.score === value)) {
       layouts.push({ selection: [...selected], score: value });
       layouts.sort((a, b) => b.score - a.score);
-      if (layouts.length > STARTS_PER_FOOD) layouts.pop();
+      if (layouts.length > startsPerTrial) layouts.pop();
     }
     if (value <= best.score) return;
     const candidate = makeSingleGcdHint(options, prepared, fallback, selected.map(choice => choice.index), foodIndex);
@@ -262,20 +284,19 @@ export function improveResistanceSingleGcdHint(
     if (verify(proposed) !== value) return;
     bestStart = proposed;
     best = { selection: [...selected], score: value };
-    bestFood = foodIndex;
+    bestTrial = trialIndex;
   };
 
-  const firstFood = foodIndexes.indexOf(bestFood);
+  const firstTrial = bestTrial;
   for (let turn = 0; turn < MAX_RESTARTS && budget.scans >= count; turn++) {
     checkActive();
-    const foodIndex = turn < foodIndexes.length ? foodIndexes[(firstFood + turn) % foodIndexes.length]!
-      : random() < 0.25 ? bestFood : foodIndexes[turn % foodIndexes.length]!;
-    const food = scores[foodIndex]!;
-    const layouts = pool[foodIndex]!;
+    const trialIndex = turn < trials.length ? (firstTrial + turn) % trials.length
+      : random() < 0.25 ? bestTrial : turn % trials.length;
+    const { scores: food, layouts } = trials[trialIndex]!;
     const parent = layouts.length > 0 && random() < 0.8 ? layouts[Math.floor(random() * layouts.length)]! : best;
     const selected = [...parent.selection];
     shuffle(order, random);
-    if (turn >= foodIndexes.length) {
+    if (turn >= trials.length) {
       const changes = Math.min(order.length, 1 + Math.floor(random() * 5));
       for (let i = 0; i < changes; i++) {
         const index = order[i]!;
@@ -322,7 +343,7 @@ export function improveResistanceSingleGcdHint(
         changed ||= winning.index !== current.index || winning.limits.length > 0 &&
           winning.attributes.some((value, axis) => value !== current.attributes[axis]);
       }
-      consider(selected, foodIndex, raw);
+      consider(selected, trialIndex, raw);
       if (!changed) {
         if (exact) break;
         pass = MAX_SWEEPS - 3;

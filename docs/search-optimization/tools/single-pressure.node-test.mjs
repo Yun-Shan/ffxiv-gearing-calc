@@ -8,6 +8,7 @@ import SINGLE_PRESSURE_BASELINE from "./single-pressure-baseline.json" with { ty
 import ACCEPTANCE_BASELINE from "./acceptance-baseline.json" with { type: "json" };
 
 const runner = fileURLToPath(new URL("./run-acceptance.mjs", import.meta.url));
+const testRunsRoot = (process.env.FFXIV_ACCEPTANCE_TEST_ROOT ?? ".tmp/search-acceptance-tests").replaceAll("\\", "/");
 
 test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-second target", () => {
   const lines = execFileSync(process.execPath, [runner, "--single-pressure", "--list"], { encoding: "utf8" })
@@ -18,6 +19,13 @@ test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-
   assert.ok(ids.includes("pld-585-505-795-242-ten1490"), "the i585 fixed-GCD regression must be present");
   assert.ok(ids.includes("drk-555-480-795-243-ten1320"), "the i555 fixed-GCD regression must be present");
   assert.ok(ids.includes("pld-645-570-775-247-ten1780"), "the i645 fixed-GCD regression must be present");
+  assert.match(lines[ids.indexOf("pld-i795-fixed-ten2800")], /90-795 sync795.*damage \| GCD=2\.43/);
+  assert.match(lines[ids.indexOf("pld-i535-auto-relic-fixed-p15")], /90-795 sync535.*damage \| GCD=2\.47/);
+  const tenacity = SINGLE_PRESSURE_CASES[ids.indexOf("pld-i795-fixed-ten2800")].singleConfig;
+  const relic = SINGLE_PRESSURE_CASES[ids.indexOf("pld-i535-auto-relic-fixed-p15")].singleConfig;
+  assert.equal(tenacity.minTenacity, 2800);
+  assert.equal(relic.toughnessMinPercent, 15);
+  assert.deepEqual(relic.forcedGear, { weapon: 33462 });
   for (const [index, { singleConfig, jobs }] of SINGLE_PRESSURE_CASES.entries()) {
     assert.deepEqual(jobs, [singleConfig.jobId]);
     assert.equal(singleConfig.gcdChoices.length, 1);
@@ -29,13 +37,99 @@ test("the pressure matrix lists exactly the fixed-GCD single-job inputs at a 60-
   }
 });
 
-test("the existing acceptance suite retains its historical scenario list and targets", () => {
+test("ordinary single-job cases keep their IDs and use the 60-second target", () => {
   const lines = execFileSync(process.execPath, [runner, "--job-count", "1", "--list"], { encoding: "utf8" })
     .trim().split(/\r?\n/);
   assert.deepEqual(lines.map((line) => line.split(" | ")[0]), [
     "single-blm-sync735-730-795-damage", "single-brd-unsynced-770-795-dps", "custom-b",
   ]);
-  assert.ok(lines.every((line) => line.endsWith(" | target=30000ms")));
+  assert.ok(lines.every((line) => line.endsWith(" | target=60000ms")));
+});
+
+test("usage and ordinary case listings distinguish single-job and joint targets", () => {
+  const help = execFileSync(process.execPath, [runner, "--help"], { encoding: "utf8" });
+  assert.match(help, /--variable-pressure[^\r\n]*目标 60 秒/);
+  assert.match(help, /单职业 60 秒，联合搜索 30 秒 × 职业数/);
+  assert.match(help, /--timeout-ms[^\r\n]*默认 300000/);
+  const lines = execFileSync(process.execPath, [runner, "--list"], { encoding: "utf8" }).trim().split(/\r?\n/);
+  const counts = new Set();
+  for (const line of lines) {
+    const [, jobNames] = line.split(" | ");
+    const jobCount = jobNames.split("+").length;
+    counts.add(jobCount);
+    const target = jobCount === 1 ? 60_000 : jobCount * 30_000;
+    assert.ok(line.endsWith(` | target=${target}ms`), line);
+  }
+  assert.deepEqual([...counts].sort(), [1, 2, 3, 4, 5]);
+});
+
+test("synthetic child results exercise target boundaries and independent historical checks", async () => {
+  const preload = `
+    import childProcess from "node:child_process";
+    import { writeSync } from "node:fs";
+    import { EventEmitter } from "node:events";
+    import path from "node:path";
+    import { syncBuiltinESMExports } from "node:module";
+    const join = path.join;
+    path.join = (...parts) => {
+      const joined = join(...parts);
+      return joined === join(process.cwd(), "docs", "search-optimization", "acceptance-runs")
+        ? join(process.cwd(), process.env.FFXIV_ACCEPTANCE_TEST_ROOT ?? ".tmp/search-acceptance-tests", "synthetic-runs") : joined;
+    };
+    childProcess.spawn = (_command, _args, options) => {
+      const elapsed = { BLM: 60000, BRD: 60001, "RDM,BLM": 60000, "WAR,DRK,GNB": 90001 }
+        [options.env.DATA_TEST_SINGLE_JOB ?? options.env.DATA_TEST_JOBS];
+      const jobs = Object.fromEntries(["RDM", "BLM", "WAR", "DRK", "GNB"].map((job) => [job, {
+        soloOptimum: { objectiveScore: 1000000 }, joint: { objectiveScore: 1000000 },
+      }]));
+      const result = { proof: { complete: true }, scenario: {}, result: {
+        damagePerPotency: 1000000, damagePerSecond: 1000000,
+      }, statistics: { elapsedMs: elapsed }, jobs, normalizedJointValue: { numerator: "1000000", denominator: "1" } };
+      writeSync(options.stdio[1], JSON.stringify(result) + "\\n");
+      const child = new EventEmitter();
+      child.kill = () => true;
+      process.nextTick(() => child.emit("close", 0, null));
+      return child;
+    };
+    syncBuiltinESMExports();
+  `;
+  const selected = ["single-blm-sync735-730-795-damage", "single-brd-unsynced-770-795-dps",
+    "rdm-blm-780-795-shared-all-damage", "custom-c"];
+  const child = spawnSync(process.execPath, [
+    `--import=data:text/javascript,${encodeURIComponent(preload)}`, runner, "--case", selected.join(","),
+  ], { encoding: "utf8", timeout: 30_000 });
+  assert.equal(child.status, 1, child.stderr);
+  const location = child.stdout.match(/搜索性能验收记录：([^\r\n]+)/)?.[1];
+  assert.ok(location.startsWith(`${testRunsRoot}/synthetic-runs/`), location);
+  const readReport = (name) => readFile(new URL(`../../../${location}/${name}`, import.meta.url), "utf8");
+  const suite = JSON.parse(await readReport("suite.json"));
+  assert.equal(suite.options.targetMsPerJob, 30_000);
+  assert.equal(suite.options.singleJobTargetMs, 60_000);
+  assert.equal(suite.options.timeoutMs, 300_000);
+  assert.deepEqual(suite.outcomes.optimizationTarget, { met: 2, missed: 2, incomplete: 0 });
+  const expected = [
+    [60_000, 60_000, "met", 0], [60_001, 60_000, "missed", 1],
+    [60_000, 60_000, "met", 0], [90_001, 90_000, "missed", 1],
+  ];
+  for (const [index, record] of suite.cases.entries()) {
+    const [actual, target, status, gap] = expected[index];
+    assert.equal(record.id, selected[index]);
+    assert.equal(record.measuredSearchMs, actual);
+    assert.equal(record.scenario.optimizationTargetMs, target);
+    assert.equal(record.optimizationTargetMs, target);
+    assert.equal(record.optimizationTarget.status, status);
+    assert.equal(record.optimizationTargetMet, status === "met");
+    assert.equal(record.optimizationTargetGapMs, gap);
+    assert.equal(record.execution.parentWatchdogTimeoutMs, 300_000);
+    assert.equal(record.resultPassed, true);
+  }
+  assert.equal(suite.cases[0].historicalComparison.status, "regression");
+  assert.equal(suite.cases[0].optimizationTargetMet, true);
+  assert.equal(suite.cases[0].passed, false);
+  const report = await readReport("suite.md");
+  assert.match(report, /单职业 60 秒，联合 30 秒 × 职业数；达标 2，超时 2，未完成 0/);
+  assert.ok(report.includes(`| ${selected[0]} | 60.00s / 60.00s | 达标 | 劣化 | 合法 | 完整 |`));
+  assert.ok(report.includes(`| ${selected[3]} | 90.00s / 90.00s | 超时 |`));
 });
 
 test("the single pressure entry rejects a request with more than one GCD tier", () => {

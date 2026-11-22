@@ -1092,6 +1092,74 @@
         },
         "certificateCaseId": "pld645-fixed-247"
       }
+    },
+    "pld-i795-fixed-ten2800": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "gcdChoices": [
+          2.43
+        ],
+        "minTenacity": 2800,
+        "objective": "damage",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {}
+      },
+      "exactObjective": {
+        "numerator": "3066836439272560387072",
+        "denominator": "1"
+      },
+      "source": "frozen-501bdc4-complete-search",
+      "sourceEvidence": {
+        "commit": "501bdc4f31d22dd1cb5b0787b413d898ac242f64",
+        "record": ".tmp/single-pressure-followup/bench/runs/baseline-2026-11-22T13-30-50-198Z/pld-i795-fixed-ten2800/result.json",
+        "recordSha256": "df3b42290451bb6f1b5f0b5d5dc039c9710dbdc1ef1156eaaddcbdd135d9ef71",
+        "elapsedMs": 61401.602900000005
+      }
+    },
+    "pld-i535-auto-relic-fixed-p15": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 535
+        },
+        "gcdChoices": [
+          2.47
+        ],
+        "toughnessMinPercent": 15,
+        "objective": "damage",
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {
+          "weapon": 33462
+        }
+      },
+      "exactObjective": {
+        "numerator": "507559600073362820480",
+        "denominator": "1"
+      },
+      "source": "frozen-501bdc4-complete-search",
+      "sourceEvidence": {
+        "commit": "501bdc4f31d22dd1cb5b0787b413d898ac242f64",
+        "record": ".tmp/single-pressure-followup/bench/runs/baseline-2026-11-22T13-30-50-198Z/pld-i535-auto-relic-fixed-p15/result.json",
+        "recordSha256": "808b7a92c441b7561f7ea6e1b0ae2188eddf00c9ab4ed95c70f3acf56e43227e",
+        "elapsedMs": 98980.848
+      }
     }
   }
 }
