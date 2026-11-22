@@ -127,6 +127,28 @@ test.each([{ gcdChoices: undefined }, { gcdChoices: [2.49, 2.5] }])(
     expect(start.resistanceAllocations?.size).toBe(2);
   });
 
+test.each([
+  { toughMin: 38, expectedSpeed: 22, speedAllocation: 4 },
+  { toughMin: 42, expectedSpeed: 18, speedAllocation: 0 },
+])("tries both DPS speed endpoints with $toughMin minimum tenacity", async ({ toughMin, expectedSpeed, speedAllocation }) => {
+  const weapon = { ...gear(1, { PDMG: 140, STR: 1000, SKS: 14, TEN: 38 }), resistanceWeaponAdjust: {
+    stats: ["SKS", "TEN"] satisfies CustomizableStat[], maxEachStat: 4, maxTotalStats: 4,
+  } };
+  const offhand = gear(2, { STR: 100, SKS: 2 });
+  const speedFood: FoodInfo = { itemId: 22, itemLevel: 795, key: "sks", baseParams: [
+    { baseParamId: 5, baseValue: 420, multiplier: 1.01, maxValue: 2 },
+  ] };
+  const { options, prepared, model, complete, verify } = await fixture([[weapon], [offhand]], {
+    objective: "dps", foods: [speedFood], constraints: { speedMin: 18, speedMax: 22, toughMin },
+  });
+  const start = improveResistanceSingleGcdHint(options, prepared, undefined, () => {}, verify, true)!;
+  expect(verify(start)).toEqual(expect.any(Number));
+  expect(start.resistanceAllocations?.get(0)?.get("SKS") ?? 0).toBe(speedAllocation);
+  const values = complete(start);
+  expect(values.get(model.finalVariables[prepared.speedAttribute]!)).toBe(expectedSpeed);
+  expect(values.get(model.finalVariables[prepared.tenAttribute!]!)).toBeGreaterThanOrEqual(toughMin);
+});
+
 function disconnectedFixture(
   objective: ExactMipOptions["objective"],
   offhands = [gear(2, { STR: 100, SKS: 2 })],

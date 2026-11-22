@@ -214,4 +214,16 @@ export const SINGLE_PRESSURE_CASES = [
     ...archiveProductDefaults, jobId: "PLD", minItemLevel: 90, sync: { kind: "itemLevel", value: 535 },
     gcdChoices: [2.47], toughnessMinPercent: 15, forcedGear: { weapon: 33462 },
   }),
+  singleCase("drk-i795-gcd217-ten2550-hellsguard", "暗黑骑士鲁加族红焰之民，同步 795，选装 90–795，GCD 2.17，面板坚韧至少 2550", {
+    ...archiveProductDefaults, jobId: "DRK", minItemLevel: 90, sync: { kind: "itemLevel", value: 795 },
+    gcdChoices: [2.17], minTenacity: 2550, clanIndex: 9,
+  }),
+  singleCase("drk-i785-gcd219-ten2450", "暗黑骑士同步 785，选装 90–795，GCD 2.19，面板坚韧至少 2450", {
+    ...archiveProductDefaults, jobId: "DRK", minItemLevel: 90, sync: { kind: "itemLevel", value: 785 },
+    gcdChoices: [2.19], minTenacity: 2450, clanIndex: 3,
+  }),
+  singleCase("gnb-i795-gcd223-ten2550", "绝枪战士同步 795，选装 90–795，GCD 2.23，面板坚韧至少 2550", {
+    ...archiveProductDefaults, jobId: "GNB", minItemLevel: 90, sync: { kind: "itemLevel", value: 795 },
+    gcdChoices: [2.23], minTenacity: 2550, clanIndex: 11,
+  }),
 ];

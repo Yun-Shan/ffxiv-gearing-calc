@@ -859,6 +859,480 @@
         "elapsedMs": 69598.7703,
         "winningGcd": 2.38
       }
+    },
+    "pld-i345-speed550-980-ten715": {
+      "config": {
+        "clanIndex": 0,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "maximizeTenacity": false,
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 345
+        },
+        "speedMin": 550,
+        "speedMax": 980,
+        "minTenacity": 715,
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "269935469693006409216",
+        "denominator": "228"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "record": ".tmp/single-pressure-wave2/bench/runs/baseline-2026-11-22T15-18-48-201Z/pld-i345-speed550-980-ten715/result.json",
+        "recordSha256": "9a25967c5a1b8f51910ac5708d91436021d678613acec1c0082e9801a049b38e",
+        "resultSha256": "ef891fab3e39ddf475bb6aaa636c5e8dbdba4b6a29c5d08d5802110edfda4085",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 75240.7074,
+        "winningGcd": 2.28
+      }
+    },
+    "pld-i535-any-ten1480-relics": {
+      "config": {
+        "clanIndex": 0,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {
+          "weapon": 33462,
+          "offhand": 33479
+        },
+        "maximizeTenacity": false,
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 535,
+        "sync": {
+          "kind": "itemLevel",
+          "value": 535
+        },
+        "minTenacity": 1480,
+        "objective": "dps"
+      },
+      "exactObjective": {
+        "numerator": "440298860379840000000",
+        "denominator": "213"
+      },
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "record": ".tmp/single-pressure-wave2/bench/runs/baseline-2026-11-22T15-18-48-201Z/pld-i535-any-ten1480-relics/result.json",
+        "recordSha256": "190ad316f8739d690003b1dc4a1136e72cafa542176c4af4a74c4dce6b1d26a3",
+        "resultSha256": "237fb9ead3afbf103be83154a54c42176996d20a7ee5d60bee5ebb1a590a27be",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 159240.86190000002,
+        "winningGcd": 2.13
+      }
+    },
+    "drk-i795-speed3265-3274-ten2550": {
+      "config": {
+        "clanIndex": 9,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "speedMin": 3265,
+        "speedMax": 3274,
+        "minTenacity": 2550
+      },
+      "exactObjective": {
+        "numerator": "2597886144231532721280",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-full-tier-bound-attained-in-raw-speed-window",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-drk-i795-window3265-3274-ten2550-tier-bound.json",
+        "recordSha256": "71c2530569ac171bec173176099a9f4131b5f2d82551a310681a0fd27c01fcb3",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-drk-i795-disjoint-216-218-ten2550/tier-216-e18/stdout.log",
+        "witnessLogSha256": "3c2c24d245e315811259a3cc62e8619bb7a1564611503b5f06e2d4487d9c203a",
+        "resultSha256": "67a5bdbcfbded1837f09f1a038cbe1f9faea4a813182bbe22d4386f310550e47",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-drk-i795-window3265-3274-ten2550/verification.json",
+          "recordSha256": "6b418286bdc291821e8d35a60d006d8b561ffd1248285003b765364cec1df0d7",
+          "watchdogMs": 225000
+        }
+      }
+    },
+    "gnb-i795-speed3349-3368-ten2850": {
+      "config": {
+        "clanIndex": 11,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "speedMin": 3349,
+        "speedMax": 3368,
+        "minTenacity": 2850
+      },
+      "exactObjective": {
+        "numerator": "2334942280172229279552",
+        "denominator": "215"
+      },
+      "source": {
+        "method": "frozen-complete-search-from-verified-physical-seed",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-gnb-i795-window3349-3368-ten2850-old-verified-seed.json",
+        "recordSha256": "65498252c5cb883cd57df5d7ec7188001ce7e1c6752c5b0289058f2f8d0a4fcb",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-gnb-i795-window3349-3368-ten2850/old-replay-e18/stdout.log",
+        "witnessLogSha256": "53f814fc0dfd9bb3cd96dd01bfcf0c5e4068118db42f209463a55d6aa4eb2a4e",
+        "resultSha256": "69d495317bbb011043a767dbb10f906fd32411e8725213b4ae49912e616290bd",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-gnb-i795-window3349-3368-ten2850/verification.json",
+          "recordSha256": "e4728589def1714761de26fe4a8b34d147fe489e6ba0050523ac10b8e5eb71a4",
+          "watchdogMs": 225000
+        }
+      }
+    },
+    "drk-i790-speed3171-3187-ten2510": {
+      "config": {
+        "clanIndex": 9,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 790
+        },
+        "speedMin": 3171,
+        "speedMax": 3187,
+        "minTenacity": 2510
+      },
+      "exactObjective": {
+        "numerator": "2602766127947306872320",
+        "denominator": "217"
+      },
+      "source": {
+        "method": "frozen-complete-search-from-verified-physical-seed",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-drk-i790-window3171-3187-ten2510-old-verified-seed.json",
+        "recordSha256": "4ef6415a7d4cbfa86dbc14f66b02bab6471223376da8a8ac1eae653c2cd4df05",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-drk-i790-window3171-3187-ten2510/old-replay-e18/stdout.log",
+        "witnessLogSha256": "d62dec17355c0bf345cb634aeb1b1c87f277b71bf1e4d298e65c4fc360cd91a0",
+        "resultSha256": "c25d5d3640e888e092bb13948eb8681dfcb4f41733c2db741bd99137eeb59833",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-drk-i790-window3171-3187-ten2510/verification.json",
+          "recordSha256": "56258f857c2f00a1591b43bce5e926ebd94f46448796a9b5edfa4e58b3de29cc",
+          "watchdogMs": 225000
+        }
+      }
+    },
+    "war-i785-speed2916-2928-ten2580": {
+      "config": {
+        "clanIndex": 4,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 100,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 785
+        },
+        "speedMin": 2916,
+        "speedMax": 2928,
+        "minTenacity": 2580
+      },
+      "exactObjective": {
+        "numerator": "2594638407219568164000",
+        "denominator": "220"
+      },
+      "source": {
+        "method": "frozen-complete-search-from-verified-physical-seed",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-war-i785-window2916-2928-ten2580-old-verified-seed.json",
+        "recordSha256": "e0cf7de91ad80f0a38846a6dad2f6928eaeafa475c7fe2226d1a0f7adc2f8148",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-war-i785-window2916-2928-ten2580/old-replay-e18/stdout.log",
+        "witnessLogSha256": "35b3c3045342951d9c1ca583af998f741ed8e230e31b9046d5ff70bd622b7a6a",
+        "resultSha256": "e2e632da225e8c542d266d0e0c33827068ad72da9ebfc40f091160e5b4205d4b",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-war-i785-window2916-2928-ten2580/verification.json",
+          "recordSha256": "850dc9324c5c46050c43b1ed599d0e81f54192ea465634fb192adf679551ed83",
+          "watchdogMs": 225000
+        }
+      }
+    },
+    "war-unsynced-speed1848-1902-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "speedMin": 1848,
+        "speedMax": 1902
+      },
+      "exactObjective": {
+        "numerator": "2789595472313010816000",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3672,
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-war-unsynced-max-ten-window/result.json",
+        "recordSha256": "59539cd935fcb7a78a8ee89be739353245ede5327961ee70aad87cd12cd04789",
+        "resultSha256": "e6f9dc6ede71de09831fb964159a3a28e5d50e98ae58f4f0fbea06bb369e23c8",
+        "stdoutSha256": "a8d4ab587b29b46df9d46ea24bda59a89af0bc34c0cbdd27fe05fc3098fbc5bf",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 114608.2368
+      }
+    },
+    "gnb-lv90-gcd236-241-246-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 320,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "jobLevel",
+          "value": 90
+        },
+        "gcdChoices": [
+          2.36,
+          2.41,
+          2.46
+        ]
+      },
+      "exactObjective": {
+        "numerator": "1175791257082713600000",
+        "denominator": "236"
+      },
+      "maximumTenacity": 2718,
+      "source": {
+        "method": "frozen-complete-search",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery/runs/release-discovery-2026-11-22T15-57-31-761Z/discover-gnb-lv90-max-ten-disjoint/result.json",
+        "recordSha256": "24717458fe53523e40e923c8c5350caba556b4462c79dec72929719a092a3c54",
+        "resultSha256": "53c1dce5c87cf3e9bf1aa85996cbb587b20da41569d4384243c1c7a0d047c095",
+        "stdoutSha256": "418acb2bde5062a834f6a717d74c5ef7ba616d385d60d8e0b637f0a3bf6651e7",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 86512.436
+      }
+    },
+    "drk-i795-gcd216-218-ten2550": {
+      "config": {
+        "clanIndex": 9,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "DRK",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "gcdChoices": [
+          2.16,
+          2.18
+        ],
+        "minTenacity": 2550
+      },
+      "exactObjective": {
+        "numerator": "2651194457743485053376",
+        "denominator": "218"
+      },
+      "source": {
+        "method": "frozen-exact-max-over-fixed-gcd-optima",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-drk-i795-disjoint-216-218-ten2550-disjoint-max.json",
+        "recordSha256": "591c106c3373057b5be42b988082894ed68d9e8392846af4afdf4e48c756daec",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-drk-i795-disjoint-216-218-ten2550/tier-218-e18/stdout.log",
+        "witnessLogSha256": "fc21487832ee3d1fe5c244a648f830c1b2bac47e416159858fd64c9abec3cbad",
+        "resultSha256": "60b6f4c9132530157aab3a452f8eaf959a166cc698560d6a6b8b7dd906b0cd32",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-disjoint-exclusive-2026-11-22T16-26-11-172Z/discover-drk-i795-disjoint-216-218-ten2550/verification.json",
+          "recordSha256": "29d5157112bf04d154ec87cb4c8fd8903ac675ac26d513b1bdb3e0c54bbb0b86",
+          "watchdogMs": 90000
+        }
+      }
+    },
+    "pld-i535-speed1950-1980-max-tenacity-relics": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {
+          "weapon": 33462,
+          "offhand": 33479
+        },
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 535,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 535
+        },
+        "speedMin": 1950,
+        "speedMax": 1980
+      },
+      "exactObjective": {
+        "numerator": "408821387793285600000",
+        "denominator": "1"
+      },
+      "maximumTenacity": 1768,
+      "source": {
+        "method": "frozen-two-stage-maximum-tenacity-and-complete-fixed-gcd-bound",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-pld-i535-speed1950-1980-max-relics-max-floor.json",
+        "recordSha256": "9107d46c9217c05489b00cceb2b3b73cd92f8aac53e4830ec01954d49f6c9958",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-pld-i535-speed1950-1980-max-relics/tier-210-ten1768-exclusive/stdout.log",
+        "witnessLogSha256": "410225b85698f4be8b44a1dfa5f8eb68c10435356a5ab3622ed0cc3718239321",
+        "resultSha256": "e237a95debcd45e0e5eb990124f6c5a15a7a6a5dabdb78e2be16bce191499460",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-max-tenacity-2026-11-22T16-21-39-569Z/discover-pld-i535-speed1950-1980-max-relics/verification.json",
+          "recordSha256": "951e44470ddf557ec3d02ffd531152e8fab157f17df66ba6fb7453824eab0898",
+          "watchdogMs": 90000
+        }
+      }
+    },
+    "gnb-i795-speed3265-3349-max-tenacity": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": true,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 795
+        },
+        "speedMin": 3265,
+        "speedMax": 3349
+      },
+      "exactObjective": {
+        "numerator": "2266430399934477815808",
+        "denominator": "1"
+      },
+      "maximumTenacity": 3117,
+      "source": {
+        "method": "frozen-two-stage-maximum-tenacity-and-complete-fixed-gcd-bound",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-gnb-i795-speed3265-3349-max-tenacity-max-floor.json",
+        "recordSha256": "4565d9c3760b965d2f3cc2382d2d1f30d506d14e6f8fb61e54f290844131f1b4",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-gnb-i795-speed3265-3349-max-tenacity/tier-216-ten3117-exclusive/stdout.log",
+        "witnessLogSha256": "a5dd068031954072cfe84c549786580bede94a57cdd213e16f98beb7468c087b",
+        "resultSha256": "942c5877a9f8e12460d3d40c49cb2abc0e7058a286e686992f6eb18893760d67",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-max-tenacity-2026-11-22T16-21-39-569Z/discover-gnb-i795-speed3265-3349-max-tenacity/verification.json",
+          "recordSha256": "7b5e462a825401f984165d9a47e8782249bda764d48d9f8341505381559dfa32",
+          "watchdogMs": 90000
+        }
+      }
+    },
+    "blu-lv80-sps1633-1641": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "BLU",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "damage",
+        "sync": {
+          "kind": "jobLevel",
+          "value": 80
+        },
+        "speedMin": 1633,
+        "speedMax": 1641
+      },
+      "exactObjective": {
+        "numerator": "616088502271055000000",
+        "denominator": "1"
+      },
+      "source": {
+        "method": "frozen-complete-search-with-verified-first-stage-q-floor",
+        "commit": "6284c953629dee6dfb753c50f826e8b5c897ddc2",
+        "sourceManifestSha256": "cdea81f89f98933efda19f0a3629eff22e707c045ba0c2befdf0f4386116959d",
+        "record": ".tmp/single-pressure-wave2/discovery-reference/audits/discover-blu-lv80-sps1633-1641-old-verified-q.json",
+        "recordSha256": "8adfd2d7666dc8ee90a98f5a30c75edaa89b8d59dc23fe07d676dce61c47d961",
+        "witnessLog": ".tmp/single-pressure-wave2/discovery-reference/runs/discover-blu-lv80-sps1633-1641/old-q-replay-p1/stdout.log",
+        "witnessLogSha256": "8961b2edee7dfb457df51df82b79c3c21e78069b82fda7ba1d27e0a8cee03e33",
+        "resultSha256": "e964477eb2c9e4bc2e4b43c6c6785487ae51f0586c503ec80b3544781668a582",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "originalRun": {
+          "record": ".tmp/single-pressure-wave2/discovery/runs/release-blu-narrow-2026-11-22T16-24-40-509Z/discover-blu-lv80-sps1633-1641/verification.json",
+          "recordSha256": "633aeb0797ff4b70420b4ebdb83857f039a55bf9a030379725b770d1bcc32ba8",
+          "watchdogMs": 90000
+        }
+      }
     }
   }
 }

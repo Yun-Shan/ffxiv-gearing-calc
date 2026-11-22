@@ -95,7 +95,7 @@ function score(tables: readonly Float64Array[], raw: readonly number[], added: r
 }
 
 function allocate(
-  choice: Choice, raw: readonly number[], food: FoodScores, speed: number,
+  choice: Choice, raw: readonly number[], food: FoodScores, speed: number, speedTarget: number,
   tables: readonly Float64Array[], budget: Budget,
 ): Choice {
   if (choice.limits.length === 0) return choice;
@@ -104,7 +104,7 @@ function allocate(
   const capacity: number[] = [];
   let total = 0, speedAmount = 0, otherCapacity = 0;
   for (const { axis, max } of choice.limits) {
-    const target = axis === speed ? food.minimum[axis]! : food.maximum[axis]!;
+    const target = axis === speed ? speedTarget : food.maximum[axis]!;
     const amount = Math.max(0, Math.min(max, target - raw[axis]! - attributes[axis]!));
     attributes[axis] += amount;
     total += amount;
@@ -293,6 +293,13 @@ export function improveResistanceSingleGcdHint(
     const trialIndex = turn < trials.length ? (firstTrial + turn) % trials.length
       : random() < 0.25 ? bestTrial : turn % trials.length;
     const { scores: food, layouts } = trials[trialIndex]!;
+    // The lower endpoint leaves allocation available for the other stats.
+    // Try the faster endpoint on alternate passes through the shared budget.
+    const minimumSpeed = food.minimum[speed]!;
+    const maximumSpeed = food.maximum[speed]!;
+    const tryFaster = variableGcd && prepared.useDps && Math.floor(turn / trials.length) % 2 === 1 &&
+      food.exact[speed]![maximumSpeed]! > food.exact[speed]![minimumSpeed]!;
+    const speedTarget = tryFaster ? maximumSpeed : minimumSpeed;
     const parent = layouts.length > 0 && random() < 0.8 ? layouts[Math.floor(random() * layouts.length)]! : best;
     const selected = [...parent.selection];
     shuffle(order, random);
@@ -312,7 +319,7 @@ export function improveResistanceSingleGcdHint(
       const choice = selected[index]!;
       if (choice.limits.length === 0) continue;
       choice.attributes.forEach((value, axis) => { raw[axis] -= value; });
-      const repaired = allocate(slots[index]![choice.index]!, raw, food, speed, food.guide, budget);
+      const repaired = allocate(slots[index]![choice.index]!, raw, food, speed, speedTarget, food.guide, budget);
       selected[index] = repaired;
       repaired.attributes.forEach((value, axis) => { raw[axis] += value; });
     }
@@ -331,7 +338,7 @@ export function improveResistanceSingleGcdHint(
         let highest = -Infinity;
         for (const choice of slots[index]!) {
           if (choice.uniqueRing !== 0 && choice.uniqueRing === otherRing) continue;
-          const allocated = allocate(choice, raw, food, speed, tables, budget);
+          const allocated = allocate(choice, raw, food, speed, speedTarget, tables, budget);
           const value = score(tables, raw, allocated.attributes);
           if (value > highest || (value !== -Infinity && value === highest && choice.index === current.index)) {
             highest = value;
