@@ -34,13 +34,13 @@ const [{ checkSinglePressureResult, checkVariablePressureResult, assertPressureC
 
 const configFor = (id) => VARIABLE_PRESSURE_CASES.find((item) => item.id === id).singleConfig;
 
-test("the variable matrix lists 38 real configurations at a 60-second target", () => {
+test("the variable matrix lists 40 real configurations at a 60-second target", () => {
   const list = (...args) => execFileSync(process.execPath, [runner, "--variable-pressure", "--list", ...args], {
     encoding: "utf8",
   }).trim().split(/\r?\n/);
   const lines = list();
   const ids = lines.map((line) => line.split(" | ")[0]);
-  assert.equal(ids.length, 38);
+  assert.equal(ids.length, 40);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, VARIABLE_PRESSURE_CASES.map(({ id }) => id));
   assert.ok(lines.every((line) => line.endsWith(" | target=60000ms")));
@@ -81,12 +81,16 @@ test("the variable matrix lists 38 real configurations at a 60-second target", (
   assert.match(lines[ids.indexOf("blu-lv80-sps1633-1641")], /90-795 jobLevel80.*damage \| GCD=不限 \| 速度=1633–1641/);
   assert.match(lines[ids.indexOf("war-i375-six-gcd-ten860-no-pewter")],
     /WAR \| 90-795 sync375.*dps \| GCD=2\.27,2\.32,2\.38,2\.42,2\.48,2\.50 \| 坚韧≥860 \| 排除装备=34300/);
+  assert.match(lines[ids.indexOf("gnb-i480-speed550-980-ten1270")],
+    /GNB \| 90-795 sync480.*dps \| GCD=不限 \| 速度=550–980 \| 坚韧≥1270/);
+  assert.match(lines[ids.indexOf("pld-i535-speed550-980-ten1480")],
+    /PLD \| 90-795 sync535.*dps \| GCD=不限 \| 速度=550–980 \| 坚韧≥1480/);
   assert.deepEqual(list("--job-count", "1", "--strategy", "speed-constrained").map((line) => line.split(" | ")[0]),
     ["rdm665-speed-window", "pld550-ten-speed", "gnb710-raw-speed-window", "war-i765-speed-ten2750", "brd-i795-speed",
       "gnb705-window", "drk-615-window-ten1590", "pld-i345-speed550-980-ten715", "drk-i795-speed3265-3274-ten2550",
       "gnb-i795-speed3349-3368-ten2850", "drk-i790-speed3171-3187-ten2510", "war-i785-speed2916-2928-ten2580",
       "war-unsynced-speed1848-1902-max-tenacity", "pld-i535-speed1950-1980-max-tenacity-relics", "gnb-i795-speed3265-3349-max-tenacity",
-      "blu-lv80-sps1633-1641"]);
+      "blu-lv80-sps1633-1641", "gnb-i480-speed550-980-ten1270", "pld-i535-speed550-980-ten1480"]);
   for (const flag of ["--single-pressure", "--archive-pressure"]) {
     const child = spawnSync(process.execPath, [runner, "--variable-pressure", flag, "--list"], { encoding: "utf8" });
     assert.equal(child.status, 1);
@@ -105,18 +109,24 @@ test("the six-tier Warrior case excludes the Pewter Ring of Fending from both ca
   }
 });
 
-test("raw speed windows with one reachable tier keep the UI damage objective", async () => {
+test("raw speed windows use the UI objective for their exact reachable GCD tiers", async () => {
   const [{ findFeasibleGcdsLocally }, { deriveJobObjective }] = await Promise.all([
     import("../../../src/domain/optimizer/gcd-search.ts"), import("../../../src/ui/features/job-condition/compiler.ts"),
   ]);
   assert.equal(configFor("drk-i795-speed3265-3274-ten2550").clanIndex, 9);
-  for (const [id, gcd] of [["drk-i795-speed3265-3274-ten2550", 2.16], ["blu-lv80-sps1633-1641", 2.18]]) {
+  const speedWindowTiers = [2.45, 2.44, 2.43, 2.42, 2.41, 2.40, 2.39, 2.38, 2.37, 2.36, 2.35];
+  for (const [id, tiers, objective] of [
+    ["drk-i795-speed3265-3274-ten2550", [2.16], "damage"],
+    ["blu-lv80-sps1633-1641", [2.18], "damage"],
+    ["gnb-i480-speed550-980-ten1270", speedWindowTiers, "dps"],
+    ["pld-i535-speed550-980-ten1480", speedWindowTiers, "dps"],
+  ]) {
     const config = configFor(id);
     assert.equal(config.gcdChoices, undefined);
     const feasibleGcds = findFeasibleGcdsLocally(config);
-    assert.deepEqual(feasibleGcds, [gcd]);
+    assert.deepEqual(feasibleGcds, tiers);
     assert.equal(config.objective, deriveJobObjective({ mode: "speed", min: config.speedMin, max: config.speedMax }, feasibleGcds));
-    assert.equal(config.objective, "damage");
+    assert.equal(config.objective, objective);
     assertPressureConfig(config, true);
   }
 });

@@ -147,6 +147,14 @@ const inputs = [
     sync: { kind: "itemLevel", value: 375 }, gcdChoices: [2.27, 2.32, 2.38, 2.42, 2.48, 2.50], minTenacity: 860,
     excludedGearIds: [34300],
   }],
+  ["gnb-i480-speed550-980-ten1270", "绝枪战士同步 480，选装 90–795，技速 550–980，面板坚韧至少 1270", {
+    ...equipmentDefaults, jobId: "GNB", minItemLevel: 90, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 480 }, speedMin: 550, speedMax: 980, minTenacity: 1270,
+  }],
+  ["pld-i535-speed550-980-ten1480", "骑士同步 535，选装 90–795，技速 550–980，面板坚韧至少 1480", {
+    ...equipmentDefaults, jobId: "PLD", minItemLevel: 90, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 535 }, speedMin: 550, speedMax: 980, minTenacity: 1480,
+  }],
 ];
 
 export const VARIABLE_PRESSURE_CASES = inputs.map(([id, title, settings]) => {

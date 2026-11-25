@@ -1377,6 +1377,78 @@
         "elapsedMs": 50595.9035,
         "winningGcd": 2.27
       }
+    },
+    "gnb-i480-speed550-980-ten1270": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "GNB",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 480
+        },
+        "speedMin": 550,
+        "speedMax": 980,
+        "minTenacity": 1270
+      },
+      "exactObjective": {
+        "numerator": "421632000484077277440",
+        "denominator": "235"
+      },
+      "source": {
+        "method": "complete-search-at-commit",
+        "commit": "1ddc3ea72b7b845c66d6c01146086cb5c51e2ba3",
+        "record": ".tmp/single-pressure-wave3/bench/runs/speed-baseline-1ddc3ea-2026-11-25T15-50-23-575Z/gnb-i480-speed550-980-ten1270/result.json",
+        "recordSha256": "a239e5f57e4fe590123c8f61d9ac8edeea1dc667bca41dd7f935e4b91f7dd788",
+        "resultSha256": "3208a8059a61c9fa422eafd141e6bc5e828dbd7279b1d2a957b4287c399f9009",
+        "stdoutSha256": "f953ea4a3a92e0c08d9acd78892d9a916c4b2c9fb10c57415a137dc8adb74153",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 120766.8916,
+        "winningGcd": 2.35
+      }
+    },
+    "pld-i535-speed550-980-ten1480": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [],
+        "forcedGear": {},
+        "jobId": "PLD",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 535
+        },
+        "speedMin": 550,
+        "speedMax": 980,
+        "minTenacity": 1480
+      },
+      "exactObjective": {
+        "numerator": "486773087544576000000",
+        "denominator": "235"
+      },
+      "source": {
+        "method": "complete-search-at-commit",
+        "commit": "1ddc3ea72b7b845c66d6c01146086cb5c51e2ba3",
+        "record": ".tmp/single-pressure-wave3/bench/runs/speed-baseline-1ddc3ea-2026-11-25T15-50-23-575Z/pld-i535-speed550-980-ten1480/result.json",
+        "recordSha256": "dd4befbdd9bc61a68fd9667db086b6127bc8ec7931170a1b96fcc2258bf8cc02",
+        "resultSha256": "7583e13ee7b6f96c8b3cd26fa050a6fab850fc5df116032bab60a0d233624927",
+        "stdoutSha256": "7db001109aa3f933610cc4391ef1c3b5daea316f612c0cddfb2ac012c775ad53",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 74113.7481,
+        "winningGcd": 2.35
+      }
     }
   }
 }
