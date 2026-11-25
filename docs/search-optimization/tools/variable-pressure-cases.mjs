@@ -142,6 +142,11 @@ const inputs = [
     ...equipmentDefaults, jobId: "BLU", minItemLevel: 90, maxItemLevel: 795, objective: "damage",
     sync: { kind: "jobLevel", value: 80 }, speedMin: 1633, speedMax: 1641,
   }],
+  ["war-i375-six-gcd-ten860-no-pewter", "战士同步 375，选装 90–795，六个离散 GCD 档位，面板坚韧至少 860，排除白镴御敌指环", {
+    ...equipmentDefaults, jobId: "WAR", minItemLevel: 90, maxItemLevel: 795, objective: "dps",
+    sync: { kind: "itemLevel", value: 375 }, gcdChoices: [2.27, 2.32, 2.38, 2.42, 2.48, 2.50], minTenacity: 860,
+    excludedGearIds: [34300],
+  }],
 ];
 
 export const VARIABLE_PRESSURE_CASES = inputs.map(([id, title, settings]) => {

@@ -34,13 +34,13 @@ const [{ checkSinglePressureResult, checkVariablePressureResult, assertPressureC
 
 const configFor = (id) => VARIABLE_PRESSURE_CASES.find((item) => item.id === id).singleConfig;
 
-test("the variable matrix lists 37 real configurations at a 60-second target", () => {
+test("the variable matrix lists 38 real configurations at a 60-second target", () => {
   const list = (...args) => execFileSync(process.execPath, [runner, "--variable-pressure", "--list", ...args], {
     encoding: "utf8",
   }).trim().split(/\r?\n/);
   const lines = list();
   const ids = lines.map((line) => line.split(" | ")[0]);
-  assert.equal(ids.length, 37);
+  assert.equal(ids.length, 38);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, VARIABLE_PRESSURE_CASES.map(({ id }) => id));
   assert.ok(lines.every((line) => line.endsWith(" | target=60000ms")));
@@ -79,6 +79,8 @@ test("the variable matrix lists 37 real configurations at a 60-second target", (
   assert.deepEqual(configFor("pld-i535-speed1950-1980-max-tenacity-relics").forcedGear, { weapon: 33462, offhand: 33479 });
   assert.match(lines[ids.indexOf("gnb-i795-speed3265-3349-max-tenacity")], /90-795 sync795.*damage \| GCD=不限 \| 速度=3265–3349 \| 最高坚韧/);
   assert.match(lines[ids.indexOf("blu-lv80-sps1633-1641")], /90-795 jobLevel80.*damage \| GCD=不限 \| 速度=1633–1641/);
+  assert.match(lines[ids.indexOf("war-i375-six-gcd-ten860-no-pewter")],
+    /WAR \| 90-795 sync375.*dps \| GCD=2\.27,2\.32,2\.38,2\.42,2\.48,2\.50 \| 坚韧≥860 \| 排除装备=34300/);
   assert.deepEqual(list("--job-count", "1", "--strategy", "speed-constrained").map((line) => line.split(" | ")[0]),
     ["rdm665-speed-window", "pld550-ten-speed", "gnb710-raw-speed-window", "war-i765-speed-ten2750", "brd-i795-speed",
       "gnb705-window", "drk-615-window-ten1590", "pld-i345-speed550-980-ten715", "drk-i795-speed3265-3274-ten2550",
@@ -89,6 +91,17 @@ test("the variable matrix lists 37 real configurations at a 60-second target", (
     const child = spawnSync(process.execPath, [runner, "--variable-pressure", flag, "--list"], { encoding: "utf8" });
     assert.equal(child.status, 1);
     assert.match(child.stderr, /请单独选择/);
+  }
+});
+
+test("the six-tier Warrior case excludes the Pewter Ring of Fending from both candidate slots", () => {
+  const config = configFor("war-i375-six-gcd-ten860-no-pewter");
+  const [excludedId] = config.excludedGearIds;
+  const unrestricted = { ...config, excludedGearIds: [] };
+  for (const slot of ["ring", "ring2"]) {
+    const candidates = gearOptionsFor(unrestricted, slot);
+    assert.equal(candidates.find(({ id }) => id === excludedId)?.name, "白镴御敌指环");
+    assert.deepEqual(gearOptionsFor(config, slot), candidates.filter(({ id }) => id !== excludedId));
   }
 });
 

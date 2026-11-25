@@ -1333,6 +1333,50 @@
           "watchdogMs": 90000
         }
       }
+    },
+    "war-i375-six-gcd-ten860-no-pewter": {
+      "config": {
+        "clanIndex": 0,
+        "maximizeTenacity": false,
+        "foodId": 0,
+        "excludedSources": [],
+        "excludedGearIds": [
+          34300
+        ],
+        "forcedGear": {},
+        "jobId": "WAR",
+        "minItemLevel": 90,
+        "maxItemLevel": 795,
+        "objective": "dps",
+        "sync": {
+          "kind": "itemLevel",
+          "value": 375
+        },
+        "gcdChoices": [
+          2.27,
+          2.32,
+          2.38,
+          2.42,
+          2.48,
+          2.5
+        ],
+        "minTenacity": 860
+      },
+      "exactObjective": {
+        "numerator": "303097317674913175680",
+        "denominator": "227"
+      },
+      "source": {
+        "method": "complete-search-at-commit",
+        "commit": "1ddc3ea72b7b845c66d6c01146086cb5c51e2ba3",
+        "record": ".tmp/single-pressure-wave3/bench/runs/baseline-1ddc3ea-2026-11-25T15-43-16-654Z/war-i375-six-gcd-ten860-no-pewter/result.json",
+        "recordSha256": "f923da6ec137371824a07f9c06145d4ce2bc34c5e8e64194f41c8879896037b6",
+        "resultSha256": "1e155f315e181a5e125f2325582639ff8c88caea0f2a0db7bd049cb540b4459d",
+        "stdoutSha256": "14882974431d0fec3502abd81925c2977345153d06fb7675671e4445acae1ace",
+        "dataSha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+        "elapsedMs": 50595.9035,
+        "winningGcd": 2.27
+      }
     }
   }
 }

@@ -169,7 +169,7 @@ node docs/search-optimization/tools/run-acceptance.mjs --archive-pressure --time
 node docs/search-optimization/tools/run-acceptance.mjs --variable-pressure --timeout-ms 225000
 ```
 
-37 个正式案例覆盖连续和离散 GCD、多种同步和搜索品级范围、不限速度、单独速度窗口、坚韧下限、最高坚韧、等级同步及可变义军武器。每案都核对返回配装的实际 GCD、最终速度、精确目标和证明终态。最高坚韧还要与全域参考的坚韧值一致。缺少与输入及数据版本匹配的精确参考时，运行器会报错。使用 `--variable-pressure --list` 查看配置，结果保存在 `.tmp/variable-pressure-bench/runs/`。
+38 个正式案例覆盖连续和离散 GCD、多种同步和搜索品级范围、不限速度、单独速度窗口、坚韧下限、最高坚韧、等级同步及可变义军武器。其中，战士同步 i375 的六档对照要求面板坚韧至少 860，并从两枚戒指槽排除白镴御敌指环。每案都核对返回配装的实际 GCD、最终速度、精确目标和证明终态。最高坚韧还要与全域参考的坚韧值一致。缺少与输入及数据版本匹配的精确参考时，运行器会报错。使用 `--variable-pressure --list` 查看配置，结果保存在 `.tmp/variable-pressure-bench/runs/`。
 
 此前的 19 案矩阵全部通过，领域耗时 0.84–28.15 秒。当时另有 34 个矩阵外输入通过配装重算和最优性检查，覆盖青魔法师、跨同步线的装备、固定食物、咏速窗口和带速度下限的最高坚韧等，最慢 76.67 秒。
 
