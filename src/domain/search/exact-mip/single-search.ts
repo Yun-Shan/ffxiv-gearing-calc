@@ -46,7 +46,7 @@ import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts"
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectAttainableTenacity, projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent, type SingleJobProjection } from "./single-gcd-incumbent.ts";
 import { DETAILED_PRICE_CANDIDATES } from "./single-gcd-price-projection.ts";
-import { certifiedSingleGcdModel } from "./single-gcd-price-proof.ts";
+import { certifiedSingleGcdModel, improveSeedWithoutAllocations } from "./single-gcd-price-proof.ts";
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
 import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
 import { pruneCoveredAllocations } from "./allocation-dominance.ts";
@@ -299,6 +299,11 @@ export async function findBestLoadoutExactMip(
         projectedDomain = true;
         if (priceDomainSize > DETAILED_PRICE_CANDIDATES && count(modelOptions.slots) <= DETAILED_PRICE_CANDIDATES) {
           await applyProjection(await projectSingleGcdPricedIncumbent(modelOptions, prepared, initialMipStart, requireSearchActive, !singleGcd));
+        }
+        const improved = await improveSeedWithoutAllocations(modelOptions, prepared, initialMipStart, requireSearchActive);
+        if (improved) {
+          initialMipStart = improved;
+          await applyProjection(await projectSingleGcdPricedIncumbent(modelOptions, prepared, improved, requireSearchActive, !singleGcd));
         }
       }
     }

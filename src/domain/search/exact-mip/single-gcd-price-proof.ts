@@ -14,6 +14,8 @@ import type { ExactMipOptions } from "./types.ts";
 
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExactMipModel>>>;
 
+const MAX_ENUMERATION_CANDIDATES = 8_000;
+
 function physicalSlots(options: ExactMipOptions, prepared: Prepared, slots: number[][][], checkActive: () => void) {
   const rings = options.slots.flatMap((slot, i) => slot[0]?.ringSlotIndex === undefined ? [] : [i]);
   const result: ProofChoice[][] = [];
@@ -152,7 +154,8 @@ export async function certifiedSingleGcdModel(
   const constrained = [...prepared.model.ranges.keys()].some(axis => axis !== prepared.speedAttribute);
   const forced = options.strategies?.singleJobIntegerEnumeration === "on";
   const automatic = projectedDomain || (constrained && count >= 512 && foodCount <= 8);
-  if (!strategyEnabled(options.strategies, "singleJobIntegerEnumeration", automatic) || options.constraints?.maxToughnessMode || count > 8_000 ||
+  if (!strategyEnabled(options.strategies, "singleJobIntegerEnumeration", automatic) || options.constraints?.maxToughnessMode ||
+      count > MAX_ENUMERATION_CANDIDATES ||
       foodCount > 16 || (foodCount > 8 && foodCount * count > 48_000) ||
       prepared.model.resistanceAllocationVariables.length) return;
   const seed = start ?? greedyMipStart(options, prepared.model, prepared.useDps, { maxEvaluations: 50_000 },
@@ -178,4 +181,47 @@ export async function certifiedSingleGcdModel(
   if (!hint || verifiedSingleGcdScore(fixed, model, { selection, food, hint }) !== fullQ) return;
   return { options: fixed, prepared: model, start: { selection, food, hint },
     statistics: { branches: proof.branches, transitions: proof.transitions, maximumQ: proof.maximumQ } };
+}
+
+/** Find a stronger physical lower bound inside the ordinary equipment subset of a priced domain. */
+export async function improveSeedWithoutAllocations(
+  options: ExactMipOptions, prepared: Prepared, start: GreedyMipStart | undefined, checkActive: () => void,
+): Promise<GreedyMipStart | undefined> {
+  const { model, speedAttribute } = prepared;
+  const { constraints, foods } = options;
+  if (!start || start.resistanceAllocations?.size || !prepared.useDps || constraints?.maxToughnessMode ||
+      (constraints?.speedMin === undefined && constraints?.speedMax === undefined) ||
+      !model.ranges.has(speedAttribute) || ![...model.ranges.keys()].some(axis => axis !== speedAttribute) ||
+      model.resistanceAllocationVariables.length === 0 || foods.length === 0 || foods.length > 8 ||
+      (prepared.groups.find(group => group.name === "gcd")?.classes.length ?? 0) < 2 ||
+      !strategyEnabled(options.strategies, "singleJobIntegerEnumeration")) return;
+  const count = options.slots.reduce((sum, slot) => sum + slot.length, 0);
+  if (count > MAX_ENUMERATION_CANDIDATES || count * foods.length > 16_000 ||
+      !strategyEnabled(options.strategies, "singleJobCandidateProjection", count >= 512)) return;
+  checkActive();
+
+  const slots = options.slots.map(slot => slot.filter(item => item.resistanceWeaponAdjust === undefined));
+  if (!slots.every((slot, i) => slot.includes(start.selection[i]!))) return;
+  const previousQ = verifiedSingleGcdScore(options, prepared, start);
+  if (previousQ === undefined) return;
+
+  const ordinary = inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots });
+  const factorValues = new Map(prepared.groups.map(({ name, classes }) => [name, new Set(classes.map(entry => entry.value))]));
+  const ordinaryPrepared = await prepareExactMipModel(ordinary, prepared.primaryResourceSupportsEnabled, undefined, factorValues);
+  checkActive();
+  if (!ordinaryPrepared) return;
+  const hint = sparseMipStart(slots, foods, ordinaryPrepared.model.slotVariables, ordinaryPrepared.model.foodVariables,
+    start.selection, start.food);
+  if (!hint) return;
+  const certificate = await certifiedSingleGcdModel(ordinary, ordinaryPrepared, { ...start, hint }, options, prepared,
+    checkActive, true, true);
+  checkActive();
+  if (!certificate) return;
+
+  // Use this witness as a lower bound and retain the mixed-domain proof.
+  const { selection, food } = certificate.start;
+  const originalHint = sparseMipStart(options.slots, foods, model.slotVariables, model.foodVariables, selection, food);
+  if (!originalHint) return;
+  const candidate = { selection, food, hint: originalHint };
+  if ((verifiedSingleGcdScore(options, prepared, candidate) ?? -Infinity) > previousQ) return candidate;
 }

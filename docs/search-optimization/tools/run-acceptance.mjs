@@ -356,12 +356,13 @@ function parseArgs(argv) {
 }
 
 function formatVariablePressureLimits(config) {
-  const { gcdChoices, speedMin, speedMax, minTenacity, toughnessMinPercent, maximizeTenacity, forcedGear } = config;
+  const { gcdChoices, speedMin, speedMax, minTenacity, toughnessMinPercent, maximizeTenacity, excludedGearIds, forcedGear } = config;
   const parts = [`GCD=${gcdChoices?.map((tier) => tier.toFixed(2)).join(",") ?? "不限"}`];
   if (speedMin !== undefined || speedMax !== undefined) parts.push(`速度=${speedMin ?? "不限"}–${speedMax ?? "不限"}`);
   if (minTenacity !== undefined) parts.push(`坚韧≥${minTenacity}`);
   if (toughnessMinPercent !== undefined) parts.push(`减伤≥${toughnessMinPercent}%`);
   if (maximizeTenacity) parts.push("最高坚韧");
+  if (excludedGearIds?.length) parts.push(`排除装备=${excludedGearIds.join(",")}`);
   if (forcedGear) parts.push(`强制装备=${JSON.stringify(forcedGear)}`);
   return parts.join(" | ");
 }
