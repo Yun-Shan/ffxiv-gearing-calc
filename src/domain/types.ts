@@ -218,6 +218,7 @@ export interface LevelModifier {
 }
 
 export interface CalculationInput {
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[];
   stats: Stats;
   job: JobSchema;
   level: number;
@@ -252,7 +253,18 @@ export interface EquipmentRestrictions {
   forcedGear?: ForcedGearMap;
 }
 
+/** Weights on the additional expected damage from critical and direct hits. */
+export interface DamageCoefficients {
+  readonly critical: number;
+  readonly directHit: number;
+}
+
+export interface DamageCoefficientGroup extends DamageCoefficients {
+  readonly gcdChoices: readonly number[];
+}
+
 export interface OptimizationConfig extends EquipmentRestrictions {
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[];
   jobId: JobId;
   minItemLevel: number;
   maxItemLevel: number;
@@ -453,12 +465,13 @@ export interface JointOptimizationResult {
     objective: "damage" | "dps";
     optimalityScope: string;
     outerBound: string;
-    innerSolverStatus: JointMipStatus;
+    innerSolverStatus: JointMipStatus | "CoefficientPartitionProof";
     formalCertificate: false;
     numericalLimitation: string;
     terminationReason: string;
     /** Older completed history records can omit the machine-readable proof source. */
-    termination?: JointMipTermination | "baseline-ceiling" | "shared-state-enumeration" | "shared-domain-enumeration" | "outer-branch-bound";
+    termination?: JointMipTermination | "baseline-ceiling" | "shared-state-enumeration" | "shared-domain-enumeration"
+      | "outer-branch-bound" | "coefficient-partitions";
   };
   statistics: {
     /** 从领域搜索入口到完整结果返回的耗时，单位为毫秒。 */

@@ -45,8 +45,8 @@ import styles from "./SingleWorkbench.module.scss";
 import type { WorkbenchRouting } from "@/ui/services/workbench-routing";
 import { useMobileResultViewport } from "@/ui/services/use-mobile-result-viewport";
 
-function summaryRows(draft: SingleDraft) {
-  const rows = conditionRows(draft.condition, draft.jobId).filter(
+function summaryRows(draft: SingleDraft, scoredGcd?: number) {
+  const rows = conditionRows(draft.condition, draft.jobId, undefined, scoredGcd).filter(
     ({ label }) => label !== "公式等级",
   );
   return [
@@ -56,10 +56,10 @@ function summaryRows(draft: SingleDraft) {
     { label: "强制装备", value: `${Object.keys(draft.equipment.forcedGear).length} 项` },
   ];
 }
-function Summary({ draft }: { draft: SingleDraft }) {
+function Summary({ draft, scoredGcd }: { draft: SingleDraft; scoredGcd?: number }) {
   return (
     <SidePanel.Rows>
-      {summaryRows(draft).map((row) => (
+      {summaryRows(draft, scoredGcd).map((row) => (
         <SidePanel.Row key={row.label} label={row.label}>
           {row.value}
         </SidePanel.Row>
@@ -222,7 +222,7 @@ export function SingleWorkbenchMain() {
               jobId: state.snapshot.jobId,
               effects: state.result.effects,
               rows: resultRows,
-              summaryRows: summaryRows(draft!),
+              summaryRows: summaryRows(draft!, state.result.effects.gcd),
             }}
             entries={[{
               ...buildResultMetricEntry(state.result),
@@ -258,7 +258,7 @@ export function SingleWorkbenchAside() {
       />
       <SidePanel.Content>
         {draft ? (
-          <Summary draft={draft} />
+          <Summary draft={draft} scoredGcd={state.phase === "result" ? state.result.effects.gcd : undefined} />
         ) : (
           <p className={styles.note}>
             选择职业后配置装备、食物与战斗条件。计算在本地浏览器完成。

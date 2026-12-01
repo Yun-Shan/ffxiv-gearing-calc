@@ -1,9 +1,10 @@
-import type { JointSearchOptions } from "./joint-types.ts";
+import type { ExactRatio, JointSearchOptions } from "./joint-types.ts";
 import type { createJointCandidateProofs } from "./joint-candidate-proofs.ts";
 import type { createJointSharedBounds } from "./joint-shared-bounds.ts";
 import type { createJointFactorCuts } from "./joint-factor-cuts.ts";
 import {
   cannotBeatThreshold,
+  necessaryJobRatio,
   ratioAtOrBelowThreshold,
   ratioSumAtOrBelowThreshold,
 } from "./joint-arithmetic.ts";
@@ -12,7 +13,6 @@ import { strictLogThresholdLoss } from "../core/exact-arithmetic.ts";
 
 import type { JointModel } from "./joint-model.ts";
 import type { JointCandidateBounds } from "./joint-candidate-bounds.ts";
-import type { JointIncumbent } from "./joint-results.ts";
 import type { LinearMipRow } from "../linear-mip.ts";
 import { strategyEnabled } from "../strategies.ts";
 
@@ -32,8 +32,9 @@ export function buildJointIterationRows(
   sharedBounds: ReturnType<typeof createJointSharedBounds>,
   factorCuts: ReturnType<typeof createJointFactorCuts>,
   groupCount: number,
-  best: JointIncumbent | undefined,
+  best: ExactRatio | undefined,
   excluded: readonly (readonly string[])[],
+  certifiedRatioUpperBounds?: readonly ExactRatio[],
 ) {
   const { rows, objective, jobSurrogates, baselineQ, maximumOffset, prefix } =
     model;
@@ -67,10 +68,17 @@ export function buildJointIterationRows(
       }
       for (let index = 0; index < jobSurrogates.length; index++) {
         const surrogate = jobSurrogates[index]!;
-        // 要使总和超过当前最优值且其他比值均不超过 1，还要求每个比值都大于 t。
+        // The required contribution can rise when even the other jobs'
+        // exact independent optima in this partition are below one.
+        const certified = certifiedRatioUpperBounds;
+        let individualLoss = loss;
+        if (certified !== undefined) {
+          const { numerator: needed, denominator } = necessaryJobRatio(best, certified, index);
+          if (needed > 0n && needed <= denominator) individualLoss = strictLogThresholdLoss(needed, denominator);
+        }
         const individualRhs =
           BigInt(surrogate.baseline - surrogate.offset - surrogate.error) -
-          loss;
+          individualLoss;
         if (
           individualRhs >= BigInt(Number.MIN_SAFE_INTEGER) &&
           individualRhs <= BigInt(Number.MAX_SAFE_INTEGER)

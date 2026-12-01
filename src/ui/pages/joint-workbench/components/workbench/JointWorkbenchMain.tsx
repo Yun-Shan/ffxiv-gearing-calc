@@ -265,7 +265,7 @@ function JobTab({
           jobId,
           effects: jobResult.effects,
           rows,
-          summaryRows: effectiveConfigRows(config, jobResult.calculationLevel),
+          summaryRows: effectiveConfigRows(config, jobResult.calculationLevel, jobResult.effects.gcd),
         }}
         objective={config.objective}
         entries={jobMetricEntries(jobId, result).map((entry) => ({
@@ -585,6 +585,7 @@ export function ResultMain({
                   summaryRows: effectiveConfigRows(
                     c,
                     result.jobResults[c.jobId]!.calculationLevel,
+                    result.jobResults[c.jobId]!.effects.gcd,
                   ),
                 },
               }))}

@@ -32,6 +32,7 @@ import {
 import { addStatsForJob } from "./job-stats.ts";
 export { validateCustomEquipmentStats } from "./custom-gear-parameters.ts";
 import type {
+  DamageCoefficientGroup,
   Effects,
   FoodResult,
   Gear,
@@ -60,6 +61,7 @@ export interface FixedGearsetInput {
   /** Formula level carried by the share link. */
   jobLevel: number;
   sync?: SyncTarget;
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[];
   gears: readonly FixedGearsetGearInput[];
   foodId: number;
 }
@@ -348,6 +350,7 @@ export function calculateFixedGearset(input: FixedGearsetInput): FixedGearsetRes
   const weaponStat = job.mainStat === "INT" || job.mainStat === "MND" ? "MDMG" : "PDMG";
   const effects = calculateEffects({
     clanIndex: 0,
+    damageCoefficientGroups: input.damageCoefficientGroups,
     stats,
     job,
     level: calculationLevel,

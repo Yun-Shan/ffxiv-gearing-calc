@@ -24,6 +24,20 @@ function seedFor(
 }
 
 describe("seed feasibility and shared-choice reconstruction", () => {
+  test("transfers a complete anchor only through destination candidates and checks the destination GCD", () => {
+    const body = equip(11, [0, 100, 200, 0, 0, 60]);
+    const anchorWeapon = equip(12, [100, 3_000, 200]);
+    const otherWeapon = equip(13, [100, 3_000, 200]);
+    const targetFavorite = equip(14, [100, 3_000, 900]);
+    const anchor = contextFor([[anchorWeapon], [body]], ["weapon", "body"]);
+    const target = contextFor([[body], [targetFavorite, otherWeapon]], ["body", "weapon"]);
+    target.job.id = "target";
+    const seed = seedFor(target);
+    expect(seed(new Map(), undefined, anchor)?.[0]?.selection).toEqual([body, otherWeapon]);
+    target.constraints = { speedMax: 59 };
+    expect(seed(new Map(), undefined, anchor)).toBeUndefined();
+  });
+
   test("reconstructs shared choices and preserves the original private choices", () => {
     const originalShared = equip(1, [100, 3000, 400]);
     const projectedShared = equip(2, [100, 3000, 200]);

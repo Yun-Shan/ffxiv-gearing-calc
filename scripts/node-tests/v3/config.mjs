@@ -1,5 +1,6 @@
 import { MAX_SEARCH_MS, UNLIMITED_SEARCH_MS } from "./limits.mjs";
 import { parseSearchStrategies } from "../search-strategies.mjs";
+import { damageCoefficientGroupsError } from "../../../src/domain/damage-coefficients.ts";
 
 const DEFAULT_JOBS = ["RDM", "BLM"];
 
@@ -8,7 +9,7 @@ const sharedSlots = new Set([
 ]);
 const constraintNames = new Set([
   "gcdChoices", "speedMin", "speedMax", "minTenacity", "toughnessMinPercent", "maximizeTenacity",
-  "excludedGearIds",
+  "excludedGearIds", "damageCoefficientGroups",
 ]);
 
 function parseJobs(env, jobSchemas) {
@@ -71,6 +72,12 @@ function parseConstraintObject(job, value) {
   const normalized = {};
   for (const [name, rawValue] of Object.entries(value)) {
     if (!constraintNames.has(name)) throw new Error(`${job} 的约束字段不受支持：${name}`);
+    if (name === "damageCoefficientGroups") {
+      const error = damageCoefficientGroupsError(rawValue);
+      if (error) throw new Error(`${job}.${name}：${error}`);
+      normalized[name] = rawValue;
+      continue;
+    }
     if (name === "maximizeTenacity") {
       if (typeof rawValue !== "boolean") {
         throw new Error(`${job}.${name} 必须是布尔值`);

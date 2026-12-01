@@ -10,9 +10,10 @@ import type { ShareView } from "@/share/types";
 
 describe("workbench result initialization", () => {
   it.each([...realSearch, ...dutyMetadata])(
-    "preserves ordinary re-sharing for $label",
+    "upgrades a published link and re-shares its workbench result in format 2 for $label",
     (fixture) => {
-      const input = workbenchResultFromShare(restoreShare(fixture.binary));
+      const restored = restoreShare(fixture.binary);
+      const input = workbenchResultFromShare(restored);
       const results =
         input.mode === "single"
           ? [input.result]
@@ -34,7 +35,12 @@ describe("workbench result initialization", () => {
             }
           : {}),
       });
-      expect(toBase64url(encodeShareBinary(document))).toBe(fixture.binary);
+      const bytes = encodeShareBinary(document);
+      expect(bytes[0]).toBe(input.mode === "joint" ? 66 : 2);
+      expect(bytes).toEqual(encodeShareBinary(restored.document));
+      const roundTrip = restoreShare(toBase64url(bytes));
+      expect(roundTrip.document.configs.every((job) => job.damageCoefficientGroups === undefined)).toBe(true);
+      expect(roundTrip.results.map((result) => result.score)).toEqual(restored.results.map((result) => result.score));
       if (input.mode === "joint")
         expect(input.result).not.toHaveProperty("proof");
     },

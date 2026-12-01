@@ -140,6 +140,7 @@ export function assembleResult(
     level: prepared.jobLevel,
     weaponDamage: stats[weaponStat] ?? 0,
     clanIndex: prepared.clanIndex,
+    damageCoefficientGroups: config.damageCoefficientGroups,
   });
   const damagePerSecond = effects.damage / effects.gcd;
   return {

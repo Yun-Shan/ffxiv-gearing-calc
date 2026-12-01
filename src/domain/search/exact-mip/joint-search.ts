@@ -1,4 +1,5 @@
 import { prepareJointJobs } from "./joint-preparation.ts";
+import { snapshotDamageCoefficients } from "../../damage-coefficients.ts";
 import { assertUniqueJobFoodAttributes } from "../food-parameters.ts";
 import {
   validateJointInitialResults,
@@ -21,7 +22,7 @@ import { prepareJointIdentity } from "./joint-identity.ts";
 import { assembleJointModel } from "./joint-model.ts";
 import { prepareJointCandidateBounds } from "./joint-candidate-bounds.ts";
 import { assembleJointRatioEnvelope } from "./joint-ratio-envelope.ts";
-import { createJointCandidateProofs } from "./joint-candidate-proofs.ts";
+import { createJointCandidateProofs, jointPriceCutsForThreshold } from "./joint-candidate-proofs.ts";
 import { createJointSharedBounds } from "./joint-shared-bounds.ts";
 import { createJointFactorCuts } from "./joint-factor-cuts.ts";
 import type { ExactMipResult } from "./types.ts";
@@ -35,8 +36,22 @@ import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candi
 
 export type { JointPreparedJob } from "./joint-types.ts";
 
-export async function findBestJointFactorMip(
+export function findBestJointFactorMip(options: JointSearchOptions) {
+  return solveJointFactorMip(options);
+}
+
+/** Internal partition search. Its bounds come from completed enclosing-domain proofs. */
+export function findImprovingJointFactorMip(
   options: JointSearchOptions,
+  bounds: { improvementThreshold?: ExactRatio; certifiedRatioUpperBounds: readonly ExactRatio[] },
+) {
+  return solveJointFactorMip(options, bounds.improvementThreshold, bounds.certifiedRatioUpperBounds);
+}
+
+async function solveJointFactorMip(
+  options: JointSearchOptions,
+  improvementThreshold?: ExactRatio,
+  certifiedRatioUpperBounds?: readonly ExactRatio[],
 ): Promise<
   | {
       results: ExactMipResult[];
@@ -49,12 +64,29 @@ export async function findBestJointFactorMip(
 > {
   const startedAt = performance.now();
   const strategies = normalizeSearchStrategies(options.strategies);
+  if (options.jobs.some(({ options }) => (options.damageCoefficientGroups?.length ?? 0) > 0)) {
+    throw new TypeError("按 GCD 设置的伤害系数须使用联合完整域搜索");
+  }
+  if (improvementThreshold !== undefined && (improvementThreshold.denominator <= 0n ||
+      improvementThreshold.numerator < 0n ||
+      improvementThreshold.numerator > BigInt(options.jobs.length) * improvementThreshold.denominator))
+    throw new RangeError("联合分组的目标截止值无效");
+  if (certifiedRatioUpperBounds !== undefined &&
+      (certifiedRatioUpperBounds.length !== options.jobs.length ||
+        certifiedRatioUpperBounds.some(({ numerator, denominator }) =>
+          denominator <= 0n || numerator <= 0n || numerator > denominator)))
+    throw new RangeError("联合分组的职业上界无效");
+  const isCoefficientPartition = certifiedRatioUpperBounds !== undefined;
   options = {
     ...options,
     strategies,
     jobs: options.jobs.map((job) => ({
       ...job,
-      options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, { ...job.options, strategies }),
+      options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, {
+        ...job.options,
+        strategies,
+        damageCoefficients: snapshotDamageCoefficients(job.options.damageCoefficients),
+      }),
     })),
   };
   const jointMaxSearchMs = options.maxSearchMs;
@@ -84,7 +116,7 @@ export async function findBestJointFactorMip(
   assertUniqueJobFoodAttributes(options.jobs);
   const identity = prepareJointIdentity(options);
   const { originalSelectionIdentity } = identity;
-  const preparation = await prepareJointJobs(options, identity, isCancelled);
+  const preparation = await prepareJointJobs(options, identity, isCancelled, isCoefficientPartition);
   requireSearchActive();
   if (preparation === undefined) return undefined;
   const {
@@ -126,6 +158,7 @@ export async function findBestJointFactorMip(
     preparedJobs,
     assembled,
     candidateBounds,
+    certifiedRatioUpperBounds,
   );
   const {
     ratioUpperBoundScale,
@@ -178,9 +211,14 @@ export async function findBestJointFactorMip(
     (sum, { prepared }) => sum + prepared.groups.length,
     0,
   );
-  if (best !== undefined) {
-    sharedBounds.prepareSharedPairUpperBounds(best.numerator, best.denominator);
-    sharedBounds.prepareSharedAssignmentUpperBounds(best);
+  const thresholdForIteration = (): ExactRatio | undefined =>
+    improvementThreshold !== undefined && (best === undefined ||
+      best.numerator * improvementThreshold.denominator < improvementThreshold.numerator * best.denominator)
+      ? improvementThreshold : best;
+  const initialThreshold = thresholdForIteration();
+  if (initialThreshold !== undefined) {
+    sharedBounds.prepareSharedPairUpperBounds(initialThreshold.numerator, initialThreshold.denominator);
+    sharedBounds.prepareSharedAssignmentUpperBounds(initialThreshold);
   }
   const modelAssemblyMs = performance.now() - modelAssemblyStartedAt;
   const profileBackend = "HiGHS";
@@ -297,15 +335,21 @@ export async function findBestJointFactorMip(
   let postSolveMs = 0;
   let previousGuide: JointGuideFeedback | undefined;
   let projectionMs = 0;
+  let priceCuts: ReadonlySet<string> | undefined;
+  let solveBounds = bounds;
+  const ratioCapacity = certifiedRatioUpperBounds?.reduce((sum, { numerator, denominator }) =>
+    sum + (numerator * ratioUpperBoundScale + denominator - 1n) / denominator, 0n) ??
+    BigInt(options.jobs.length) * ratioUpperBoundScale;
   const signatureObjective = new Map([...objective].map(([name, q]) => [name, q / SURROGATE_OBJECTIVE_SCALE]));
   while (true) {
     throwIfCancelled(isCancelled);
-    if (best !== undefined) {
+    const threshold = thresholdForIteration();
+    if (threshold !== undefined) {
       sharedBounds.prepareSharedPairUpperBounds(
-        best.numerator,
-        best.denominator,
+        threshold.numerator,
+        threshold.denominator,
       );
-      sharedBounds.prepareSharedAssignmentUpperBounds(best);
+      sharedBounds.prepareSharedAssignmentUpperBounds(threshold);
     }
     requireSearchActive();
     const memory = getMemoryUsageSnapshot();
@@ -321,14 +365,26 @@ export async function findBestJointFactorMip(
       sharedBounds,
       factorCuts,
       groupCount,
-      best,
+      threshold,
       excluded,
+      certifiedRatioUpperBounds,
     );
+    if (isCoefficientPartition && priceCuts === undefined && threshold !== undefined &&
+        100n * threshold.numerator >= (100n * BigInt(preparedJobs.length) - 2n) * threshold.denominator &&
+        jobLowerBounds.some(Boolean)) {
+      priceCuts = jointPriceCutsForThreshold(
+        preparedJobs, jobLowerBounds, assembled.jobSurrogates.map(({ offset }) => offset),
+        assembled.prefix, checkProjection,
+      );
+      if (priceCuts.size > 0) {
+        solveBounds = bounds.map((bound) => priceCuts!.has(bound.name) ? { ...bound, max: 0 } : bound);
+      }
+    }
     // 固定模型是公共前缀，每个已解码签名在末尾恰好生成一行排除。
     const restrictions = solveRows.slice(rows.length, solveRows.length - excluded.length);
     const guide = chooseJointGuide(ratioUpperBoundObjectiveEnabled, restrictions, previousGuide);
     const optimizingRatioUpperBound = guide === "ratio-bound";
-    if (guide === "signature" && best && excluded.length > 0 && projectionMs < 42_000) {
+    if (guide === "signature" && best && threshold === best && excluded.length > 0 && projectionMs < 42_000) {
       const begin = performance.now();
       const available = jointMaxSearchMs === undefined ? Infinity : jointMaxSearchMs - (begin - startedAt);
       const projection = projectRemainingDomain(options, preparedJobs, assembled, jobLowerBounds, signatureRestrictions,
@@ -359,7 +415,7 @@ export async function findBestJointFactorMip(
       }
     }
     throwIfCancelled(isCancelled);
-    const solutionHint = createJointSolutionHint(
+    const hint = createJointSolutionHint(
       options,
       preparedJobs,
       assembled,
@@ -367,6 +423,7 @@ export async function findBestJointFactorMip(
       best,
       solverRuns,
     );
+    const keepHint = !priceCuts?.size || ![...hint].some(([name, value]) => value > 0 && priceCuts!.has(name));
     iterationModelBuildMs += performance.now() - iterationModelBuildStartedAt;
     if (options.onSolverProgress !== undefined)
       emitProfileEvent(
@@ -380,6 +437,7 @@ export async function findBestJointFactorMip(
           variables: bounds.length,
           constraints: solveRows.length,
           nonzeros: solveRows.reduce((sum, row) => sum + row.terms.size, 0),
+          jointPriceCuts: priceCuts?.size ?? 0,
           sharedPairConflictCuts: sharedBounds.sharedPairConflictRows.size,
           sharedAssignmentConflictCuts:
             sharedBounds.sharedAssignmentConflictRows.size,
@@ -423,12 +481,12 @@ export async function findBestJointFactorMip(
       name: "joint_factor_product",
       objective: optimizingRatioUpperBound ? ratioUpperBoundObjective : guide === "signature" ? signatureObjective : new Map(),
       rows: solveRows,
-      variables: bounds,
+      variables: solveBounds,
       binaryVariables: binaries,
       integerVariables: generals,
       timeLimitMs: jointMaxSearchMs === undefined ? undefined : jointMaxSearchMs - (performance.now() - startedAt),
-      ...(solutionHint.size === 0 ? {} : { solutionHint }),
-      ...(best === undefined || !optimizingRatioUpperBound
+      ...(hint.size === 0 || !keepHint ? {} : { solutionHint: hint }),
+      ...(threshold === undefined || !optimizingRatioUpperBound
         ? {}
         : {
             stopWhenDualBoundProvesOptimal: (dualBound: number) => {
@@ -436,8 +494,8 @@ export async function findBestJointFactorMip(
               if (!Number.isSafeInteger(conservativeIntegerUpperBound))
                 return false;
               return (
-                BigInt(conservativeIntegerUpperBound) * best!.denominator <=
-                best!.numerator * ratioUpperBoundScale
+                BigInt(conservativeIntegerUpperBound) * threshold.denominator <=
+                threshold.numerator * ratioUpperBoundScale
               );
             },
           }),
@@ -457,7 +515,7 @@ export async function findBestJointFactorMip(
     );
     requireSearchActive();
     if (output.Status === "DualBound") {
-      if (!optimizingRatioUpperBound || !best) throw new Error("联合 MIP 返回了无对应比例上界证明的 DualBound");
+      if (!optimizingRatioUpperBound || !threshold) throw new Error("联合 MIP 返回了无对应比例上界证明的 DualBound");
       innerSolverStatus = "DualBound";
       termination = "ratio-dual-bound";
       postSolveMs += performance.now() - postSolveStartedAt;
@@ -471,7 +529,7 @@ export async function findBestJointFactorMip(
     }
     if (output.Status !== (optimizingRatioUpperBound ? "Optimal" : "FeasibleSignature"))
       throw new Error(`联合因子 MIP 在 ${guide} 路线没有返回预期的可验证解：${output.Status}`);
-    validateMipSolution(solveRows, bounds, output.Columns);
+    validateMipSolution(solveRows, solveBounds, output.Columns);
     const upperBoundScaled = optimizingRatioUpperBound
       ? ratioUpperBoundVariables.reduce(
           (sum, name) =>
@@ -495,32 +553,35 @@ export async function findBestJointFactorMip(
     if (upperBoundScaled !== undefined && upperBoundScaled * denominator < numerator * ratioUpperBoundScale) {
       throw new Error("联合比例上界低于本次原配装的精确得分");
     }
-    const improved = best === undefined || numerator * best.denominator > best.numerator * denominator;
-    if (best === undefined || improved) {
+    const improved = threshold === undefined || numerator * threshold.denominator > threshold.numerator * denominator;
+    if (improved) {
       best = { numerator, denominator, results };
       options.onProgress?.(
         `联合因子 MIP 当前最优归一化总和=${Number(numerator) / Number(denominator)}`,
       );
     }
+    const resultingThreshold = thresholdForIteration();
     if (
       upperBoundScaled !== undefined &&
-      upperBoundScaled * best.denominator <=
-        best.numerator * ratioUpperBoundScale
+      resultingThreshold !== undefined &&
+      upperBoundScaled * resultingThreshold.denominator <=
+        resultingThreshold.numerator * ratioUpperBoundScale
     ) {
       postSolveMs += performance.now() - postSolveStartedAt;
       break;
     }
     postSolveMs += performance.now() - postSolveStartedAt;
-    if (best.numerator === BigInt(options.jobs.length) * best.denominator) {
+    if (best && best.numerator === BigInt(options.jobs.length) * best.denominator) {
       innerSolverStatus = optimizingRatioUpperBound ? "Optimal" : "FeasibleSignature";
       termination = "theoretical-score";
       break;
     }
     excluded.push(signature);
-    previousGuide = { guide, improved, restrictions, saturated: upperBoundScaled === BigInt(options.jobs.length) * ratioUpperBoundScale };
+    previousGuide = { guide, improved, restrictions, saturated: upperBoundScaled === ratioCapacity };
   }
   requireSearchActive();
-  if (best === undefined) return undefined;
+  if (best === undefined || (improvementThreshold !== undefined &&
+      best.numerator * improvementThreshold.denominator <= improvementThreshold.numerator * best.denominator)) return undefined;
   const elapsedMs = performance.now() - startedAt;
   const profile = {
     elapsedMs,

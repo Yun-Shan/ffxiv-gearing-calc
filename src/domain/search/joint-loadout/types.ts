@@ -1,4 +1,4 @@
-import type { createIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
+import type { IntegerDamageFactorEvaluator } from "../equipped-effects.ts";
 import type { ExactMipOptions, ExactMipResult } from "../loadout-finder-exact-mip.ts";
 import type { EquipInfo, FoodInfo, SharedSlotProjection } from "../types.ts";
 import type { HighsCallbackTrace } from "../linear-mip.ts";
@@ -88,16 +88,22 @@ export type FoodChoice = {
   foodVariants?: ReadonlyMap<string, readonly FoodInfo[]>;
 };
 
+export type CoefficientDomainOptimum = {
+  model: Pick<ExactMipOptions, "constraints" | "gcdToSpeedRange" | "damageCoefficients" | "damageFactorScale" | "evaluationFunction">;
+  result: ExactMipResult;
+};
+
 export type JobContext = {
   job: JointLoadoutJobV3;
   solverSlots: readonly (readonly EquipInfo[])[];
   indexByName: Map<string, number>;
-  factorEvaluator: ReturnType<typeof createIntegerDamageFactorEvaluator>;
+  factorEvaluator: IntegerDamageFactorEvaluator;
   attributeIndexes: Map<number, number>;
   equipAttributes: WeakMap<EquipInfo, readonly number[]>;
   optimum: ExactMipResult;
   optimumProduct: bigint;
   optimumGcd: number;
+  coefficientDomainOptima?: CoefficientDomainOptimum[];
   active: boolean;
   constraints: ExactMipOptions["constraints"];
 };

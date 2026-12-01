@@ -3,6 +3,7 @@ import { gameData, type SyncTarget } from "@/domain";
 import { bounds } from "@/ui/services/app-config";
 import { syncTargetKey } from "@/ui/services/sync-selection";
 import { useJobConditionScope } from "../../../scope";
+import { recognizeJobCoefficientPresets } from "../../../draft";
 import type { SearchRangeDraft, ValidationIssue } from "../../../types";
 import { SyncLevelSelect } from "./sync-level-select/SyncLevelSelect";
 import { ClanSelect } from "./clan-select/ClanSelect";
@@ -105,13 +106,23 @@ export function SearchRangeSectionFields({
 }
 
 export function SearchRangeSection() {
-  const { draft, updateDraft, readOnly, validation } = useJobConditionScope();
+  const { jobId, draft, updateDraft, readOnly, validation } = useJobConditionScope();
   return (
     <SearchRangeSectionFields
       range={draft.range}
       readOnly={readOnly}
       issues={validation?.sections.range.issues ?? []}
-      onChange={(range) => updateDraft((current) => ({ ...current, range }))}
+      onChange={(range) => updateDraft((current) => {
+        if (syncTargetKey(current.range.sync) === syncTargetKey(range.sync) &&
+            current.range.syncDuty === range.syncDuty)
+          return { ...current, range };
+        const groups = recognizeJobCoefficientPresets(
+          jobId, range.sync, current.jobCoefficientGroups, range.syncDuty,
+        );
+        return groups === current.jobCoefficientGroups
+          ? { ...current, range }
+          : { ...current, range, jobCoefficientGroups: groups };
+      })}
     />
   );
 }

@@ -1,4 +1,4 @@
-import type { JobId } from "@/domain";
+import type { DamageCoefficientGroup, JobId } from "@/domain";
 import type { UiOptimizationConfig as OptimizationConfig } from "@/ui/services/search-config";
 
 export type SearchRangeDraft = Pick<
@@ -13,6 +13,9 @@ export type GcdDraft =
 
 export type FoodDraft = { mode: "auto" } | { mode: "specific"; foodId: number };
 
+export type JobCoefficientGroup = DamageCoefficientGroup &
+  { preset?: { level: number; gcd?: number; encounterId?: number } };
+
 export type TankStrategy = "any" | "tenacity" | "reduction" | "maximize";
 
 /** Empty numeric input is an editing state; the strategy itself is always explicit. */
@@ -25,6 +28,7 @@ export type TankConditionDraft =
 export interface JobConditionDraft {
   range: SearchRangeDraft;
   gcd: GcdDraft;
+  jobCoefficientGroups?: JobCoefficientGroup[];
   food: FoodDraft;
   tank: TankConditionDraft;
 }
@@ -74,6 +78,7 @@ export interface CompiledJobCondition {
     | "syncDuty"
     | "clanIndex"
     | "gcdChoices"
+    | "damageCoefficientGroups"
     | "speedMin"
     | "speedMax"
     | "minTenacity"
@@ -105,6 +110,7 @@ export interface JobValidation {
   sections: Readonly<{
     range: SectionValidation;
     gcd: SectionValidation;
+    jobCoefficientGroups: SectionValidation;
     tank: SectionValidation;
   }>;
 }

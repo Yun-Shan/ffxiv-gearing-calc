@@ -14,6 +14,7 @@ import {
   jointStateFromSession,
 } from "@/ui/pages/joint-workbench/useJointWorkbenchController";
 import { jointWorkbenchDraftFromConfig } from "@/ui/pages/joint-workbench/joint-workbench-state";
+import { recognizeJobCoefficientPresets } from "@/ui/features/job-condition/draft";
 import type { JointWorkbenchPhase } from "@/ui/pages/joint-workbench/joint-workbench-types";
 import {
   clearWorkbenchSession,
@@ -57,6 +58,7 @@ interface Adapter<S> {
   conditionsFromResult(
     state: Extract<AnyState, { phase: "result" }>,
   ): S | undefined;
+  recognizeConditions(state: S): S;
 }
 
 const adapters: { [M in WorkbenchMode]: Adapter<StateByMode[M]> } = {
@@ -78,6 +80,21 @@ const adapters: { [M in WorkbenchMode]: Adapter<StateByMode[M]> } = {
         draft: singleDraftFromConfig(value.snapshot),
       });
     },
+    recognizeConditions: (value) => {
+      if (value.phase !== "conditions") return value;
+      const condition = value.draft.condition;
+      const groups = recognizeJobCoefficientPresets(
+        value.draft.jobId,
+        condition.range.sync,
+        condition.jobCoefficientGroups,
+        condition.range.syncDuty,
+      );
+      if (groups === condition.jobCoefficientGroups) return value;
+      return {
+        ...value,
+        draft: { ...value.draft, condition: { ...condition, jobCoefficientGroups: groups } },
+      };
+    },
   },
   joint: {
     hydrate: (value) =>
@@ -96,6 +113,25 @@ const adapters: { [M in WorkbenchMode]: Adapter<StateByMode[M]> } = {
         phase: "conditions",
         draft: jointWorkbenchDraftFromConfig(value.snapshot.config),
       });
+    },
+    recognizeConditions: (value) => {
+      if (value.phase !== "conditions") return value;
+      let conditions = value.draft.conditions;
+      for (const jobId of value.draft.jobs) {
+        const condition = conditions[jobId];
+        const groups = recognizeJobCoefficientPresets(
+          jobId,
+          value.draft.shared.range.sync,
+          condition.jobCoefficientGroups,
+          value.draft.shared.range.syncDuty,
+        );
+        if (groups !== condition.jobCoefficientGroups) {
+          conditions = { ...conditions, [jobId]: { ...condition, jobCoefficientGroups: groups } };
+        }
+      }
+      return conditions === value.draft.conditions
+        ? value
+        : { ...value, draft: { ...value.draft, conditions } };
     },
   },
 };
@@ -311,6 +347,11 @@ export class WorkbenchRuntime {
       if (result?.phase === "result") {
         state = adapters[target.mode].conditionsFromResult(result);
       }
+    }
+    if (target.phase === "conditions" && port.state.phase === "result" && state) {
+      state = target.mode === "single"
+        ? adapters.single.recognizeConditions(state as SingleState)
+        : adapters.joint.recognizeConditions(state as JointWorkbenchPhase);
     }
     if (target.phase === "progress" && port.state.phase !== "progress") {
       state = port.phases.get("conditions");

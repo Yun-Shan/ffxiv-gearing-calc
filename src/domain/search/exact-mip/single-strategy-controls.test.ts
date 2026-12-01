@@ -392,6 +392,43 @@ test("factor and resource switches remove only optional model pruning and suppor
   expect(disabledFilter.isPossiblyFeasibleFactorTuple(signature)).toBe(true);
 });
 
+test("joint coefficient partition excludes incompatible GCD classes on the same speed coordinate", async () => {
+  const options = fixture({ factorReachability: "off" });
+  options.slots = [[equipment(7001, [150, 1000, 200, 200, 200, 0, 0]),
+    equipment(7002, [150, 1000, 200, 200, 200, 400, 400])]];
+  options.foods = [];
+  options.constraints = { gcdChoices: [2.50, 2.48] };
+  const gcdClasses = (prepared: NonNullable<Awaited<ReturnType<typeof modelPreparation.prepareExactMipModel>>>) =>
+    prepared.groups
+      .find(({ name }) => name === "gcd")!.classes.map(({ value }) => value);
+  expect(gcdClasses((await modelPreparation.prepareExactJointJobModel(options, true))!)).toEqual([250, 248]);
+  expect(gcdClasses((await modelPreparation.prepareExactJointJobModel({ ...options, speedAttributeId: 6 }, true))!))
+    .toContain(249);
+  expect(gcdClasses((await modelPreparation.prepareExactMipModel(options))!)).toContain(249);
+  expect(gcdClasses((await modelPreparation.prepareExactMipModel(options, true))!)).toContain(249);
+});
+
+test("a neutral full-domain proof can close an unbound tier using the canonical range fallback", async () => {
+  const progress: string[] = [];
+  const constrained = fixture(undefined, "damage");
+  const speed = equippedSpeedRangeForGcd("RDM", 100, 2.48)!.min;
+  const first = equipment(7001, [150, 1000, 800, 400, 200, speed, 0]);
+  const second = equipment(7002, [150, 1000, 800, 400, 200, 0, 0]);
+  const options = markCanonicalEvaluatorCandidateUpperBound({
+    ...constrained,
+    slots: [[first, second]],
+    foods: [],
+    constraints: { gcdChoices: [2.50, 2.48] },
+    gcdToSpeedRange: undefined,
+    damageCoefficientGroups: [{ gcdChoices: [2.48], critical: 2, directHit: 1 }],
+    onProgress: (message: string) => progress.push(message),
+  });
+  const result = await findBestLoadoutExactMip(options, true, true);
+  expect(result?.selection[0]).toBe(first);
+  expect(result?.statistics.signatureBandProof).toBe(true);
+  expect(progress).toContain("无修正全档最优上界已排除默认系数档");
+});
+
 test("T11 off cannot be silently re-enabled by T34 on with a speed constraint", async () => {
   const options = fixture({ speedFoodProjection: "off", foodProductBound: "on" });
   options.constraints = { speedMax: 20 };

@@ -1,4 +1,4 @@
-import { createIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
+import { createSearchIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
 import type { ExactMipResult } from "../loadout-finder-exact-mip.ts";
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import { equipmentIdentity } from "../equipment-identity.ts";
@@ -38,7 +38,7 @@ export function prepareCandidates(
       job,
       solverSlots: job.options.slots,
       indexByName,
-      factorEvaluator: createIntegerDamageFactorEvaluator(job.options.job, job.options.jobLevel, job.options.statIndexes, job.options.clanIndex),
+      factorEvaluator: createSearchIntegerDamageFactorEvaluator(job.options),
       attributeIndexes,
       equipAttributes: new WeakMap(),
       optimum: undefined as unknown as ExactMipResult,

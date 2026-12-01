@@ -1,5 +1,7 @@
 import { gameData } from "./data.ts";
 import { assertClanIndex, defaultClanIndex } from "./clans.ts";
+import { applyHitDamageExpectations, damageCoefficientGroupsError, damageCoefficientsForGcd } from "./damage-coefficients.ts";
+import { combatGcdModifier, gcdCentisecondsForSpeed } from "./gcd.ts";
 import { blueMageWeaponDamageAddition } from "./search/equipped-effects.ts";
 import { jobLevelModifiers } from "./jobs.ts";
 import type {
@@ -118,7 +120,10 @@ export function calculateEffects({
   level,
   weaponDamage,
   clanIndex,
+  damageCoefficientGroups,
 }: CalculationInput): Effects {
+  const error = damageCoefficientGroupsError(damageCoefficientGroups);
+  if (error) throw new TypeError(error);
   const levelMod = levelModifierFor(level);
   const attackModifier = job.statModifiers[job.mainStat];
   const hpModifier = job.statModifiers.hp;
@@ -151,22 +156,21 @@ export function calculateEffects({
   const adjustedWeaponDamage =
     weaponDamage + floor((main * attackModifier) / 1000) +
     (job.id === "BLU" ? blueMageWeaponDamageAddition((stats.INT ?? 0) - (calculateBaseStats(job, level, clanIndex).INT ?? 0)) : 0);
-  const damage =
+  const baseDamage =
     0.01 *
     adjustedWeaponDamage *
     mainDamage *
     detDamage *
     tenDamage *
-    job.traitDamageMultiplier *
-    ((crtDamage - 1) * crtChance + 1) *
-    (0.25 * dhtChance + 1);
+    job.traitDamageMultiplier;
   const speed = stats[getSpeedStat(job)] ?? sub;
-  const gcd =
-    floor(
-      (floor(((1000 - floor((130 * (speed - sub)) / div)) * 2500) / 1000) *
-        (level >= 80 ? job.gcdModifier : 100)) /
-        1000,
-    ) / 100;
+  const gcd = gcdCentisecondsForSpeed(speed, levelMod, combatGcdModifier(job.id, level, job.gcdModifier)) / 100;
+  const damage = applyHitDamageExpectations(
+    baseDamage,
+    (crtDamage - 1) * crtChance,
+    0.25 * dhtChance,
+    damageCoefficientsForGcd(damageCoefficientGroups, gcd),
+  );
   const hp =
     levelMod.hp * hpModifier +
     floor(

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { jobCoefficientPresets } from "@/domain/jobCoefficientPresets";
 import fixtures from "@/share/__fixtures__/real-search.json";
 import { restoreShare } from "@/share/restore";
 import { makeConfig, currentDataVersion } from "@/ui/services/app-config";
@@ -19,9 +20,19 @@ import {
   jointStateFromResult,
   jointStateFromSession,
 } from "@/ui/pages/joint-workbench/useJointWorkbenchController";
-import { jointWorkbenchDraftFromConfig } from "@/ui/pages/joint-workbench/joint-workbench-state";
+import {
+  createJointWorkbenchDraft,
+  createJointWorkbenchRuntime,
+  jointWorkbenchDraftFromConfig,
+} from "@/ui/pages/joint-workbench/joint-workbench-state";
 import type { JointWorkbenchPhase } from "@/ui/pages/joint-workbench/joint-workbench-types";
 import type { WorkbenchResult } from "@/ui/services/workbench-result";
+
+// Exercise a pooled preset and a single-tier preset sharing the same pair,
+// independently of future leaderboard refreshes.
+vi.mock("@/fflogs/ultimate-presets.generated.json", () => ({
+  default: [{ jobId: "SAM", level: 100, name: "妖星乱舞绝境战", encounterId: 1085, critical: 0.9053, directHit: 1 }],
+}));
 
 let history: ReturnType<typeof createMemoryHistory>;
 beforeEach(() => {
@@ -32,7 +43,7 @@ afterEach(() => {
   history.destroy();
 });
 const conditions = (
-  jobId: "PLD" | "SAM" = "PLD",
+  jobId: "PLD" | "SAM" | "WAR" = "PLD",
 ): Extract<SingleState, { phase: "conditions" }> => ({
   phase: "conditions",
   draft: singleDraftFromConfig(makeConfig(jobId)),
@@ -64,6 +75,149 @@ function setup() {
 }
 
 describe("workbench transition ownership", () => {
+  it("recognizes presets in the retained single draft after returning from a result", () => {
+    const { runtime } = setup();
+    const port = runtime.port("single");
+    const draft = conditions("SAM");
+    draft.draft.condition.gcd = { mode: "tiers", tiers: [2.08] };
+    draft.draft.condition.jobCoefficientGroups = [
+      { gcdChoices: [2.08], critical: 0.9053, directHit: 1 },
+      { gcdChoices: [2.14], critical: 0.9063, directHit: 1 },
+      { gcdChoices: [2.3], critical: 0.9063, directHit: 1 },
+      { gcdChoices: [2.4], critical: 0.8, directHit: 1, preset: { level: 90, gcd: 2.4 } },
+      { gcdChoices: [2.2, 2.24], critical: 0.9053, directHit: 1 },
+    ];
+    const original = structuredClone(draft);
+    const result = fixtureResult("single");
+    if (result.mode !== "single") throw new Error("single fixture expected");
+    port.publish(draft, "push");
+    port.publish(singleStateFromResult(result), "replace");
+    runtime.prepare(location("/single/conditions"));
+
+    const restored = port.initialState as Extract<SingleState, { phase: "conditions" }>;
+    expect(restored.draft.jobId).toBe("SAM");
+    expect(restored.draft.condition.gcd).toBe(draft.draft.condition.gcd);
+    expect(restored.draft.equipment).toBe(draft.draft.equipment);
+    expect(restored.draft.condition.jobCoefficientGroups).toEqual([
+      { gcdChoices: [2.08], critical: 0.9053, directHit: 1, preset: { level: 100, gcd: 2.08 } },
+      { gcdChoices: [2.14], critical: 0.9063, directHit: 1, preset: { level: 100, gcd: 2.14 } },
+      { gcdChoices: [2.3], critical: 0.9063, directHit: 1 },
+      { gcdChoices: [2.4], critical: 0.8, directHit: 1 },
+      { gcdChoices: [2.2, 2.24], critical: 0.9053, directHit: 1, preset: { level: 100, encounterId: 1085 } },
+    ]);
+    expect(draft).toEqual(original);
+    expect(readWorkbenchSession().session).toEqual({ mode: "single", phase: "conditions", draft: restored.draft });
+
+    port.publish(singleStateFromResult(result), "replace");
+    runtime.prepare(location("/single/conditions"));
+    expect(port.initialState).toBe(restored);
+  });
+
+  it.each([90, 100])("recognizes retained joint draft groups at shared level %i without replacing its runtime", (level) => {
+    const { runtime } = setup();
+    const port = runtime.port("joint");
+    const draft = createJointWorkbenchDraft(["BRD", "DNC"]);
+    draft.shared.range.sync = { kind: "jobLevel", value: level };
+    const bard250 = { gcdChoices: [2.5], critical: 1.0068, directHit: 0.982 };
+    const bard249 = { gcdChoices: [2.49], critical: 1.0068, directHit: 0.9819 };
+    const dancerPreset = jobCoefficientPresets.find(({ jobId, gcd }) => jobId === "DNC" && gcd === 2.5)!;
+    const dancer250 = { gcdChoices: [2.5], critical: dancerPreset.critical, directHit: dancerPreset.directHit };
+    draft.conditions.BRD.gcd = { mode: "tiers", tiers: [2.5] };
+    draft.conditions.BRD.jobCoefficientGroups = [bard250, bard249];
+    draft.conditions.DNC.gcd = { mode: "tiers", tiers: [2.5] };
+    draft.conditions.DNC.jobCoefficientGroups = [dancer250, bard249];
+    const jointRuntime = createJointWorkbenchRuntime(draft.jobs);
+    jointRuntime.BRD.gcdAnalysis = { status: "ready", key: "preserve", feasibleTiers: [2.5, 2.49] };
+    const state: Extract<JointWorkbenchPhase, { phase: "conditions" }> = {
+      phase: "conditions", draft, runtime: jointRuntime,
+    };
+    const original = structuredClone(draft);
+    const result = fixtureResult("joint");
+    if (result.mode !== "joint") throw new Error("joint fixture expected");
+    port.publish(state, "push");
+    port.publish(jointStateFromResult(result), "replace");
+    runtime.prepare(location("/joint/conditions"));
+
+    const restored = port.initialState as Extract<JointWorkbenchPhase, { phase: "conditions" }>;
+    expect(restored.runtime).toBe(jointRuntime);
+    expect(restored.draft.shared).toBe(draft.shared);
+    expect(restored.draft.jobs).toBe(draft.jobs);
+    expect(restored.draft.conditions.BRD.gcd).toBe(draft.conditions.BRD.gcd);
+    expect(restored.draft.conditions.DNC.gcd).toBe(draft.conditions.DNC.gcd);
+    const at100 = (group: typeof bard250) => level === 100
+      ? { ...group, preset: { level, gcd: group.gcdChoices[0] } }
+      : group;
+    expect(restored.draft.conditions.BRD.jobCoefficientGroups).toEqual([at100(bard250), at100(bard249)]);
+    expect(restored.draft.conditions.DNC.jobCoefficientGroups).toEqual([at100(dancer250), bard249]);
+    expect(draft).toEqual(original);
+    expect(readWorkbenchSession().session).toEqual({ mode: "joint", phase: "conditions", draft: restored.draft });
+    port.publish(jointStateFromResult(result), "replace");
+    runtime.prepare(location("/joint/conditions"));
+    expect(port.initialState).toBe(restored);
+  });
+
+  it.each([
+    { jobId: "SAM" as const, sync: { kind: "jobLevel" as const, value: 90 }, gcdChoices: [2.08], critical: 0.9053, directHit: 1 },
+    { jobId: "WAR" as const, sync: undefined, gcdChoices: [2.08], critical: 0.9053, directHit: 1 },
+    { jobId: "SAM" as const, sync: undefined, gcdChoices: [2.08, 2.14], critical: 0.9063, directHit: 1 },
+    { jobId: "SAM" as const, sync: undefined, gcdChoices: [2.08], critical: 0.9053, directHit: 0.9999 },
+  ])("preserves unmatched cached groups for $jobId", ({ jobId, sync, gcdChoices, critical, directHit }) => {
+    const { runtime } = setup();
+    const port = runtime.port("single");
+    const draft = conditions(jobId);
+    draft.draft.condition.range.sync = sync;
+    draft.draft.condition.jobCoefficientGroups = [{ gcdChoices, critical, directHit }];
+    const result = fixtureResult("single");
+    if (result.mode !== "single") throw new Error("single fixture expected");
+    port.publish(draft, "push");
+    port.publish(singleStateFromResult(result), "replace");
+    runtime.prepare(location("/single/conditions"));
+    expect(port.initialState).toBe(draft);
+    expect(draft.draft.condition.jobCoefficientGroups?.[0]).not.toHaveProperty("preset");
+  });
+
+  it("drops stale preset identity when the retained draft uses a different formula level", () => {
+    const { runtime } = setup();
+    const port = runtime.port("single");
+    const draft = conditions("SAM");
+    draft.draft.condition.range.sync = { kind: "jobLevel", value: 90 };
+    draft.draft.condition.jobCoefficientGroups = [{
+      gcdChoices: [2.08], critical: 0.9053, directHit: 1,
+      preset: { level: 100, gcd: 2.08 },
+    }];
+    const result = fixtureResult("single");
+    if (result.mode !== "single") throw new Error("single fixture expected");
+    port.publish(draft, "push");
+    port.publish(singleStateFromResult(result), "replace");
+    runtime.prepare(location("/single/conditions"));
+    const restored = port.initialState as Extract<SingleState, { phase: "conditions" }>;
+    expect(restored.draft.condition.jobCoefficientGroups).toEqual([
+      { gcdChoices: [2.08], critical: 0.9053, directHit: 1 },
+    ]);
+    expect(restored.draft.condition.range.sync).toEqual({ kind: "jobLevel", value: 90 });
+  });
+
+  it("keeps manual values editable after returning from progress and after a conditions refresh", () => {
+    const { runtime } = setup();
+    const port = runtime.port("single");
+    const draft = conditions("SAM");
+    draft.draft.condition.gcd = { mode: "tiers", tiers: [2.08] };
+    draft.draft.condition.jobCoefficientGroups = [{ gcdChoices: [2.08], critical: 0.9053, directHit: 1 }];
+    port.publish(draft, "push");
+    port.publish({
+      phase: "progress", snapshot: makeConfig("SAM"),
+      progress: { phase: "prepare", startedAt: 1, hasFeasibleCandidate: false },
+      startedAt: 1, dataVersion: currentDataVersion,
+    }, "push");
+    runtime.prepare(location("/single/conditions"));
+    expect(port.initialState).toBe(draft);
+    expect(draft.draft.condition.jobCoefficientGroups?.[0]).not.toHaveProperty("preset");
+    const refreshed = new WorkbenchRuntime(true);
+    refreshed.prepare(location("/single/conditions"));
+    const restored = refreshed.port("single").initialState as Extract<SingleState, { phase: "conditions" }>;
+    expect(restored.draft.condition.jobCoefficientGroups?.[0]).not.toHaveProperty("preset");
+  });
+
   it.each(["single", "joint"] as const)(
     "rebuilds missing %s conditions from the restored result snapshot",
     (mode) => {

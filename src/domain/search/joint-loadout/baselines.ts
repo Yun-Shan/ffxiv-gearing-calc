@@ -1,16 +1,18 @@
 import { findBestLoadoutExactMip, type ExactMipOptions, type ExactMipResult } from "../loadout-finder-exact-mip.ts";
 import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
-import type { JobContext, JointLoadoutV3Options, MutableStatistics } from "./types.ts";
+import type { CoefficientDomainOptimum, JobContext, JointLoadoutV3Options, MutableStatistics } from "./types.ts";
 import { canonicalBaselineDamageAttributes, dedupeEquivalentBaselineRingCandidates, pruneInnerSlots } from "./candidate-dominance.ts";
 import { factorsForResult, integerDamageProduct } from "./score.ts";
 import { minimumTimeLimit } from "./job-options.ts";
 import { strategyEnabled } from "../strategies.ts";
+import { damageCoefficientPartitions } from "../exact-mip/damage-coefficient-partitions.ts";
+import { betterFactors } from "../exact-mip/factor-model.ts";
 
 /** Complete the independent optima before shared pruning or restricted solving. */
 export async function solveBaselines({
   options, contexts, preserveCommonSlotIndexes, objective, mutable,
   assertWithinBudget, remainingTimeLimit, remainingWorkerTimeLimit, timeLimitMs,
-  cancellationRequested, baselineConcurrency,
+  cancellationRequested, baselineConcurrency, partitionForJointMip,
 }: {
   options: JointLoadoutV3Options;
   contexts: readonly JobContext[];
@@ -23,9 +25,11 @@ export async function solveBaselines({
   timeLimitMs: number | undefined;
   cancellationRequested: () => boolean;
   baselineConcurrency: number;
+  partitionForJointMip: boolean;
 }): Promise<boolean> {
   assertWithinBudget("单职业最优基线");
-  const baselineTasks: ExactMipOptions[] = [];
+  const pending: { context: JobContext; model: ExactMipOptions }[] = [];
+  const domainResults = new Map<JobContext, CoefficientDomainOptimum[]>();
   const canParallelizeBaselines = options.baselineExecutor !== undefined &&
     contexts.every((context) => context.job.options.equipmentAttributeExtractor === undefined);
   const assignBaseline = (context: JobContext, optimum: ExactMipResult | undefined): boolean => {
@@ -41,13 +45,32 @@ export async function solveBaselines({
     }
     return true;
   };
+  const acceptDomain = (context: JobContext, model: ExactMipOptions, result: ExactMipResult | undefined) => {
+    if (result === undefined) return;
+    const { constraints, gcdToSpeedRange, damageCoefficients, damageFactorScale, evaluationFunction } = model;
+    domainResults.get(context)!.push({
+      model: { constraints, gcdToSpeedRange, damageCoefficients, damageFactorScale, evaluationFunction },
+      result,
+    });
+  };
+  const solveDomainLocally = async (context: JobContext, model: ExactMipOptions) => {
+    assertWithinBudget("单职业最优基线");
+    const remaining = minimumTimeLimit(remainingTimeLimit(), context.job.options.maxSearchMs);
+    if (remaining !== undefined && remaining <= 0) {
+      throw new Error(`V3 搜索超过 ${timeLimitMs}ms，未完成最优性证明（单职业最优基线）；未返回近似结果`);
+    }
+    const search = remaining === undefined ? model : inheritCanonicalEvaluatorCandidateUpperBound(
+      model, { ...model, maxSearchMs: remaining },
+    );
+    const optimum = await findBestLoadoutExactMip(search, true);
+    assertWithinBudget("单职业最优基线");
+    return optimum;
+  };
   for (const context of contexts) {
     const remainingMs = remainingTimeLimit();
     if (remainingMs !== undefined && remainingMs <= 0) {
       throw new Error(`V3 搜索超过 ${timeLimitMs}ms，未完成最优性证明（单职业最优基线）；未返回近似结果`);
     }
-    mutable.innerSolves++;
-    mutable.cacheMisses++;
     options.onProgress?.(`V3：正在计算 ${context.job.id} 的单职业最优伤害基线`);
     const onSolverCallback = options.onSolverCallback ?? context.job.options.onSolverCallback;
     // solverSlots 中的非共享槽位已经具有精确的帕累托前沿。
@@ -103,29 +126,73 @@ export async function solveBaselines({
         }),
       }),
     } satisfies ExactMipOptions);
-    if (!canParallelizeBaselines) {
-      const optimum = await findBestLoadoutExactMip(baselineOptions, true);
-      if (!assignBaseline(context, optimum)) return false;
-    } else {
-      baselineTasks.push(baselineOptions);
+    const models = partitionForJointMip ? damageCoefficientPartitions(baselineOptions) : [baselineOptions];
+    if (models.length === 0) return false;
+    domainResults.set(context, []);
+    for (const model of models) {
+      mutable.innerSolves++;
+      mutable.cacheMisses++;
+      if (canParallelizeBaselines) {
+        pending.push({ context, model });
+      } else {
+        const optimum = await solveDomainLocally(context, model);
+        acceptDomain(context, model, optimum);
+      }
     }
+    if (!canParallelizeBaselines && domainResults.get(context)!.length === 0) return false;
   }
   if (canParallelizeBaselines) {
-    const baselineResults = await options.baselineExecutor!(baselineTasks, {
+    const baselineResults = await options.baselineExecutor!(pending.map(({ model }) => model), {
       independentBaseline: true,
       remainingMs: remainingWorkerTimeLimit,
       isCancelled: cancellationRequested,
       maxConcurrency: Math.min(baselineConcurrency, contexts.length),
     });
     assertWithinBudget("单职业最优基线");
-    if (baselineResults === undefined) return false;
-    if (baselineResults.length !== contexts.length) {
-      throw new Error("并发基线工作线程返回的职业数量不匹配");
-    }
-    for (let index = 0; index < contexts.length; index++) {
-      if (!assignBaseline(contexts[index]!, baselineResults[index])) return false;
+    if (baselineResults === undefined) {
+      // A batch-level infeasibility does not identify which coefficient domain
+      // failed. A different domain of the same job may still be feasible.
+      if (pending.length === contexts.length) return false;
+      for (const [index, { context, model }] of pending.entries()) {
+        mutable.innerSolves++;
+        mutable.cacheMisses++;
+        acceptDomain(context, model, await solveDomainLocally(context, model));
+        if (pending[index + 1]?.context !== context && domainResults.get(context)!.length === 0) return false;
+      }
+    } else {
+      if (baselineResults.length !== pending.length || pending.some((_, index) => !Object.hasOwn(baselineResults, index))) {
+        throw new Error("并发基线工作线程返回的职业数量不匹配");
+      }
+      for (const [index, { context, model }] of pending.entries()) {
+        acceptDomain(context, model, baselineResults[index]);
+      }
     }
   }
 
+  for (const context of contexts) {
+    const domains = domainResults.get(context)!;
+    const maximizeTenacity = context.constraints?.maxToughnessMode === true;
+    let optimum: ExactMipResult | undefined;
+    let optimumFactors: ReturnType<typeof factorsForResult> | undefined;
+    for (const { result } of domains) {
+      if (maximizeTenacity && result.maximumToughness === undefined) {
+        throw new Error(`职业 ${context.job.id} 的最高坚韧基线缺少最大值`);
+      }
+      const difference = (result.maximumToughness ?? 0) - (optimum?.maximumToughness ?? 0);
+      if (optimum !== undefined && maximizeTenacity && difference < 0) continue;
+      const factors = factorsForResult(context, result);
+      if (optimum === undefined || (maximizeTenacity && difference > 0) ||
+          betterFactors(factors, optimumFactors, objective === "dps")) {
+        optimum = result;
+        optimumFactors = factors;
+      }
+    }
+    if (!assignBaseline(context, optimum)) return false;
+    if (partitionForJointMip) {
+      context.coefficientDomainOptima = maximizeTenacity
+        ? domains.filter(({ result }) => result.maximumToughness === optimum!.maximumToughness)
+        : domains;
+    }
+  }
   return true;
 }

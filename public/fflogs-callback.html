@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>FFLogs 授权</title>
+  </head>
+  <body>
+    <p id="status" role="status">请返回配装器，继续或重新发起 FFLogs 授权。</p>
+    <script>
+      const params = new URLSearchParams(location.search);
+      history.replaceState(null, "", location.pathname);
+      const state = params.get("state");
+      const code = params.get("code");
+      const denied = params.has("error");
+      if (/^[0-9a-f]{64}$/.test(state ?? "") && (code || denied) && typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("ffxiv-gearing-calc:fflogs-callback:" + state);
+        const timeout = setTimeout(() => channel.close(), 3000);
+        channel.onmessage = ({ origin, data }) => {
+          if (origin !== location.origin || data?.type !== "fflogs-callback-received") return;
+          clearTimeout(timeout);
+          channel.close();
+          document.querySelector("#status").textContent = "授权响应已发送，可以关闭此窗口。";
+          window.close();
+        };
+        channel.postMessage({ type: "fflogs-callback", state, code, denied });
+      }
+    </script>
+  </body>
+</html>

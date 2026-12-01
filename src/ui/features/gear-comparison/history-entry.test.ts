@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OptimizationResult } from "@/domain";
 import type { SearchHistoryRecord } from "@/ui/services/search-history";
+import { scoredDamageCoefficients } from "./comparison-model";
 import {
   historyComparisonEntry,
   historyComparisonOptions,
@@ -56,6 +57,18 @@ describe("history comparison adapter", () => {
     expect(adapted.snapshot.effects).toBe(result.effects);
     expect(adapted.snapshot.damagePerPotency).toBe(456.78);
     expect(adapted.snapshot.damagePerSecond).toBe(789.12);
+  });
+
+  it("recovers the coefficients applied to the saved result's actual GCD", () => {
+    const damageCoefficientGroups = [
+      { gcdChoices: [2.48], critical: 0.9876, directHit: 1 },
+      { gcdChoices: [2.49, 2.5], critical: 1.1234, directHit: 0 },
+    ];
+    const adapted = historyComparisonEntry(record({
+      config: { jobId: "PLD", damageCoefficientGroups },
+    }), "PLD");
+    expect(adapted.snapshot.damageCoefficientGroups).toEqual(damageCoefficientGroups);
+    expect(scoredDamageCoefficients(adapted.snapshot)).toEqual({ critical: 1.1234, directHit: 0 });
   });
 
   it("extracts only the requested completed Joint profession result", () => {

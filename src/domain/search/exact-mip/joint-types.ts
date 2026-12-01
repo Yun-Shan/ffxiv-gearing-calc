@@ -25,7 +25,7 @@ export type JointSearchOptions = {
   equipmentIdentity: (equipment: EquipInfo) => string;
   foodIdentity: (food: FoodInfo) => string;
   objective: "damage" | "dps";
-  /** 完全共享且未强制指定的戒指对所用的内部对称性破除策略。 */
+  /** 调用方证书。两槽同时共享且没有位置约束，各职业按共享身份互换的候选须保留物理变体、求解属性和唯一性。 */
   canonicalSharedRingPair?: boolean;
   /** 默认为当前精确松弛；禁用时跳过可选的配对上界约束行。 */
   ratioUpperPairPolicy?: "default" | "disabled";

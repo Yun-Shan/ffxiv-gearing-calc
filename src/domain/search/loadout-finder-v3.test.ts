@@ -5,6 +5,7 @@ import type { Stat } from "../types.ts";
 import {
   createDamageGcdVectorEvaluator,
   createIntegerDamageFactorEvaluator,
+  equippedEffects,
   equippedSpeedRangeForGcd,
   equippedToughnessForMitigationPercent,
   type IntegerDamageFactors,
@@ -278,6 +279,8 @@ function makeJob(
     slotNames?: readonly SlotName[];
     foods?: readonly FoodInfo[];
     constraints?: ExactMipOptions["constraints"];
+    damageCoefficients?: ExactMipOptions["damageCoefficients"];
+    damageCoefficientGroups?: ExactMipOptions["damageCoefficientGroups"];
     damageOverride?: (
       attributes: readonly number[],
     ) => { damage: number; gcd: number } | undefined;
@@ -323,6 +326,9 @@ function makeJob(
     level,
     statIndexes,
     maxContributions,
+    0,
+    options.damageCoefficients,
+    options.damageCoefficientGroups,
   );
   const speedAttributeId =
     job === "SAM" || job === "RPR" || job === "VPR" || job === "MCH" ? 8 : 5;
@@ -334,6 +340,8 @@ function makeJob(
       objective: "dps" as const,
       job: job as Job,
       jobLevel: level,
+      damageCoefficients: options.damageCoefficients,
+      damageCoefficientGroups: options.damageCoefficientGroups,
       attributeIds,
       statIndexes,
       slots,
@@ -597,11 +605,17 @@ function enumerateJob(job: JobInput): Candidate[] {
     job.options.job,
     job.options.jobLevel,
     job.options.statIndexes,
+    job.options.clanIndex,
+    job.options.damageCoefficients,
   );
   const foodChoices =
     job.options.foods.length === 0 ? [undefined] : job.options.foods;
   const candidates: Candidate[] = [];
   for (const selection of cartesian(job.options.slots)) {
+    const firstRing = selection.find(({ ringSlotIndex }) => ringSlotIndex === 0);
+    const secondRing = selection.find(({ ringSlotIndex }) => ringSlotIndex === 1);
+    if (firstRing !== undefined && firstRing.itemId === secondRing?.itemId &&
+        (firstRing.isUnique || secondRing.isUnique)) continue;
     for (const selectedFood of foodChoices) {
       const attributes = vectorFor(selection, selectedFood);
       const factors = factorEvaluator(attributes);
@@ -613,12 +627,23 @@ function enumerateJob(job: JobInput): Candidate[] {
         !Number.isFinite(evaluation.gcd)
       )
         continue;
+      // Use the unadjusted game factors, followed by an independent common
+      // denominator and an exact lookup at the final, food-adjusted GCD.
+      const groups = job.options.damageCoefficientGroups;
+      const weights = groups?.find((group) =>
+        group.gcdChoices.some((gcd) => Math.round(gcd * 100) === factors.gcdCentiseconds),
+      );
+      const product = groups?.length ? exactProduct({
+        ...factors,
+        critical: 1_000_000 * 10_000 + Math.round((weights?.critical ?? 1) * 10_000) * (factors.critical - 1_000_000),
+        directHit: 4_000 * 10_000 + Math.round((weights?.directHit ?? 1) * 10_000) * (factors.directHit - 4_000),
+      }) : exactProduct(factors);
       const candidate: Candidate = {
         selection,
         food: selectedFood,
         attributes,
         factors,
-        product: exactProduct(factors),
+        product,
         gcdCentiseconds: factors.gcdCentiseconds,
         damage: evaluation.damage,
         gcd: evaluation.gcd,
@@ -903,6 +928,7 @@ async function runJoint(
     cacheLimit?: number;
     objective?: "damage" | "dps";
     commonSlotProjections?: readonly SharedSlotProjection[];
+    strategies?: Parameters<typeof findBestJointLoadoutV3>[0]["strategies"];
   } = {},
 ) {
   return findBestJointLoadoutV3({
@@ -1145,20 +1171,40 @@ test("a single shared assignment is proved with exact per-job solves instead of 
     "the singleton shared domain must be proved without starting the joint factor MIP");
 });
 
-test("fixed shared assignments solve independent job bounds in one parallel batch", async () => {
-  const sharedRing = equipment(8_650, { 2: 25, 3: 25, 4: 25, 5: 25, 6: 25, 8: 25 });
+test("the independent and restricted workers preserve each job's separate GCD coefficient groups", async () => {
+  const redMageFast = equippedSpeedRangeForGcd("RDM", 100, 2.49)!.min;
+  const samuraiBase = equippedEffects("SAM", 100, {})!.gcd;
+  const samuraiFastGcd = (Math.round(samuraiBase * 100) - 1) / 100;
+  const samuraiFasterGcd = (Math.round(samuraiBase * 100) - 2) / 100;
+  const samuraiFast = equippedSpeedRangeForGcd("SAM", 100, samuraiFastGcd)!.min;
+  const sharedRing = equipment(8_650, { 2: 400, 5: redMageFast, 8: samuraiFast });
   const inputJobs = [
     makeJob("RDM", {
-      ringCandidates: [equipment(8_651, { 1: 900 }), sharedRing],
+      slotNames: ["weapon", "ring"],
+      weaponCandidates: [equipment(8_655, { 1: 1_100, 2: 1_300, 4: 1_150 }, { MDMG: 160 })],
+      ringCandidates: [equipment(8_651, { 4: 200 }), sharedRing,
+        equipment(8_653, { 5: equippedSpeedRangeForGcd("RDM", 100, 2.48)!.min })],
+      damageCoefficientGroups: [
+        { gcdChoices: [2.50], critical: 3.0137, directHit: 2.0001 },
+        { gcdChoices: [2.48], critical: 0, directHit: 0 },
+      ],
       foods: [],
     }),
     makeJob("SAM", {
-      ringCandidates: [equipment(8_652, { 7: 900 }), sharedRing],
+      slotNames: ["weapon", "ring"],
+      weaponCandidates: [equipment(8_656, { 7: 1_100, 2: 1_300, 4: 1_150 }, { PDMG: 160 })],
+      ringCandidates: [equipment(8_652, { 4: 240 }), sharedRing,
+        equipment(8_654, { 8: equippedSpeedRangeForGcd("SAM", 100, samuraiFasterGcd)!.min })],
+      damageCoefficientGroups: [
+        { gcdChoices: [samuraiBase], critical: 2.0001, directHit: 3.0001 },
+        { gcdChoices: [samuraiFasterGcd], critical: 0, directHit: 0 },
+      ],
       foods: [],
     }),
   ];
   const expected = oracle(inputJobs, ["ring"], "independent");
   assert.ok(expected);
+  assert.ok(expected.approximate < 2, "each weighted job optimum uses its private ring");
   const jobs = inputJobs.map((job) => {
     const slots = job.options.slots.map((slot) => slot.map((item) => ({
       ...item,
@@ -1175,6 +1221,7 @@ test("fixed shared assignments solve independent job bounds in one parallel batc
   const workerExecutor = await createParallelBaselineExecutor();
   assert.ok(workerExecutor);
   const taskBatches: string[][] = [];
+  const coefficientsByBatch: Record<string, ExactMipOptions["damageCoefficientGroups"]>[] = [];
   const supportPolicies: (string | undefined)[][] = [];
   let actual: JointLoadoutV3Result | undefined;
   try {
@@ -1186,6 +1233,7 @@ test("fixed shared assignments solve independent job bounds in one parallel batc
       maxSearchMs: 20_000,
       baselineExecutor: async (tasks, control) => {
         taskBatches.push(tasks.map((task) => task.job));
+        coefficientsByBatch.push(Object.fromEntries(tasks.map((task) => [task.job, task.damageCoefficientGroups])));
         supportPolicies.push(tasks.map((task) => task.candidateResourceSupportProfile));
         return workerExecutor(tasks, control);
       },
@@ -1199,9 +1247,174 @@ test("fixed shared assignments solve independent job bounds in one parallel batc
     "one batch computes the solo baselines and one batch computes the fixed shared assignment");
   assert.deepEqual(taskBatches.map((batch) => batch.length), [2, 2],
     "both independent per-job bounds must be submitted together");
+  const expectedCoefficients = Object.fromEntries(jobs.map((job) => [job.id, job.options.damageCoefficientGroups]));
+  assert.deepEqual(coefficientsByBatch, [expectedCoefficients, expectedCoefficients]);
+  assert.equal(actual!.jobResults.RDM!.gcd, 2.49);
+  assert.equal(actual!.jobResults.SAM!.gcd, samuraiFastGcd);
   assert.deepEqual(new Set(taskBatches[1]), new Set(["RDM", "SAM"]));
   assert.deepEqual(supportPolicies, [["disabled", "disabled"], ["compact", "compact"]],
     "two-job searches use lean solo baselines and compact restricted proof models");
+});
+
+test("shared state keeps slower equipment and food when the final GCD selects different coefficients", async () => {
+  const faster = equippedSpeedRangeForGcd("RDM", 100, 2.49)!.min;
+  const sharedHeads = [
+    equipment(8_657, { 2: 300 }),
+    equipment(8_658, { 2: 300, 5: faster }),
+  ];
+  const sharedFoods = [food(8_659, []), {
+    ...food(8_660, []),
+    baseParams: [{ baseParamId: 5, multiplier: 1.1, baseValue: faster * 10, maxValue: faster }],
+  }];
+  const jobs = [
+    makeJob("RDM", {
+      slotNames: ["weapon", "head"], headCandidates: sharedHeads, foods: sharedFoods,
+      weaponCandidates: [equipment(8_661, { 1: 1_500, 2: 1_600 }, { MDMG: 160 })],
+      damageCoefficientGroups: [
+        { gcdChoices: [2.50], critical: 7, directHit: 0 },
+        { gcdChoices: [2.49], critical: 0, directHit: 0 },
+      ],
+    }),
+    makeJob("PCT", {
+      slotNames: ["weapon", "head"], headCandidates: sharedHeads, foods: sharedFoods,
+      weaponCandidates: [equipment(8_662, { 1: 1_500, 2: 1_600 }, { MDMG: 160 })],
+      damageCoefficientGroups: [
+        { gcdChoices: [2.49], critical: 2.2, directHit: 0 },
+        { gcdChoices: [2.48], critical: 1.0111, directHit: 1 },
+      ],
+    }),
+  ];
+  const expected = oracle(jobs, ["head"], "shared", "dps");
+  assert.ok(expected);
+  assert.equal(expected.chosen.RDM!.selection[1]!.itemId, sharedHeads[0]!.itemId);
+  assert.equal(expected.chosen.RDM!.food!.itemId, sharedFoods[0]!.itemId);
+  assert.equal(expected.optima.PCT!.gcd, 2.49, "independent baselines conflict");
+  const actual = await runJoint(jobs, ["head"], "shared", {
+    objective: "dps",
+    strategies: { sharedStateSearch: "on", resourceSupports: "on" },
+  });
+  assertMatchesOracle(actual, expected, jobs, ["head"], "shared", "dps");
+  assert.equal(actual!.proof.termination, "shared-state-enumeration");
+  assert.equal(actual!.statistics.exactSharedStateSearch?.resourcePriceCount, 0);
+
+  const partitioned = await runJoint(jobs, ["head"], "shared", {
+    objective: "dps",
+    strategies: { sharedStateSearch: "off", feasibleSeeds: "off" },
+  });
+  assertMatchesOracle(partitioned, expected, jobs, ["head"], "shared", "dps");
+  assert.equal(partitioned!.proof.innerSolverStatus, "CoefficientPartitionProof");
+  assert.equal(partitioned!.proof.termination, "coefficient-partitions");
+  assert.match(partitioned!.proof.terminationReason, /GCD 系数组合/);
+  assert.ok(partitioned!.statistics.upperBoundPrunes > 0);
+});
+
+test("three-job coefficient proof projects unsupported speed and food before splitting conflicting shared rings", async () => {
+  const fastGcd = 2.49;
+  const fastSpeed = equippedSpeedRangeForGcd("RDM", 100, fastGcd)!.min;
+  const criticalRingId = 8_680;
+  const directHitRingId = 8_681;
+  const fastRingId = 8_682;
+  const fallbackRingId = 8_683;
+  const firstRings = [
+    markedRing(criticalRingId, 0, { 2: 800 }, true),
+    markedRing(directHitRingId, 0, { 4: 650 }, false),
+    markedRing(fastRingId, 0, { 2: 900, 4: 800, 5: fastSpeed }, false),
+  ];
+  const secondRings = [
+    markedRing(criticalRingId, 1, { 2: 800 }, true),
+    markedRing(fallbackRingId, 1, { 2: 400, 4: 90 }, false),
+  ];
+  const sharedFoods = [food(8_684, [2]), food(8_685, [4]), {
+    ...food(8_686, []),
+    baseParams: [{ baseParamId: 5, multiplier: 1.1, baseValue: fastSpeed * 10, maxValue: fastSpeed }],
+  }];
+  const jobs = (["RDM", "PCT", "WHM"] as const).map((id, index) => {
+    const makeRdm = id === "RDM";
+    const slotNames = (index === 0 ? ["weapon", "ring", "ring2"] :
+      index === 1 ? ["ring2", "weapon", "ring"] : ["ring", "ring2", "weapon"]) as readonly SlotName[];
+    const job = makeJob(id, {
+      slotNames,
+      ringCandidates: firstRings,
+      weaponCandidates: [equipment(8_687 + index, { [-1]: 160, 1: 1_700, 9: 1_700, 2: 600, 4: 600 })],
+      foods: sharedFoods,
+      ...(makeRdm ? {
+        constraints: { gcdChoices: [2.50, fastGcd] },
+        damageCoefficientGroups: [
+          { gcdChoices: [2.50], critical: 8, directHit: 0 },
+          { gcdChoices: [fastGcd], critical: 0, directHit: 0 },
+        ],
+      } : {
+        damageCoefficients: { critical: 0.5, directHit: id === "PCT" ? 7 : 1 },
+      }),
+    });
+    const slots = job.options.slots.map((slot, position) => slotNames[position] === "ring2" ? secondRings : slot);
+    return { ...job, options: { ...job.options, slots, equipmentAttributeExtractor: undefined } };
+  });
+  const commonSlots = ["ring", "ring2"];
+  const expected = oracle(jobs, commonSlots, "shared", "dps");
+  assert.ok(expected);
+  assert.equal(expected.optima.RDM!.gcd, 2.50);
+  assert.equal(expected.optima.RDM!.selection[jobs[0]!.slotNames.indexOf("ring")]!.itemId, criticalRingId);
+  assert.equal(expected.optima.PCT!.selection[jobs[1]!.slotNames.indexOf("ring")]!.itemId, fastRingId);
+  const progress: string[] = [];
+  const result = await findBestJointLoadoutV3({
+    jobs,
+    objective: "dps",
+    foodStrategy: "shared",
+    commonSlots,
+    strategies: { sharedStateSearch: "off", feasibleSeeds: "off", candidateDominance: "off" },
+    maxSearchMs: 20_000,
+    onProgress: (message) => progress.push(message),
+  });
+  assertMatchesOracle(result, expected, jobs, commonSlots, "shared", "dps");
+  assert.equal(result!.proof.termination, "coefficient-partitions");
+  assert.equal(result!.proof.innerSolverStatus, "CoefficientPartitionProof");
+  assert.ok(progress.some((message) => message.includes("对 2 种共同食物分别证明分组上界")),
+    "the fixed-GCD projection removed one of the three common foods before the shared-food split");
+  assert.ok(progress.some((message) => message.includes("按未达成一致的共同装备身份继续证明分组")),
+    "the remaining fixed-food subdomain required a split on a conflicting ring");
+  assert.ok(result!.statistics.upperBoundPrunes > 0);
+  for (const job of jobs) {
+    const { selection, food: chosenFood } = result!.jobResults[job.id]!;
+    const first = selection[job.slotNames.indexOf("ring")]!;
+    const second = selection[job.slotNames.indexOf("ring2")]!;
+    assert.notEqual(first.itemId, fastRingId);
+    assert.notEqual(chosenFood?.itemId, sharedFoods[2]!.itemId);
+    assert.ok(first.itemId !== second.itemId || !first.isUnique && !second.isUnique);
+  }
+});
+
+test("the grouped baseline freezes the full-domain maximum tenacity before sharing", async () => {
+  const faster = equippedSpeedRangeForGcd("RDM", 100, 2.49)!.min;
+  const sharedHeads = [
+    equipment(8_663, { 2: 600, 6: 100 }),
+    equipment(8_664, { 2: 1_200, 5: faster, 6: 20 }),
+  ];
+  const makeRedMage = (privateTenacity: number) => makeJob("RDM", {
+    slotNames: ["weapon", "head"], foods: [],
+    headCandidates: [...sharedHeads, equipment(8_665, { 2: 1_100, 6: privateTenacity })],
+    weaponCandidates: [equipment(8_666, { 1: 1_500, 2: 1_300 }, { MDMG: 160 })],
+    damageCoefficientGroups: [{ gcdChoices: [2.49], critical: 10, directHit: 10 }],
+    constraints: { maxToughnessMode: true },
+  });
+  const pictomancer = makeJob("PCT", {
+    slotNames: ["weapon", "head"], headCandidates: sharedHeads, foods: [],
+    weaponCandidates: [equipment(8_667, { 1: 1_500, 2: 1_600 }, { MDMG: 160 })],
+  });
+  const jobs = [makeRedMage(100), pictomancer];
+  const expected = oracle(jobs, ["head"], "independent");
+  assert.ok(expected);
+  assert.equal(expected.optima.RDM!.selection[1]!.itemId, 8_665);
+  assert.equal(expected.chosen.RDM!.selection[1]!.itemId, sharedHeads[0]!.itemId);
+  const splitModels = { strategies: { sharedStateSearch: "off", feasibleSeeds: "off" } } as const;
+  const actual = await runJoint(jobs, ["head"], "independent", splitModels);
+  assertMatchesOracle(actual, expected, jobs, ["head"], "independent");
+  assert.equal(actual!.jobResults.RDM!.maximumToughness, 100);
+  assert.match(actual!.proof.terminationReason, /GCD 系数组合/);
+
+  const impossible = [makeRedMage(101), pictomancer];
+  assert.equal(oracle(impossible, ["head"], "independent"), undefined);
+  assert.equal(await runJoint(impossible, ["head"], "independent", splitModels), undefined);
 });
 
 test("large shared warm starts batch independent constrained job solves", async () => {

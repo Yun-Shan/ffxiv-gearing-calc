@@ -354,6 +354,87 @@ test("exact canonical MIP matches enumeration with capped base-value food", asyn
   assert.equal(exactFactorProduct(actualFactors), exactFactorProduct(expected.factors));
 });
 
+test("exact canonical MIP ranks critical and direct hit tradeoffs with corrected damage", async () => {
+  const critical = equipment(8310, 0, { 2: 800 });
+  const directHit = equipment(8311, 0, { 4: 400 });
+  const choices = [critical, directHit];
+  const weapon = equipment(8312, 160, { 1: 600, 3: 300 });
+  const damageCoefficients = { critical: 0.0001, directHit: 2.0001 };
+  const base = canonicalOptions({ slots: [[weapon], choices], foods: [] });
+  const weighted = markCanonicalEvaluatorCandidateUpperBound({
+    ...base,
+    damageCoefficients,
+    evaluationFunction: createDamageGcdVectorEvaluator("RDM", 100, statIndexes, undefined, 0, damageCoefficients),
+  });
+
+  const baseResult = await findBestLoadoutExactMip(base);
+  const weightedResult = await findBestLoadoutExactMip(weighted);
+  assert.equal(baseResult?.selection[1]?.itemId, critical.itemId);
+  assert.equal(weightedResult?.selection[1]?.itemId, directHit.itemId);
+  const exhaustiveScores = choices.map((choice) =>
+    weighted.evaluationFunction(canonicalAttributes([base.slots[0]![0]!, choice], undefined))!.damage);
+  assert.equal(weightedResult?.damage, Math.max(...exhaustiveScores));
+});
+
+test("variable GCD scoring proves the best corrected loadout across coefficient groups", async () => {
+  const speedFor = (gcd: number) => equippedSpeedRangeForGcd("RDM", 100, gcd)!.min;
+  const weapon = equipment(8313, 160, { 1: 600, 3: 300 });
+  const slower = equipment(8314, 0, { 2: 800, 5: speedFor(2.5) });
+  const middle = equipment(8315, 0, { 2: 850, 5: speedFor(2.49) });
+  const faster = equipment(8316, 0, { 2: 950, 5: speedFor(2.48) });
+  const choices = [slower, middle, faster];
+  const damageCoefficientGroups = [
+    { gcdChoices: [2.50, 2.47], critical: 10, directHit: 1 },
+    { gcdChoices: [2.48], critical: 1.0137, directHit: 0.9731 },
+  ];
+  const base = canonicalOptions({
+    slots: [[weapon], choices],
+    foods: [],
+    damageCoefficientGroups,
+    speedAttributeId: 5,
+    evaluationFunction: createDamageGcdVectorEvaluator("RDM", 100, statIndexes, undefined, 0, undefined, damageCoefficientGroups),
+    objective: "dps",
+  });
+  for (const constraints of [{}, { speedMin: speedFor(2.49), speedMax: speedFor(2.48) }, { gcdChoices: [2.5, 2.49, 2.48] }]) {
+    const input = markCanonicalEvaluatorCandidateUpperBound({ ...base, constraints });
+    const result = await findBestLoadoutExactMip(input, true);
+    assert.ok(result);
+    const exhaustive = choices.flatMap((choice) => {
+      const attributes = canonicalAttributes([base.slots[0]![0]!, choice], undefined);
+      if (constraints.speedMin !== undefined && attributes[5]! < constraints.speedMin) return [];
+      if (constraints.speedMax !== undefined && attributes[5]! > constraints.speedMax) return [];
+      const score = input.evaluationFunction(attributes)!;
+      return [{ itemId: choice.itemId, score: score.damage / score.gcd }];
+    }).sort((left, right) => right.score - left.score);
+    assert.equal(result.selection[1]?.itemId, exhaustive[0]!.itemId);
+    assert.equal(result.statistics.signatureBandProof, true);
+  }
+});
+
+test("multiple coefficient groups preserve the original domain's maximum tenacity", async () => {
+  const speed = equippedSpeedRangeForGcd("PLD", 100, 2.49)!.min;
+  const highDamage = equipment(8320, 0, { 2: 900, 6: 20 });
+  const highTenacity = equipment(8321, 0, { 5: speed, 6: 70 });
+  const weapon = equipment(8322, 160, { 1: 700 });
+  const tankIndexes = new Map<Stat, number>([
+    ["PDMG", 0], ["STR", 1], ["CRT", 2], ["DET", 3], ["DHT", 4], ["SKS", 5], ["TEN", 6],
+  ]);
+  const damageCoefficientGroups = [{ gcdChoices: [2.5], critical: 10, directHit: 1 }];
+  const result = await findBestLoadoutExactMip(canonicalOptions({
+    job: "PLD",
+    slots: [[weapon], [highDamage, highTenacity]],
+    foods: [],
+    statIndexes: tankIndexes,
+    speedAttributeId: 5,
+    toughnessAttributeId: 6,
+    constraints: { gcdChoices: [2.5, 2.49], maxToughnessMode: true },
+    damageCoefficientGroups,
+    evaluationFunction: createDamageGcdVectorEvaluator("PLD", 100, tankIndexes, undefined, 0, undefined, damageCoefficientGroups),
+  }), true);
+  assert.equal(result?.selection[1]?.itemId, highTenacity.itemId);
+  assert.equal(result?.maximumToughness, 70);
+});
+
 test("canonical candidate bounds automatically retain primary-resource support inequalities", async () => {
   const options = canonicalOptions({
     slots: [

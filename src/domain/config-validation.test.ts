@@ -30,6 +30,14 @@ const joint: JointOptimizationConfig = {
 };
 
 describe("current optimization configuration", () => {
+  it("owns the coefficient pair for the lifetime of the search request", () => {
+    const group = { gcdChoices: [2.48, 2.49], critical: 1.0137, directHit: 0.9731 };
+    const normalized = normalizeOptimizationConfig({ ...config, damageCoefficientGroups: [group] });
+    group.critical = 5;
+    group.gcdChoices.pop();
+    expect(normalized.damageCoefficientGroups).toEqual([{ gcdChoices: [2.48, 2.49], critical: 1.0137, directHit: 0.9731 }]);
+    expect(Object.isFrozen(normalized.damageCoefficientGroups?.[0]?.gcdChoices)).toBe(true);
+  });
   it("requires an explicit objective and clan while allowing all equipment restrictions to be absent", () => {
     expectTypeOf<OptimizationConfig>().toExtend<{
       objective: "damage" | "dps";
@@ -91,6 +99,9 @@ describe("current optimization configuration", () => {
     },
     { maxSearchMs: 100 },
     { clanIndex: clanCount - 1, objective: "dps" },
+    { damageCoefficientGroups: [{ gcdChoices: [2.5, 2.49], critical: 1.0137, directHit: 0.9731 }] },
+    { damageCoefficientGroups: [{ gcdChoices: [2.5], critical: 0, directHit: 10 }] },
+    { damageCoefficientGroups: [] },
   ])("accepts a current condition %j", (fields) => {
     expect(optimizationConfigError({ ...config, ...fields })).toBeUndefined();
   });
@@ -117,6 +128,18 @@ describe("current optimization configuration", () => {
       maxItemLevel: [Number.NaN, 0],
       clanIndex: [-1, 0.5, clanCount, Number.NaN],
       objective: ["other", null],
+      damageCoefficientGroups: [
+        null,
+        {},
+        [null],
+        ...[{}, { critical: 1 }, { critical: 1, directHit: 1, extra: 1 },
+          { critical: -0, directHit: 1 }, { critical: -0.0001, directHit: 1 },
+          { critical: 10.0001, directHit: 1 }, { critical: 1.00001, directHit: 1 },
+          { critical: 1, directHit: Infinity }, { critical: 1, directHit: "1" },
+        ].map(weights => [{ gcdChoices: [2.49], ...weights }]),
+        ...[null, [], [0], [2.501], [2.49, 2.49]].map(gcdChoices => [{ gcdChoices, critical: 1, directHit: 1 }]),
+        [{ gcdChoices: [2.49], critical: 1, directHit: 1 }, { gcdChoices: [2.49], critical: 0, directHit: 2 }],
+      ],
       sync: [
         null,
         {},

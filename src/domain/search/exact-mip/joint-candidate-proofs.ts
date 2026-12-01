@@ -2,9 +2,54 @@ import type { ModelRow } from "../core/model-types.ts";
 import { factorObjectiveLogScore } from "./factor-model.ts";
 import { strictLogThresholdLoss } from "../core/exact-arithmetic.ts";
 import { candidateUpperBoundCannotImproveJointIncumbent } from "../joint-candidate-upper-bound.ts";
+import { prepareSingleGcdIncumbentBound } from "./single-gcd-signature-bound.ts";
 
 import type { JointPreparedJob } from "./joint-types.ts";
 import type { JointCandidateBounds } from "./joint-candidate-bounds.ts";
+
+/** The job's threshold already includes the worst-case log rounding slack. */
+export function jointPriceCutsForThreshold(
+  preparedJobs: readonly JointPreparedJob[],
+  jobLowerBounds: readonly (ModelRow | undefined)[],
+  offsets: readonly number[],
+  prefix: (jobIndex: number, variable: string) => string,
+  checkActive: () => void,
+): Set<string> {
+  const removed = new Set<string>();
+  const budgetEnd = performance.now() + 1_000;
+  const exhausted = {};
+  const checkPrice = () => {
+    checkActive();
+    if (performance.now() >= budgetEnd) throw exhausted;
+  };
+  try {
+    for (const [index, { job, prepared }] of preparedJobs.entries()) {
+      const lower = jobLowerBounds[index];
+      const choices = job.options.constraints?.gcdChoices;
+      if (!lower || !choices?.length) continue;
+      const qMinimum = lower.rhs + offsets[index]!;
+      const bound = prepareSingleGcdIncumbentBound(
+        job.options, prepared, qMinimum, checkPrice, choices.length > 1,
+      );
+      if (!bound) continue;
+      const retained = new Set(bound.groups.flatMap(({ classes }) => classes.map(({ variable }) => variable)));
+      for (const { classes } of prepared.groups) for (const { variable } of classes) {
+        if (!retained.has(variable)) removed.add(prefix(index, variable));
+      }
+      for (const [slot, variables] of prepared.model.slotVariables.entries()) {
+        for (const [candidate, variable] of variables.entries()) {
+          if (!bound.slotMasks[slot]![candidate]) removed.add(prefix(index, variable));
+        }
+      }
+      for (const [food, variable] of prepared.model.foodVariables.entries()) {
+        if (!bound.foodMask[food]) removed.add(prefix(index, variable));
+      }
+    }
+  } catch (error) {
+    if (error !== exhausted) throw error;
+  }
+  return removed;
+}
 
 export function createJointCandidateProofs(
   preparedJobs: readonly JointPreparedJob[],

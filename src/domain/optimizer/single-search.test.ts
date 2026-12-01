@@ -104,6 +104,12 @@ describe("single-search coordination", () => {
       expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true);
     });
 
+  it("allows the standalone coordinator to schedule coefficient partitions", async () => {
+    prepared.options.damageCoefficientGroups = [{ gcdChoices: [2.45], critical: 0.9, directHit: 1.1 }];
+    await runOptimizationLocally({ ...brdProfile, gcdChoices: [2.45, 2.5] });
+    expect(mocks.findBestLoadoutExactMip).toHaveBeenCalledWith(prepared.options, true, true);
+  });
+
   it.each(["候选准备完成", "求解完成"])("observes cancellation in the %s callback before returning", async phase => {
     const controller = new AbortController();
     if (phase === "候选准备完成") prepared.foods = [];

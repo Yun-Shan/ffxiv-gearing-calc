@@ -4,6 +4,40 @@ import { equipmentIdentity } from "../equipment-identity.ts";
 import type { CommonChoice, FoodChoice, JobContext, JointLoadoutV3Options, RingPairInfo } from "./types.ts";
 import { applyFood, buildRawAttributes } from "./attributes.ts";
 import { commonSlotIndex } from "./shared-equipment.ts";
+import { foodIdentityForOptional } from "./shared-foods.ts";
+
+function transferSelection(anchor: JobContext, target: JobContext): EquipInfo[] | undefined {
+  if (anchor === target) return [...anchor.optimum.selection];
+  const source = anchor.job.options;
+  const destination = target.job.options;
+  if (source.attributeIds.length !== destination.attributeIds.length ||
+      source.attributeIds.some((id, index) => id !== destination.attributeIds[index]) ||
+      source.statIndexes.size !== destination.statIndexes.size ||
+      [...source.statIndexes].some(([stat, index]) => destination.statIndexes.get(stat) !== index))
+    return undefined;
+
+  const selection: EquipInfo[] = [];
+  for (const [slot, name] of target.job.slotNames.entries()) {
+    const sourceSlot = anchor.indexByName.get(name);
+    const equipped = sourceSlot === undefined ? undefined : anchor.optimum.selection[sourceSlot];
+    if (equipped === undefined || equipped.resistanceWeaponAdjust !== undefined ||
+        equipped.resistanceAllocation !== undefined) return undefined;
+    const candidates = destination.slots[slot]!;
+    const key = equipmentIdentity(equipped);
+    let candidate = candidates.find((item) => equipmentIdentity(item) === key);
+    if (candidate === undefined && (name === "weapon" || name === "offhand")) {
+      // Cross-job weapons have different physical IDs. An identical solver
+      // contribution still supplies a real, valid candidate for this job.
+      const values = buildRawAttributes(anchor, [equipped]);
+      candidate = candidates.find((item) =>
+        item.resistanceWeaponAdjust === undefined && item.resistanceAllocation === undefined &&
+        buildRawAttributes(target, [item]).every((value, index) => value === values[index]));
+    }
+    if (candidate === undefined) return undefined;
+    selection.push(candidate);
+  }
+  return selection;
+}
 
 /** Reconstruct feasible seeds from the shared choices and independent optima. */
 export function createSeedResults({
@@ -16,10 +50,12 @@ export function createSeedResults({
   const seedResultsFor = (
     fixed: ReadonlyMap<string, CommonChoice>,
     foodChoice: FoodChoice | undefined,
+    anchor?: JobContext,
   ): ExactMipResult[] | undefined => {
     const patchedResults: ExactMipResult[] = [];
     for (const context of contexts) {
-      const selection = [...context.optimum.selection];
+      const selection = anchor === undefined ? [...context.optimum.selection] : transferSelection(anchor, context);
+      if (selection === undefined) return undefined;
       const projectedRingKeys = new Map<number, Map<number, string>>();
       for (const [name, choice] of fixed) {
         const projection = commonSlotProjections.get(name);
@@ -51,18 +87,20 @@ export function createSeedResults({
         if (pair === undefined) return undefined;
         selection[slotIndex] = pair;
       }
-      if (options.factorizedSharedRingPair) {
+      if (options.factorizedSharedRingPair || anchor !== undefined) {
         const firstIndex = context.indexByName.get("ring");
         const secondIndex = context.indexByName.get("ring2");
         const first = firstIndex === undefined ? undefined : selection[firstIndex];
         const second = secondIndex === undefined ? undefined : selection[secondIndex];
-        if (first === undefined || second === undefined ||
-          (first.itemId === second.itemId && (first.isUnique === true || second.isUnique === true))) {
+        if ((options.factorizedSharedRingPair && (first === undefined || second === undefined)) ||
+            (first !== undefined && second !== undefined && first.itemId === second.itemId &&
+                (first.isUnique === true || second.isUnique === true))) {
           return undefined;
         }
       }
       const selectedFood = foodChoice === undefined
-        ? context.optimum.food
+        ? (anchor && context.job.options.foods.find((food) =>
+            foodIdentityForOptional(food) === foodIdentityForOptional(anchor.optimum.food))) ?? context.optimum.food
         : foodChoice.foods.get(context.job.id);
       const rawAttributes = buildRawAttributes(context, selection);
       const attributes = applyFood(rawAttributes, selectedFood, context.attributeIndexes);

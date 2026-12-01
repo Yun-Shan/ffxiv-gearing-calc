@@ -116,6 +116,19 @@ test("per-job constraints override global values with current domain field names
   ]);
 });
 
+test("per-job damage coefficients are preserved and validated without setting a global value", () => {
+  const damageCoefficientGroups = [{ gcdChoices: [2.48, 2.49], critical: 1.0137, directHit: 0 }];
+  const parseWithCoefficients = (coefficients) => parse({
+    DATA_TEST_JOB_CONSTRAINTS: JSON.stringify({ RDM: { damageCoefficientGroups: coefficients } }),
+  });
+  const { jobConfigs } = parseWithCoefficients(damageCoefficientGroups);
+  assert.deepEqual(jobConfigs[0].damageCoefficientGroups, damageCoefficientGroups);
+  assert.equal(jobConfigs[1].damageCoefficientGroups, undefined);
+  for (const invalid of [null, { critical: 1 }, { critical: 1.00001, directHit: 1 }]) {
+    assert.throws(() => parseWithCoefficients(invalid), /damageCoefficientGroups/);
+  }
+});
+
 test("per-job excluded gear IDs accept unique positive safe integers and stay out of defaults", () => {
   const defaults = parse();
   assert.ok(defaults.jobConfigs.every((job) => !Object.hasOwn(job, "excludedGearIds")));

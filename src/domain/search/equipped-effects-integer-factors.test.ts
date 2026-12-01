@@ -8,6 +8,8 @@ import type { Stat, Stats } from "../types.ts";
 import {
   createDamageGcdVectorEvaluator,
   createIntegerDamageFactorEvaluator,
+  createSearchIntegerDamageFactorEvaluator,
+  damageFactorScaleForGroups,
   equippedEffects,
   equippedAttributeTier,
   equippedSpeedRangeForGcd,
@@ -22,12 +24,16 @@ function vector(values: Partial<Record<Stat, number>>): number[] {
   return names.map((name) => values[name] ?? 0);
 }
 
-function reconstruct(factors: ReturnType<ReturnType<typeof createIntegerDamageFactorEvaluator>>): number {
+function reconstruct(
+  factors: ReturnType<ReturnType<typeof createIntegerDamageFactorEvaluator>>,
+  criticalDenominator = 1_000_000,
+  directHitDenominator = 4000,
+): number {
   assert.ok(factors);
   return 0.01 * factors.weaponDamage * (factors.mainStat / 100) *
     (factors.determination / 1000) * (factors.tenacity / 1000) *
-    factors.traitMultiplier * (factors.critical / 1_000_000) *
-    (factors.directHit / 4000);
+    factors.traitMultiplier * (factors.critical / criticalDenominator) *
+    (factors.directHit / directHitDenominator);
 }
 
 for (const job of ["RDM", "BLU"] as Job[]) {
@@ -59,10 +65,93 @@ for (const job of ["RDM", "BLU"] as Job[]) {
   });
 }
 
+test("weighted damage uses exact critical and direct hit numerators without changing displayed attributes", () => {
+  const contribution = { MDMG: 158, INT: 430, CRT: 2750, DET: 1500, DHT: 1535, SPS: 210 };
+  for (const [job, level] of [["RDM", 100], ["BLU", 80]] as const) {
+    const schema = jobSchemas[job];
+    const attributes = vector(contribution);
+    const base = equippedEffects(job, level, contribution)!;
+    const baseEvaluator = createIntegerDamageFactorEvaluator(job, level, indexes);
+    const originalFactors = baseEvaluator(attributes)!;
+    for (const [damageCoefficients, scale] of [
+      [{ critical: 1, directHit: 1 }, 1],
+      [{ critical: 0, directHit: 0 }, 1],
+      [{ critical: 10, directHit: 10 }, 1],
+      [{ critical: 1.0137, directHit: 0.9731 }, 10_000],
+    ] as const) {
+      const factors = createIntegerDamageFactorEvaluator(job, level, indexes, 0, damageCoefficients)(attributes)!;
+      assert.equal(
+        factors.critical,
+        scale * 1_000_000 + Math.round(scale * damageCoefficients.critical) * (originalFactors.critical - 1_000_000),
+      );
+      assert.equal(
+        factors.directHit,
+        scale * 4000 + Math.round(scale * damageCoefficients.directHit) * (originalFactors.directHit - 4000),
+      );
+      const evaluated = equippedEffects(job, level, contribution, 0, damageCoefficients)!;
+      const { ssDamage: _ssDamage, ...equipped } = evaluated;
+      assert.deepEqual(equipped, calculateEffects({
+        clanIndex: 0,
+        damageCoefficientGroups: [{ ...damageCoefficients, gcdChoices: [base.gcd] }],
+        job: schema,
+        level,
+        stats: addStats(calculateBaseStats(schema, level), contribution),
+        weaponDamage: contribution.MDMG,
+      }));
+      const { damage, ...otherEffects } = evaluated;
+      const { damage: baseDamage, ...baseEffects } = base;
+      assert.deepEqual(otherEffects, baseEffects);
+      const criticalGain = (base.crtDamage - 1) * base.crtChance;
+      const directHitGain = 0.25 * base.dhtChance;
+      const adjusted = baseDamage / (1 + criticalGain) / (1 + directHitGain) *
+        (1 + criticalGain * damageCoefficients.critical) * (1 + directHitGain * damageCoefficients.directHit);
+      assert.ok(Math.abs(damage - adjusted) < 1e-12);
+      assert.ok(Math.abs(reconstruct(factors, scale * 1_000_000, scale * 4000) - adjusted) < 1e-12);
+      assert.deepEqual(createDamageGcdVectorEvaluator(job, level, indexes, undefined, 0, damageCoefficients)(attributes),
+        { damage, gcd: base.gcd });
+    }
+  }
+});
+
+test("integer and displayed damage select the final GCD in a common scale", () => {
+  const damageCoefficientGroups = [
+    { gcdChoices: [2.50, 2.48], critical: 1.0137, directHit: 0.5 },
+    { gcdChoices: [2.47], critical: 0, directHit: 1.0125 },
+  ];
+  const scale = damageFactorScaleForGroups(damageCoefficientGroups);
+  assert.deepEqual(scale, { criticalDenominator: 10_000, directHitDenominator: 80 });
+  const evaluate = createSearchIntegerDamageFactorEvaluator({
+    job: "RDM", jobLevel: 100, statIndexes: indexes, clanIndex: 0, damageCoefficientGroups,
+  });
+  const evaluateDisplay = createDamageGcdVectorEvaluator("RDM", 100, indexes, undefined, 0, undefined, damageCoefficientGroups);
+  const contribution = { MDMG: 158, INT: 430, CRT: 2750, DET: 1500, DHT: 1535 };
+  for (const [gcd, coefficients] of [
+    [2.50, { critical: 1.0137, directHit: 0.5 }],
+    [2.49, undefined],
+    [2.48, { critical: 1.0137, directHit: 0.5 }],
+    [2.47, { critical: 0, directHit: 1.0125 }],
+  ] as const) {
+    const speed = equippedSpeedRangeForGcd("RDM", 100, gcd)!.min;
+    const attributes = vector({ ...contribution, SPS: speed });
+    const staticFactors = createIntegerDamageFactorEvaluator("RDM", 100, indexes, 0, coefficients, scale);
+    assert.deepEqual(evaluate(attributes), staticFactors(attributes));
+    const expected = equippedEffects("RDM", 100, { ...contribution, SPS: speed }, 0, coefficients)!;
+    assert.deepEqual(evaluateDisplay(attributes), { damage: expected.damage, gcd });
+    assert.ok(Math.abs(reconstruct(evaluate(attributes), 10_000 * 1_000_000, 80 * 4000) - expected.damage) < 1e-12);
+  }
+});
+
 test("unknown jobs are rejected instead of using embedded constants", () => {
   const unsupportedJob = "UNKNOWN" as unknown as Job;
   assert.throws(() => createIntegerDamageFactorEvaluator(unsupportedJob, 100 as JobLevel, indexes), /未知职业/);
   assert.throws(() => createDamageGcdVectorEvaluator(unsupportedJob, 100 as JobLevel, indexes, max)([]), /未知职业/);
+});
+
+test("corrected factors fail closed on an unsafe integer", () => {
+  const evaluate = createIntegerDamageFactorEvaluator("RDM", 100, indexes, 0, {
+    critical: 9.9999, directHit: 1,
+  });
+  assert.throws(() => evaluate(vector({ CRT: 10 ** 12 })), /正安全整数/);
 });
 
 test("integer factors preserve damage ranking over known RDM vectors", () => {

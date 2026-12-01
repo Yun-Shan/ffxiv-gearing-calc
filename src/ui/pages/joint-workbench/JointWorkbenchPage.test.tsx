@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import * as testSupport from "@/test-utils/workbench.helper.test";
 import { foods, gameData, jobSchemas } from "@/domain";
@@ -60,6 +61,67 @@ async function waitForGcdValidation(): Promise<void> {
 }
 
 describe("联合工作台", () => {
+  it.each(["无结果", "失败", "取消"] as const)("联合搜索只提交所选 GCD 的系数，%s 后保留两职业草稿", async (outcome) => {
+    const config = testSupport.testJointConfig(["PLD", "WAR"]);
+    for (const job of config.jobs) {
+      job.gcdChoices = [2.5, 2.48];
+      job.damageCoefficientGroups = [
+        { gcdChoices: [2.5], critical: 1.1, directHit: 1 },
+        { gcdChoices: [2.48], critical: 1.2, directHit: 1 },
+      ];
+    }
+    testSupport.seedCompletedJointHistory(config);
+    if (outcome === "取消") testSupport.mockDelayedAbortableJointSearch();
+    else if (outcome === "失败") testSupport.optimizeJointMock.mockRejectedValue(new Error("搜索失败"));
+    else testSupport.optimizeJointMock.mockResolvedValue(undefined);
+    testSupport.navigateToJoint();
+    await testSupport.settleApp();
+    testSupport.click(historyAction(historyRecord(jobSchemas.PLD.name, "编辑条件"), "编辑条件"));
+    await testSupport.settleApp(220);
+    const trigger = (labelText: string) => {
+      const label = [...testSupport.host.querySelectorAll("label")]
+        .find((element) => element.textContent === labelText)!;
+      return document.getElementById(label.htmlFor) as HTMLButtonElement;
+    };
+    for (const jobId of ["PLD", "WAR"] as const) {
+      testSupport.click(testSupport.buttonNamed(jobSchemas[jobId].name));
+      await testSupport.settleApp(220);
+      testSupport.click(trigger("可行 GCD 档位"));
+      await testSupport.settleApp();
+      const removed = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')]
+        .find((option) => normalizedText(option).replace("✓", "").trim() === "2.48 秒")!;
+      testSupport.click(removed as HTMLButtonElement);
+      act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+      await testSupport.settleApp(220);
+    }
+    await testSupport.startSearchAndSettle();
+    const input = testSupport.optimizeJointMock.mock.calls[0]![0];
+    for (const job of input.jobs) {
+      expect(job.gcdChoices).toEqual([2.5]);
+      expect(job.damageCoefficientGroups).toEqual([
+        { gcdChoices: [2.5], critical: 1.1, directHit: 1 },
+      ]);
+    }
+    if (outcome === "取消") {
+      testSupport.click(testSupport.buttonNamed("取消搜索"));
+      await testSupport.settleApp(80);
+    }
+    for (const jobId of ["PLD", "WAR"] as const) {
+      testSupport.click(testSupport.buttonNamed(jobSchemas[jobId].name));
+      await testSupport.settleApp(220);
+      expect(trigger("职业系数").textContent).toContain("2 组");
+      testSupport.click(trigger("职业系数"));
+      await testSupport.settleApp();
+      const inactive = document.body.querySelector('[role="group"][aria-label="第 2 组系数"]');
+      expect(inactive?.textContent).toContain("2.48");
+      expect(inactive?.textContent).toContain("本次搜索仅应用与搜索条件相符的档位");
+      const cancel = [...document.body.querySelectorAll<HTMLButtonElement>('button')]
+        .find((button) => normalizedText(button) === "取消")!;
+      testSupport.click(cancel);
+      await testSupport.settleApp();
+    }
+  });
+
   it("各职业默认单档，多档只选一项后切换职业仍保留选择方式", async () => {
     await enterConditions();
     testSupport.click(testSupport.buttonNamed(jobSchemas.RDM.name));

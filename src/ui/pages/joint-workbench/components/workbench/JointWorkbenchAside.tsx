@@ -203,6 +203,7 @@ export function JointWorkbenchAside() {
               jobConfigFor(controller.resultTab as JobId),
               phase.result.jobResults[controller.resultTab as JobId]
                 ?.calculationLevel,
+              phase.result.jobResults[controller.resultTab as JobId]?.effects.gcd,
             ).filter((row) => !controller.isMobileResult || row.label !== "公式等级")}
           />
         </SidePanel.Section>

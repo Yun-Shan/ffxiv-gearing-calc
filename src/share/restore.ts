@@ -226,6 +226,7 @@ export function restoreDocument(
     const food = foodStatsForJob(rawFood, config.jobId),
       stats = applyFood(before, food.stats, food.statRates);
     const effects = calculateEffects({
+      damageCoefficientGroups: config.damageCoefficientGroups,
       stats,
       job,
       level,

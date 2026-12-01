@@ -39,12 +39,15 @@
   gap: 4px;
   min-width: 0;
 }
+.tierSelection .tierTrigger {
+  min-width: 160px;
+}
 
 .objectiveInfo {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 40px;
+  min-height: 40px;
   line-height: 20px;
   margin-left: auto;
   align-self: center;
@@ -60,6 +63,11 @@
 .objectiveTipNote {
   margin: 0;
   color: tokens.$color-status-warning;
+  font-size: 0.813rem;
+}
+.gcdNote {
+  margin: 0;
+  color: tokens.$color-text-secondary;
   font-size: 0.813rem;
 }
 .objectiveTipError {

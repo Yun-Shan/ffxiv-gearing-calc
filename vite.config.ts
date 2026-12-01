@@ -67,6 +67,7 @@ export default defineConfig({
       ".tmp/**",
       "docs/search-optimization/acceptance-runs/**",
       "scripts/node-tests/**",
+      "scripts/fflogs/**/*.test.mjs",
       "reference/**",
     ],
     setupFiles: [
@@ -74,6 +75,10 @@ export default defineConfig({
     ],
   },
   server: {
+    fs: {
+      // Vite replaces its default deny list when a project supplies one.
+      deny: [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml", "**/.git/**", "**/fflogs-access-token.txt"],
+    },
     watch: {
       ignored: (path) => {
         const absolutePath = resolve(path);

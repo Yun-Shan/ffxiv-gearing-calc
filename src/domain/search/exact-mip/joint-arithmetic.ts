@@ -1,5 +1,20 @@
 import type { ExactRatio } from "./joint-types.ts";
 
+/** A strict joint improvement requires this job to exceed this exact ratio. */
+export function necessaryJobRatio(
+  incumbent: ExactRatio,
+  certifiedUpperBounds: readonly ExactRatio[],
+  jobIndex: number,
+): ExactRatio {
+  let { numerator, denominator } = incumbent;
+  for (const [index, upper] of certifiedUpperBounds.entries()) {
+    if (index === jobIndex) continue;
+    numerator = numerator * upper.denominator - upper.numerator * denominator;
+    denominator *= upper.denominator;
+  }
+  return { numerator, denominator };
+}
+
 export const ratioAtOrBelowThreshold = (
   ratio: ExactRatio,
   numerator: bigint,

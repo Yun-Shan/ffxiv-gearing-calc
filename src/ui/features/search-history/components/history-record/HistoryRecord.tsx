@@ -9,6 +9,7 @@ import {
 } from "@/domain";
 import type { SearchHistoryRecord } from "@/ui/services/search-history";
 import { jobConditionDraftFromConfig } from "@/ui/features/job-condition/draft";
+import { formatScoredDamageCoefficients } from "@/ui/features/job-condition/job-coefficients";
 import {
   formatDraftGcd,
   formatFood,
@@ -82,6 +83,9 @@ function SingleHistoryRecord(
       label: "GCD约束",
       value: formatDraftGcd(jobConditionDraftFromConfig(config), config.jobId),
     },
+    ...(config.damageCoefficientGroups?.length ? [
+      { label: "职业系数", value: formatScoredDamageCoefficients(config.damageCoefficientGroups, result.effects.gcd) },
+    ] : []),
     {
       label: "装备品级",
       value: `${config.minItemLevel}–${config.maxItemLevel}${config.sync ? `（${config.sync.kind === "jobLevel" ? `仅同步等级 ${config.sync.value}` : `同步品级 ${config.sync.value}`}）` : ""}`,
@@ -146,6 +150,13 @@ function JointHistoryRecord(
     ...(record.config.foodStrategy === "shared"
       ? [{ label: "共享食物", value: formatFood(firstJob.foodId) }]
       : []),
+    ...record.config.jobs.flatMap(({ jobId, damageCoefficientGroups }) => {
+      const gcd = record.result.jobResults[jobId]?.effects.gcd;
+      return damageCoefficientGroups?.length && gcd !== undefined ? [{
+        label: `${jobSchemas[jobId].name}系数`,
+        value: formatScoredDamageCoefficients(damageCoefficientGroups, gcd),
+      }] : [];
+    }),
     equipmentRestrictionCondition(jointSharedEquipmentConfig(record.config)),
   ];
   return (

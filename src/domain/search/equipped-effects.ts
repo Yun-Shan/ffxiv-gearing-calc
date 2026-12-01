@@ -1,6 +1,17 @@
 import { gameData } from "../data.ts";
 import { assertClanIndex, defaultClanIndex } from "../clans.ts";
-import type { JobId, LevelModifier, Stat, Stats } from "../types";
+import {
+  applyHitDamageExpectations,
+  assertDamageCoefficients,
+  COEFFICIENT_SCALE,
+  damageCoefficientsForGcd,
+  snapshotDamageCoefficientGroups,
+  snapshotDamageCoefficients,
+} from "../damage-coefficients.ts";
+import { combatGcdModifier, gcdCentisecondsForSpeed } from "../gcd.ts";
+import type { DamageCoefficientGroup, DamageCoefficients, JobId, LevelModifier, Stat, Stats } from "../types";
+import { gcd } from "./core/exact-arithmetic.ts";
+import type { ExactMipOptions } from "./exact-mip/types.ts";
 
 export type Job = JobId;
 export type JobLevel = number;
@@ -39,9 +50,9 @@ export interface IntegerDamageFactors {
   determination: number;
   /** 坚韧因子，分母为 1000。 */
   tenacity: number;
-  /** 暴击期望因子，分母为 1,000,000。 */
+  /** 暴击期望分子，分母为 1,000,000 乘同一搜索域的公共权重分母。 */
   critical: number;
-  /** 直击期望因子，分母为 4000。 */
+  /** 直击期望分子，分母为 4000 乘同一搜索域的公共权重分母。 */
   directHit: number;
   /** 职业特性倍率；对该求值器的所有属性向量都相同。 */
   traitMultiplier: number;
@@ -61,6 +72,48 @@ export function integerDamageUtilityCertificate(evaluate: IntegerDamageFactorEva
   return integerDamageCertificates.get(evaluate)?.();
 }
 
+function reducedWeight(value: number) {
+  const units = Math.round(value * COEFFICIENT_SCALE);
+  const divisor = gcd(units, COEFFICIENT_SCALE);
+  return { numerator: units / divisor, denominator: COEFFICIENT_SCALE / divisor };
+}
+
+export type DamageFactorScale = {
+  readonly criticalDenominator: number;
+  readonly directHitDenominator: number;
+};
+
+/** All reduced denominators divide COEFFICIENT_SCALE, so their LCM does too. */
+export function damageFactorScaleForGroups(groups: readonly DamageCoefficientGroup[]): DamageFactorScale {
+  let criticalDenominator = 1;
+  let directHitDenominator = 1;
+  for (const group of groups) {
+    const critical = reducedWeight(group.critical).denominator;
+    criticalDenominator *= critical / gcd(criticalDenominator, critical);
+    const directHit = reducedWeight(group.directHit).denominator;
+    directHitDenominator *= directHit / gcd(directHitDenominator, directHit);
+  }
+  return { criticalDenominator, directHitDenominator };
+}
+
+function integerHitWeights(coefficients?: DamageCoefficients, scale?: DamageFactorScale) {
+  const critical = reducedWeight(coefficients?.critical ?? 1);
+  const directHit = reducedWeight(coefficients?.directHit ?? 1);
+  const criticalDenominator = scale?.criticalDenominator ?? critical.denominator;
+  const directHitDenominator = scale?.directHitDenominator ?? directHit.denominator;
+  const compatibleDenominator = (common: number, reduced: number) =>
+    Number.isSafeInteger(common) && common > 0 && COEFFICIENT_SCALE % common === 0 && common % reduced === 0;
+  if (!compatibleDenominator(criticalDenominator, critical.denominator) ||
+      !compatibleDenominator(directHitDenominator, directHit.denominator))
+    throw new RangeError("伤害系数的公共分母无效");
+  return {
+    criticalBase: 1_000_000 * criticalDenominator,
+    directHitBase: 4000 * directHitDenominator,
+    criticalWeight: critical.numerator * (criticalDenominator / critical.denominator),
+    directHitWeight: directHit.numerator * (directHitDenominator / directHit.denominator),
+  };
+}
+
 /**
  * 根据伤害求值器使用的同一装备与食物贡献向量，构造精确整数因子。
  * 因子乘积的分母和职业特性倍率对同一职业及等级保持不变，因此能保留精确伤害排序。
@@ -70,10 +123,38 @@ export function createIntegerDamageFactorEvaluator(
   jobLevel: JobLevel,
   statIndexes: ReadonlyMap<Stat, number>,
   clanIndex: number = defaultClanIndex,
+  damageCoefficients?: DamageCoefficients,
+  damageFactorScale?: DamageFactorScale,
+): IntegerDamageFactorEvaluator {
+  return makeIntegerDamageFactorEvaluator(job, jobLevel, statIndexes, clanIndex, damageCoefficients, damageFactorScale);
+}
+
+export function createSearchIntegerDamageFactorEvaluator(options: Pick<
+  ExactMipOptions, "job" | "jobLevel" | "statIndexes" | "clanIndex" |
+    "damageCoefficients" | "damageCoefficientGroups" | "damageFactorScale"
+>): IntegerDamageFactorEvaluator {
+  return makeIntegerDamageFactorEvaluator(
+    options.job, options.jobLevel, options.statIndexes, options.clanIndex,
+    options.damageCoefficients, options.damageFactorScale, options.damageCoefficientGroups,
+  );
+}
+
+function makeIntegerDamageFactorEvaluator(
+  job: Job,
+  jobLevel: JobLevel,
+  statIndexes: ReadonlyMap<Stat, number>,
+  clanIndex: number,
+  damageCoefficients: DamageCoefficients | undefined,
+  damageFactorScale: DamageFactorScale | undefined,
+  configuredGroups?: readonly DamageCoefficientGroup[],
 ): IntegerDamageFactorEvaluator {
   // The closure and its certificate must see the same immutable coordinates.
   statIndexes = new Map(statIndexes);
   assertClanIndex(clanIndex);
+  assertDamageCoefficients(damageCoefficients);
+  const groups = snapshotDamageCoefficientGroups(configuredGroups);
+  if (groups?.length && damageCoefficients !== undefined)
+    throw new TypeError("固定伤害系数与按 GCD 设置的系数不能同时使用");
   const schema = game.jobSchemas[job];
   const levelMod = game.jobLevelModifiers[jobLevel];
   if (schema === undefined) throw new Error(`未知职业: ${job}`);
@@ -84,6 +165,15 @@ export function createIntegerDamageFactorEvaluator(
   const mainStat = schema.mainStat;
   const statModifiers = schema.statModifiers;
   const traitMultiplier = schema.traitDamageMultiplier;
+  const gcdModifier = combatGcdModifier(job, jobLevel, schema.gcdModifier);
+  const scale = damageFactorScale ?? (groups?.length ? damageFactorScaleForGroups(groups) : undefined);
+  const defaultWeights = integerHitWeights(damageCoefficients, scale);
+  const weightsByGcd = groups?.length ? new Map<number, typeof defaultWeights>() : undefined;
+  for (const { gcdChoices, critical, directHit } of groups ?? []) {
+    if (critical === 1 && directHit === 1) continue;
+    const weights = integerHitWeights({ critical, directHit }, scale);
+    for (const gcd of gcdChoices) weightsByGcd!.set(Math.round(gcd * 100), weights);
+  }
   const effects = (attributes: readonly number[]) => {
     const stat = (name: Stat): number => attributes[statIndexes.get(name) ?? -1] ?? 0;
     const weaponStat: Stat = mainStat === "INT" || mainStat === "MND" ? "MDMG" : "PDMG";
@@ -97,17 +187,21 @@ export function createIntegerDamageFactorEvaluator(
     const tenTier = equippedAttributeTier(job, jobLevel, "TEN", stat("TEN"), clanIndex);
     const speedValue = (baseStats[speedStat] ?? 0) + stat(speedStat);
     const weaponBase = floor((levelMod.main * statModifiers[mainStat]!) / 1000);
-    const gcdModifier = (jobLevel >= 80 && statModifiers.gcd) || 100;
-    const gcdCentiseconds = floor(
-      (floor(((1000 - floor((130 * (speedValue - levelMod.sub)) / levelMod.div)) * 2500) / 1000) * gcdModifier) / 1000,
-    );
+    const gcdCentiseconds = gcdCentisecondsForSpeed(speedValue, levelMod, gcdModifier);
+    const { criticalBase, directHitBase, criticalWeight, directHitWeight } =
+      weightsByGcd?.get(gcdCentiseconds) ?? defaultWeights;
+    const critical = criticalBase + criticalWeight * (crtTier * (crtTier + (job === "BLU" ? 150 : 350)));
+    const directHit = directHitBase + directHitWeight * dhtTier;
+    if (!Number.isSafeInteger(critical) || !Number.isSafeInteger(directHit) || critical <= 0 || directHit <= 0) {
+      throw new RangeError("暴击或直击的伤害因子必须是正安全整数");
+    }
     return {
       weaponDamage: weaponBase + stat(weaponStat) + (job === "BLU" ? blueMageWeaponDamageAddition(stat("INT")) : 0),
       mainStat: attackTier,
       determination: detTier,
       tenacity: tenTier,
-      critical: 1_000_000 + crtTier * (crtTier + (job === "BLU" ? 150 : 350)),
-      directHit: 4000 + dhtTier,
+      critical,
+      directHit,
       traitMultiplier,
       gcdCentiseconds,
     };
@@ -126,11 +220,12 @@ export function createIntegerDamageFactorEvaluator(
       currentLevel.main, currentLevel.sub, currentLevel.div, currentLevel.det, currentLevel.detTrunc,
       currentSchema.role === "tank" ? currentLevel.apTank : currentLevel.ap,
       currentSchema.partyBonus ?? 1.05, floor((levelMod.main * statModifiers[mainStat]!) / 1000),
-      (jobLevel >= 80 && statModifiers.gcd) || 100, Number(job === "BLU")];
+      gcdModifier, Number(job === "BLU")];
     if (values.some((value) => !Number.isFinite(value)) || coordinates.some((value) => !Number.isSafeInteger(value) || value < -1)) return undefined;
     // Trait multipliers cancel within each job's ratio. BLU shares the same
     // gameData lookup table under the search's stable-data input contract.
-    return { key: JSON.stringify([coordinates, values]), coordinates: [...new Set(coordinates.filter((value) => value >= 0))].sort((a, b) => a - b) };
+    const gcdWeights = weightsByGcd ? [...weightsByGcd].sort(([left], [right]) => left - right) : [];
+    return { key: JSON.stringify([coordinates, values, defaultWeights, gcdWeights]), coordinates: [...new Set(coordinates.filter((value) => value >= 0))].sort((a, b) => a - b) };
   });
   return effects;
 }
@@ -243,6 +338,8 @@ function calculateFromTotalStats(
   jobLevel: JobLevel,
   equippedStats: EquippedStats,
   clanIndex: number = defaultClanIndex,
+  damageCoefficients?: DamageCoefficients,
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[],
 ): EquippedEffects | undefined {
   const schema = game.jobSchemas[job];
   if (schema === undefined) throw new Error(`未知职业: ${job}`);
@@ -288,23 +385,20 @@ function calculateFromTotalStats(
         main +
         100,
     ) / 100;
-  const damage =
+  const baseDamage =
     0.01 *
     weaponDamage *
     mainDamage *
     detDamage *
     tenDamage *
-    traitDamageMultiplier *
-    ((crtDamage - 1) * crtChance + 1) *
-    (0.25 * dhtChance + 1);
-  const gcd =
-    floor(
-      (floor(
-        ((1000 - floor((130 * (speed - sub)) / div)) * 2500) / 1000,
-      ) *
-        ((jobLevel >= 80 && statModifiers.gcd) || 100)) /
-        1000,
-    ) / 100;
+    traitDamageMultiplier;
+  const gcd = gcdCentisecondsForSpeed(speed, levelMod, combatGcdModifier(job, jobLevel, schema.gcdModifier)) / 100;
+  const damage = applyHitDamageExpectations(
+    baseDamage,
+    (crtDamage - 1) * crtChance,
+    0.25 * dhtChance,
+    damageCoefficientsForGcd(damageCoefficientGroups, gcd) ?? damageCoefficients,
+  );
   const ssDamage = floor((130 * (speed - sub)) / div + 1000) / 1000;
   const hp =
     levelMod.hp * statModifiers.hp +
@@ -336,7 +430,9 @@ export function equippedEffects(
   jobLevel: JobLevel,
   gearAndFoodStats: EquippedStats,
   clanIndex: number = defaultClanIndex,
+  damageCoefficients?: DamageCoefficients,
 ): EquippedEffects | undefined {
+  assertDamageCoefficients(damageCoefficients);
   const levelMod = game.jobLevelModifiers[jobLevel];
   if (levelMod === undefined) throw new Error(`不支持的等级: ${jobLevel}`);
   const baseStats = getBaseStats(job, levelMod, clanIndex);
@@ -345,6 +441,7 @@ export function equippedEffects(
     jobLevel,
     addStats(baseStats, gearAndFoodStats),
     clanIndex,
+    damageCoefficients,
   );
 }
 
@@ -358,7 +455,13 @@ export function createEquippedEffectsVectorEvaluator(
   jobLevel: JobLevel,
   statIndexes: ReadonlyMap<Stat, number>,
   clanIndex: number = defaultClanIndex,
+  damageCoefficients?: DamageCoefficients,
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[],
 ): (attributes: readonly number[]) => EquippedEffects | undefined {
+  const coefficients = snapshotDamageCoefficients(damageCoefficients);
+  const groups = snapshotDamageCoefficientGroups(damageCoefficientGroups);
+  if (groups?.length && coefficients !== undefined)
+    throw new TypeError("固定伤害系数与按 GCD 设置的系数不能同时使用");
   const levelMod = game.jobLevelModifiers[jobLevel];
   if (levelMod === undefined) throw new Error(`不支持的等级: ${jobLevel}`);
   assertClanIndex(clanIndex);
@@ -377,7 +480,7 @@ export function createEquippedEffectsVectorEvaluator(
     for (const [stat, index] of mappedStats) {
       totalStats[stat] = (baseStats[stat] ?? 0) + (attributes[index] ?? 0);
     }
-    return calculateFromTotalStats(job, jobLevel, totalStats, clanIndex);
+    return calculateFromTotalStats(job, jobLevel, totalStats, clanIndex, coefficients, groups);
   };
 }
 
@@ -388,8 +491,12 @@ export function createDamageGcdVectorEvaluator(
   statIndexes: ReadonlyMap<Stat, number>,
   _maxContributions?: readonly number[],
   clanIndex: number = defaultClanIndex,
+  damageCoefficients?: DamageCoefficients,
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[],
 ): DamageGcdVectorEvaluator {
-  const evaluate = createEquippedEffectsVectorEvaluator(job, jobLevel, statIndexes, clanIndex);
+  const evaluate = createEquippedEffectsVectorEvaluator(
+    job, jobLevel, statIndexes, clanIndex, damageCoefficients, damageCoefficientGroups,
+  );
   return (attributes) => {
     const effects = evaluate(attributes);
     return effects === undefined ? undefined : { damage: effects.damage, gcd: effects.gcd };

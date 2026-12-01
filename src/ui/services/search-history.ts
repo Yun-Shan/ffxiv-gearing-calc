@@ -580,12 +580,13 @@ function validateJointResult(
       proof.innerSolverStatus === "Infeasible" ||
       proof.innerSolverStatus === "FeasibleSignature" ||
       proof.innerSolverStatus === "ExactSignatureEnumeration" ||
-      proof.innerSolverStatus === "ExactStateEnumeration") &&
+      proof.innerSolverStatus === "ExactStateEnumeration" ||
+      proof.innerSolverStatus === "CoefficientPartitionProof") &&
     (proof.termination === undefined ||
       (typeof proof.termination === "string" && [
         "remaining-domain-infeasible", "ratio-envelope-bound", "ratio-dual-bound", "theoretical-score",
         "exact-signatures", "exact-attributes", "baseline-ceiling", "shared-state-enumeration",
-        "shared-domain-enumeration", "outer-branch-bound",
+        "shared-domain-enumeration", "outer-branch-bound", "coefficient-partitions",
       ].includes(proof.termination))) &&
     proof.formalCertificate === false &&
     typeof proof.numericalLimitation === "string" &&

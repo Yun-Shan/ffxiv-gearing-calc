@@ -160,16 +160,20 @@ export class Reader {
   }
 }
 
-export function q7Units(value: number): number {
+// Leave enough headroom for exact seven-decimal round trips through Number.
+const MAX_WIDE_Q7_UNITS = 2 ** 48 - 1;
+
+export function q7Units(value: number, wide = false): number {
+  const maxUnits = wide ? MAX_WIDE_Q7_UNITS : 0xffffffff;
   check(
     Number.isFinite(value) &&
       value >= 0 &&
       !Object.is(value, -0) &&
-      value <= 429.4967295,
+      value <= maxUnits / 1e7,
     "七位定点数超出范围",
   );
   const units = Number(value.toFixed(7).replace(".", ""));
-  check(Number.isInteger(units) && units <= 0xffffffff);
+  check(Number.isInteger(units) && units <= maxUnits);
   return units;
 }
 export const q7 = (value: number): number => q7Units(value) / 1e7;
@@ -184,6 +188,11 @@ export function readQ7(r: Reader): number {
   let n = 0;
   for (let i = 0; i < 4; i++) n += r.byte() * 256 ** i;
   return n / 1e7;
+}
+export function readWideQ7(r: Reader): number {
+  const units = r.u();
+  check(units <= MAX_WIDE_Q7_UNITS, "七位定点数超出范围");
+  return units / 1e7;
 }
 export function gcdCode(value: number): number {
   const x = 250 - Math.round(value * 100);

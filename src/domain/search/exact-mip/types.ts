@@ -1,7 +1,7 @@
 import type { MemoryUsageSnapshot } from "../memory-usage.ts";
 import type { LoadoutSearchResult } from "../search-types.ts";
-import type { JobId } from "../../types.ts";
-import type { Stat } from "../../types.ts";
+import type { DamageCoefficientGroup, DamageCoefficients, JobId, Stat } from "../../types.ts";
+import type { DamageFactorScale } from "../equipped-effects.ts";
 import type { EquipInfo } from "../types.ts";
 import type { FoodInfo } from "../types.ts";
 import type { LoadoutConstraints } from "../search-types.ts";
@@ -118,6 +118,12 @@ export type ExactMipOptions = {
   jobLevel: JobLevel;
   /** 族群基础属性索引。 */
   clanIndex: number;
+  /** These weights also apply to the caller's damage evaluation function. */
+  damageCoefficients?: DamageCoefficients;
+  /** Coefficients for a whole domain, resolved before building any constant-weight model. */
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[];
+  /** Applies the same integer units to every partition of a domain. */
+  damageFactorScale?: DamageFactorScale;
   attributeIds: readonly number[];
   statIndexes: ReadonlyMap<Stat, number>;
   slots: readonly (readonly EquipInfo[])[];

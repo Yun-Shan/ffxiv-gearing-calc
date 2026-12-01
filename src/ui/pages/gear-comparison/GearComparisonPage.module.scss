@@ -107,6 +107,12 @@
   gap: 8px;
 }
 
+.coefficientNote {
+  margin: 0;
+  color: tokens.$color-text-secondary;
+  font-size: tokens.$font-size-caption;
+}
+
 .plan {
   display: flex;
   align-items: center;

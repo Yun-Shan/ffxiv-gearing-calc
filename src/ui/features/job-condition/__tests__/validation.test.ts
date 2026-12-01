@@ -21,6 +21,35 @@ const validDraft: JobConditionDraft = {
 };
 
 describe("job condition validation snapshot", () => {
+  it("requires replacing a preset calibrated for a different calculation level", () => {
+    const coefficients = { gcdChoices: [2.5], critical: 1.1234, directHit: 0.9876 };
+    const withSync: JobConditionDraft = {
+      ...validDraft,
+      range: { ...validDraft.range, sync: { kind: "jobLevel", value: 90 } },
+      jobCoefficientGroups: [{ ...coefficients, preset: { level: 100, gcd: 2.5 } }],
+    };
+    const runtime = { gcdAnalysis: { status: "ready" as const, key: "test", feasibleTiers: [2.5] } };
+    const validate = (input: JobConditionDraft) =>
+      validateJobConditionDraft(input, runtime, { jobId: "PLD" });
+    expect(validate(withSync).sections.jobCoefficientGroups).toMatchObject({
+      status: "invalid",
+      issues: [{ code: "coefficients.preset.level", jobId: "PLD" }],
+    });
+    expect(validate({ ...withSync, jobCoefficientGroups: [coefficients] }).status).toBe("valid");
+    expect(validate({
+      ...withSync,
+      jobCoefficientGroups: [{ ...coefficients, critical: 1.23456 }],
+    }).issues[0]?.code).toBe("coefficients.invalid");
+    expect(validate({
+      ...withSync,
+      jobCoefficientGroups: [coefficients, { ...coefficients, directHit: 1 }],
+    }).issues[0]?.code).toBe("coefficients.invalid");
+    expect(validate({
+      ...withSync,
+      jobCoefficientGroups: [{ ...withSync.jobCoefficientGroups![0]!, gcdChoices: [2.48] }],
+    }).status).toBe("valid");
+  });
+
   it.each([
     { strategy: "tenacity" as const },
     { strategy: "reduction" as const },

@@ -134,16 +134,32 @@ export function reachableFinalAttributeValues(
   return finalValues.size === 0 ? undefined : [...finalValues].sort((left, right) => left - right);
 }
 
+export function prepareExactJointJobModel(
+  options: ExactMipOptions,
+  isCoefficientPartition: boolean,
+  allowLocalRingOrder = false,
+) {
+  return prepareExactMipModel(options, true, undefined, undefined, {
+    allowLocalRingOrder, narrowGcdFactors: isCoefficientPartition,
+  });
+}
+
 export async function prepareExactMipModel(
   options: ExactMipOptions,
   addPrimaryResourceSupports = false,
   prebuiltModel?: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
   certifiedFactorValues?: ReadonlyMap<string, ReadonlySet<number>>,
+  { allowLocalRingOrder = true, narrowGcdFactors = false }: {
+    allowLocalRingOrder?: boolean;
+    narrowGcdFactors?: boolean;
+  } = {},
 ) {
   throwIfCancelled(options.isCancelled);
+  if (options.damageCoefficientGroups?.length)
+    throw new TypeError("构造整数伤害模型前须将按 GCD 设置的伤害系数划分为固定系数域");
   const resourceSupportsEnabled = strategyEnabled(options.strategies, "resourceSupports");
   addPrimaryResourceSupports = strategyEnabled(options.strategies, "resourceSupports", addPrimaryResourceSupports);
-  const model = prebuiltModel ?? buildLinearAttributeModel(options);
+  const model = prebuiltModel ?? buildLinearAttributeModel(options, { allowLocalRingOrder });
   throwIfCancelled(options.isCancelled);
   if (model === undefined) return undefined;
   const factorEvaluator = createIntegerDamageFactorEvaluator(
@@ -151,6 +167,8 @@ export async function prepareExactMipModel(
     options.jobLevel,
     options.statIndexes,
     options.clanIndex,
+    options.damageCoefficients,
+    options.damageFactorScale,
   );
   const zeroFactors = factorEvaluator(new Array<number>(options.attributeIds.length).fill(0));
   if (zeroFactors === undefined) throw new Error(`职业 ${options.job} 没有整数伤害因子公式`);
@@ -190,9 +208,33 @@ export async function prepareExactMipModel(
   groups.push(factorGroupsForAttribute("ten", tenAttribute, tenAttribute === undefined ? 0 : finalMaximums[tenAttribute]!, options.attributeIds.length, factorEvaluator, "tenacity", false, 0, tenAttribute === undefined ? 0 : model.finalMinimums[tenAttribute]!));
   groups.push(factorGroupsForAttribute("crt", crtAttribute, crtAttribute === undefined ? 0 : finalMaximums[crtAttribute]!, options.attributeIds.length, factorEvaluator, "critical", false, 0, crtAttribute === undefined ? 0 : model.finalMinimums[crtAttribute]!));
   groups.push(factorGroupsForAttribute("dht", dhtAttribute, dhtAttribute === undefined ? 0 : finalMaximums[dhtAttribute]!, options.attributeIds.length, factorEvaluator, "directHit", false, 0, dhtAttribute === undefined ? 0 : model.finalMinimums[dhtAttribute]!));
-  groups.push(factorGroupsForAttribute("gcd", speedAttribute, finalMaximums[speedAttribute]!, options.attributeIds.length, factorEvaluator, "gcdCentiseconds", false, 0, model.finalMinimums[speedAttribute]!));
+  const gcdGroup = factorGroupsForAttribute("gcd", speedAttribute, finalMaximums[speedAttribute]!, options.attributeIds.length, factorEvaluator, "gcdCentiseconds", false, 0, model.finalMinimums[speedAttribute]!);
+  groups.push(gcdGroup);
   const groupAttributes = [mainAttribute, detAttribute, tenAttribute, crtAttribute, dhtAttribute, speedAttribute];
   let reachableFactorClassesRemoved = 0;
+  const allowedSpeed = model.ranges.get(speedAttribute);
+  const gcdChoices = options.speedAttributeId !== undefined && model.idToIndex.get(options.speedAttributeId) === speedAttribute
+    ? model.gcdChoiceRanges : [];
+  // Preserve the original factor groups in standalone and ordinary joint proofs.
+  if (narrowGcdFactors && (allowedSpeed !== undefined || gcdChoices.length > 0)) {
+    const before = gcdGroup.classes.length;
+    const choices = gcdChoices.length ? gcdChoices : [{ min: -Infinity, max: Infinity }];
+    gcdGroup.classes = gcdGroup.classes.flatMap((factorClass) => {
+      let min = Infinity;
+      let max = -Infinity;
+      for (const range of choices) {
+        const low = Math.ceil(Math.max(factorClass.min, allowedSpeed?.min ?? -Infinity, range.min));
+        const high = Math.floor(Math.min(factorClass.max, allowedSpeed?.max ?? Infinity, range.max));
+        if (low > high) continue;
+        min = Math.min(min, low);
+        max = Math.max(max, high);
+      }
+      // The original one-hot interval constraints still exclude any holes.
+      return min <= max ? [{ ...factorClass, min, max }] : [];
+    });
+    if (!gcdGroup.classes.length) return undefined;
+    reachableFactorClassesRemoved += before - gcdGroup.classes.length;
+  }
   let reachableAttributePruningSkipped = 0;
   const reachableValuesByAttribute = new Map<number, number[]>();
   for (let groupIndex = 0; strategyEnabled(options.strategies, "factorReachability") && groupIndex < groups.length; groupIndex++) {
@@ -326,7 +368,6 @@ export async function prepareExactMipModel(
   }
 
   const useDps = options.objective === "dps";
-  const gcdGroup = groups.find((group) => group.name === "gcd")!;
   if (!useDps) {
     for (const factorClass of gcdGroup.classes) factorClass.q = 0;
   } else {
