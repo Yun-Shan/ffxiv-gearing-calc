@@ -8,9 +8,9 @@ import type { ExactMipOptions, ExactMipResult } from "../exact-mip/types.ts";
 import { strategyEnabled } from "../strategies.ts";
 import type { JobContext } from "./types.ts";
 
-function containsResult(options: ExactMipOptions, result: ExactMipResult): boolean {
-  return result.selection.length === options.slots.length && result.selection.every((item, index) =>
-    options.slots[index]!.includes(item)) &&
+export function containsResultCandidates(options: ExactMipOptions, result: Pick<ExactMipResult, "selection" | "food">): boolean {
+  return result.selection.length === options.slots.length && options.slots.every((slot, index) =>
+    slot.includes(result.selection[index]!)) &&
     (result.food === undefined ? options.foods.length === 0 : options.foods.includes(result.food));
 }
 
@@ -87,7 +87,7 @@ export function projectJointMaximumTenacityDomain(
   if (jobs.some((job) => job.options.slots.some((slot) => slot.length === 0)) ||
       source.initialResults !== undefined && (source.initialResults.length !== jobs.length ||
         jobs.some((job, index) => !Object.hasOwn(source.initialResults!, index) ||
-          !containsResult(job.options, source.initialResults![index]!)))) return undefined;
+          !containsResultCandidates(job.options, source.initialResults![index]!)))) return undefined;
   checkActive();
   const changed = jobs.some((job, index) => job.options.foods.length !== source.jobs[index]!.options.foods.length ||
     job.options.slots.some((slot, position) => slot.length !== source.jobs[index]!.options.slots[position]!.length));

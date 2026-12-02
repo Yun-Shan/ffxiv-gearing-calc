@@ -23,6 +23,7 @@ const strategyCopy: Record<SearchStrategyId, { group: StrategyGroupId; title: st
   conditionalResourceSupports: { group: "common", title: "条件资源支撑", description: "按品级范围构造保守加强约束。" },
   resourceBudgetCandidateBounds: { group: "common", title: "预算候选上界", description: "按资源预算上界移除无法改善结果的候选。" },
   sharedStateSearch: { group: "joint", title: "共享状态搜索", description: "枚举完整共享状态并优化私有配装。" },
+  jointGcdPartitions: { group: "joint", title: "联合 GCD 分区", description: "按允许的 GCD 档位拆分联合搜索，逐分区求解或证明该分区无法改进当前结果。" },
   utilityEquivalence: { group: "joint", title: "职业效用等价合并", description: "等价证书成立时复用联合搜索计算。" },
   materiaFamilyProjection: { group: "single", title: "魔晶石家族投影", description: "按完整家族约束压缩整数模型。" },
   equalityQuotient: { group: "common", title: "相等变量商模型", description: "通过等价证书压缩模型变量。" },

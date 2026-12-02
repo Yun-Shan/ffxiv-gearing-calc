@@ -434,6 +434,7 @@ describe("搜索历史记录结构校验", () => {
     ["Optimal", "shared-domain-enumeration"],
     ["Optimal", "outer-branch-bound"],
     ["CoefficientPartitionProof", "coefficient-partitions"],
+    ["GcdPartitionProof", "gcd-partitions"],
   ] as const)("保留联合证明状态 %s 与实际来源 %s", (innerSolverStatus, termination) => {
     const configValue = jointConfig();
     const result = jointResult(configValue.jobs.map(({ jobId }) => jobId));

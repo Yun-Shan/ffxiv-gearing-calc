@@ -97,6 +97,22 @@ describe("frontend worker search timing", () => {
     await search;
   });
 
+  it.each(["auto", "on", "off"] as const)("forwards joint GCD partition mode %s as execution policy", async (mode) => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", ControlledWorker);
+    const config: JointOptimizationConfig = {
+      objective: "damage", jobs: [singleConfig, { ...singleConfig, jobId: "MNK" }],
+      commonSlots: [], foodStrategy: "independent",
+    };
+    const search = optimizeInWorker({ kind: "joint", config }, { strategies: { jointGcdPartitions: mode } });
+    await vi.advanceTimersByTimeAsync(0);
+    const worker = ControlledWorker.instances[0]!;
+    expect(worker.request?.strategies?.jointGcdPartitions).toBe(mode);
+    expect(worker.request?.config).not.toHaveProperty("strategies");
+    worker.respond();
+    await search;
+  });
+
   it("uses the same script in independent search and baseline instances, waiting for readiness", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("Worker", ControlledWorker);

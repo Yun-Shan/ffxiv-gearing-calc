@@ -12,6 +12,7 @@ import {
 } from "./equipped-effects.ts";
 import { findBestJointLoadoutV3 } from "./loadout-finder-v3.ts";
 import type { JointLoadoutV3Result } from "./loadout-finder-v3.ts";
+import { markCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-upper-bound.ts";
 import { findBestLoadoutExactMip } from "./loadout-finder-exact-mip.ts";
 import { createParallelBaselineExecutor } from "./parallel-baseline-executor.ts";
 import type {
@@ -42,7 +43,7 @@ const attributeIdByStat: Partial<Record<Stat, number>> = {
   DEX: 10,
 };
 
-type JobCode = "RDM" | "SAM" | "WHM" | "RPR" | "VPR" | "MCH" | "PCT";
+type JobCode = "RDM" | "SAM" | "WHM" | "RPR" | "VPR" | "MCH" | "PCT" | "WAR" | "DRK";
 type SlotName = "weapon" | "ring" | "ring2" | "head";
 type JobInput = {
   id: JobCode;
@@ -109,8 +110,10 @@ function food(itemId: number, attributes: readonly number[]): FoodInfo {
 function equipmentAttributeExtractor(equip: EquipInfo): readonly ParamInfo[] {
   return [
     ...equip.baseParams,
-    { baseParamId: -2, value: equip.PDMG },
-    { baseParamId: -1, value: equip.MDMG },
+    ...[
+      { baseParamId: -2, value: equip.PDMG },
+      { baseParamId: -1, value: equip.MDMG },
+    ].filter(({ baseParamId }) => !equip.baseParams.some((param) => param.baseParamId === baseParamId)),
   ];
 }
 
@@ -126,7 +129,7 @@ function jobStatIndexes(job: JobCode): ReadonlyMap<Stat, number> {
             ? "INT"
             : "STR";
   const speedStat: Stat =
-    job === "SAM" || job === "RPR" || job === "VPR" || job === "MCH"
+    job === "SAM" || job === "RPR" || job === "VPR" || job === "MCH" || job === "WAR" || job === "DRK"
       ? "SKS"
       : "SPS";
   const weaponStat: Stat =
@@ -189,7 +192,7 @@ function localCandidates(
         ),
       ];
     }
-    if (job === "SAM" || job === "RPR") {
+    if (job === "SAM" || job === "RPR" || job === "WAR" || job === "DRK") {
       return [
         equipment(
           1201,
@@ -242,7 +245,7 @@ function localCandidates(
       equipment(3202, { 1: 305, 2: 9, 3: 34, 4: 8, 5: 7, 6: 18 }),
     ];
   }
-  if (job === "SAM" || job === "RPR") {
+  if (job === "SAM" || job === "RPR" || job === "WAR" || job === "DRK") {
     return [
       equipment(2201, { 7: 330, 2: 26, 3: 13, 4: 18, 6: 4, 8: 16 }),
       equipment(2202, { 7: 305, 2: 11, 3: 31, 4: 8, 6: 18, 8: 5 }),
@@ -268,6 +271,8 @@ const slotOrders: Record<JobCode, readonly SlotName[]> = {
   VPR: ["weapon", "ring", "head"],
   MCH: ["ring", "weapon", "head"],
   PCT: ["weapon", "ring", "head"],
+  WAR: ["ring", "head", "weapon"],
+  DRK: ["weapon", "head", "ring"],
 };
 
 function makeJob(
@@ -330,8 +335,7 @@ function makeJob(
     options.damageCoefficients,
     options.damageCoefficientGroups,
   );
-  const speedAttributeId =
-    job === "SAM" || job === "RPR" || job === "VPR" || job === "MCH" ? 8 : 5;
+  const speedAttributeId = statIndexes.has("SKS") ? 8 : 5;
   return {
     id: job,
     slotNames,
@@ -462,6 +466,7 @@ function equipmentIdentity(item: EquipInfo): string {
   return [
     item.itemId,
     item.itemLevel,
+    item.variantKey,
     params,
     item.PDMG,
     item.MDMG,
@@ -557,26 +562,10 @@ function constraintAllows(
   const tenacityIndex = options.attributeIds.indexOf(
     options.toughnessAttributeId ?? -999,
   );
-  if (constraints.gcd !== undefined) {
-    const range = options.gcdToSpeedRange?.(constraints.gcd);
-    if (
-      range === undefined ||
-      candidate.attributes[speedIndex]! < range.min ||
-      candidate.attributes[speedIndex]! > range.max
-    )
-      return false;
-  }
-  if (constraints.gcdChoices !== undefined) {
-    const matchesChoice = constraints.gcdChoices.some((gcd) => {
-      const range = options.gcdToSpeedRange?.(gcd);
-      return (
-        range !== undefined &&
-        candidate.attributes[speedIndex]! >= range.min &&
-        candidate.attributes[speedIndex]! <= range.max
-      );
-    });
-    if (!matchesChoice) return false;
-  }
+  if (constraints.gcd !== undefined && candidate.gcdCentiseconds !== Math.round(constraints.gcd * 100)) return false;
+  if (constraints.gcdChoices !== undefined && !constraints.gcdChoices.some(
+    (gcd) => candidate.gcdCentiseconds === Math.round(gcd * 100),
+  )) return false;
   if (
     constraints.speedMin !== undefined &&
     candidate.attributes[speedIndex]! < constraints.speedMin
@@ -1956,6 +1945,87 @@ test("V3 keeps a PCT union of exact GCD choices through shared-equipment DPS opt
     "PCT's best allowed GCD should depend on the shared ring/head choice in this fixture",
   );
 });
+
+test("ordinary joint GCD partitions preserve the solo baselines, full-domain TEN and shared identities", async () => {
+  const slowGcd = 2.5;
+  const fastGcd = 2.48;
+  const fastestGcd = 2.46;
+  const fastRange = equippedSpeedRangeForGcd("WAR", 100, fastGcd)!;
+  const swiftBonus = fastRange.max - 10;
+  const tenacityBonus = { baseParamId: 6, baseValue: 420, multiplier: 1.1, maxValue: 15 };
+  const slowFood = {
+    ...food(8_691, []), baseParams: [tenacityBonus, { baseParamId: 2, baseValue: 420, multiplier: 1.1, maxValue: 5 }],
+  };
+  const swiftFood = {
+    ...food(8_692, []), baseParams: [tenacityBonus, {
+      baseParamId: 8, baseValue: swiftBonus * 10, multiplier: 1.1, maxValue: fastRange.max + 10,
+    }],
+  };
+  const sharedRing = { ...equipment(8_693, { 4: 250 }), variantKey: "shared melds" };
+  const privateRing = { ...sharedRing, variantKey: "different melds" };
+  const spareRing = equipment(8_694, { 4: 100 });
+  const maximumTenacityHead = equipment(8_695, { 7: 250, 6: 200 });
+  const strongerHead = equipment(8_696, { 7: 410, 6: 150 });
+  const privateHead = (tenacity: number) => equipment(8_697, {
+    7: 720, 6: tenacity, 8: equippedSpeedRangeForGcd("WAR", 100, slowGcd)!.max,
+  });
+  const weapon = (id: number, damage: number, strength: number, tenacity: number, speed: number) =>
+    equipment(id, { [-2]: damage, 7: strength, 6: tenacity, 8: speed }, { PDMG: damage });
+  const makeWarrior = (privateTenacity: number) => makeJob("WAR", {
+    ringCandidates: [privateRing, sharedRing, spareRing],
+    headCandidates: [maximumTenacityHead, strongerHead, privateHead(privateTenacity)],
+    weaponCandidates: [weapon(8_698, 160, 2_000, 100, 0),
+      weapon(8_699, 170, 2_700, 50, equippedSpeedRangeForGcd("WAR", 100, fastestGcd)!.min)],
+    foods: [slowFood, swiftFood],
+    constraints: { gcdChoices: [slowGcd, fastGcd, fastestGcd], maxToughnessMode: true },
+  });
+  const darkKnight = makeJob("DRK", {
+    ringCandidates: [sharedRing, spareRing],
+    headCandidates: [maximumTenacityHead, strongerHead],
+    weaponCandidates: [weapon(8_700, 160, 2_000, 100, 0), weapon(8_701, 155, 1_950, 100, fastRange.min)],
+    foods: [slowFood, swiftFood],
+    constraints: { gcdChoices: [slowGcd, fastGcd] },
+  });
+  const canonical = (job: JobInput): JobInput => ({
+    ...job,
+    options: markCanonicalEvaluatorCandidateUpperBound({ ...job.options, equipmentAttributeExtractor: undefined }),
+  });
+  const commonSlots = ["ring", "head"];
+  const jobs = [makeWarrior(200), darkKnight].map(canonical);
+  const expected = oracle(jobs, commonSlots, "shared", "dps");
+  assert.ok(expected);
+  assert.equal(expected.maximumToughness.WAR, 315);
+  assert.equal(expected.optima.WAR!.gcd, slowGcd);
+  assert.equal(expected.optima.WAR!.selection[1]!.itemId, privateHead(200).itemId);
+  assert.equal(jobs[0]!.options.evaluationFunction(vectorFor(expected.optima.WAR!.selection, swiftFood))!.gcd, 2.47);
+  assert.equal(expected.chosen.WAR!.selection[1]!.itemId, maximumTenacityHead.itemId);
+  assert.equal(expected.chosen.WAR!.gcd, fastGcd);
+  assert.ok(enumerateJob(jobs[0]!).some((candidate) =>
+    candidate.gcd === fastestGcd && compareCandidates(candidate, expected.chosen.WAR!, "dps") > 0),
+  "the fastest allowed partition has stronger damage at lower TEN");
+
+  const search = (inputJobs: readonly JobInput[], mode: "on" | "off" | "auto") => findBestJointLoadoutV3({
+    jobs: inputJobs, objective: "dps", foodStrategy: "shared", commonSlots,
+    strategies: { jointGcdPartitions: mode, sharedStateSearch: "off", feasibleSeeds: "off", candidateDominance: "off" },
+    maxSearchMs: 10_000,
+  });
+  for (const mode of ["on", "off", "auto"] as const) {
+    const result = await search(jobs, mode);
+    assertMatchesOracle(result, expected, jobs, commonSlots, "shared", "dps");
+    assert.equal(result!.proof.termination === "gcd-partitions", mode !== "off", mode);
+    for (const [job, ringIndex] of [["WAR", 0], ["DRK", 2]] as const) {
+      const chosen = result!.jobResults[job]!;
+      assert.equal(chosen.gcd, fastGcd);
+      assert.equal(chosen.food!.itemId, swiftFood.itemId);
+      assert.equal(chosen.selection[ringIndex]!.variantKey, sharedRing.variantKey);
+      assert.equal(result!.optima[job]!.gcd, expected.optima[job]!.gcd);
+    }
+  }
+
+  const impossible = [makeWarrior(201), darkKnight].map(canonical);
+  assert.equal(oracle(impossible, commonSlots, "shared", "dps"), undefined);
+  assert.equal(await search(impossible, "on"), undefined);
+}, 20_000);
 
 test("V3 excludes a higher-damage forbidden middle GCD and intersects speed bounds with a GCD union", async () => {
   const level = 100 as JobLevel;

@@ -12,7 +12,6 @@ import { DETAILED_PRICE_CANDIDATES, projectSingleGcdPrices, supportsSingleGcdPri
 import type { ExactMipOptions } from "./types.ts";
 import { pruneCoveredAllocations } from "./allocation-dominance.ts";
 import { bindAllocationPriceRows } from "./allocation-price-bounds.ts";
-import { getAttributeVector } from "./attributes.ts";
 import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
 import { fixedWeaponPriceGroups } from "./fixed-weapon-price-groups.ts";
 
@@ -26,16 +25,21 @@ export type SingleJobProjection = {
 };
 type Projection = SingleJobProjection & Required<Pick<SingleJobProjection, "factorValues">>;
 
-export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
+function verifiedSingleGcdHint(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): Map<string, number> | undefined {
   const { model, groups, factorEvaluator } = prepared;
   const indexes = { main: prepared.mainAttribute, det: prepared.detAttribute, ten: prepared.tenAttribute,
     crt: prepared.crtAttribute, dht: prepared.dhtAttribute, gcd: prepared.speedAttribute };
   // A sparse hint can guide a solver, but only a complete witness that passes
   // every original row can supply the cutoff for removing physical choices.
   const hint = completeFeasibleMipStart(options, model, groups, factorEvaluator, seed, indexes);
-  if (hint === seed.hint || hint.size !== model.bounds.length) return;
+  return hint !== seed.hint && hint.size === model.bounds.length ? hint : undefined;
+}
+
+export function verifiedSingleGcdScore(options: ExactMipOptions, prepared: Prepared, seed: GreedyMipStart): number | undefined {
+  const hint = verifiedSingleGcdHint(options, prepared, seed);
+  if (!hint) return;
   let q = 0;
-  for (const group of groups) {
+  for (const group of prepared.groups) {
     const chosen = group.classes.filter(entry => hint.get(entry.variable) === 1);
     if (chosen.length !== 1) return;
     q += chosen[0]!.q;
@@ -137,9 +141,16 @@ export function projectAttainableTenacity(
   const axis = prepared.tenAttribute;
   if (!options.constraints?.maxToughnessMode || axis === undefined || options.attributeIds[axis] !== options.toughnessAttributeId ||
       !strategyEnabled(options.strategies, "singleJobCandidateProjection", count >= 512)) return;
-  const start = proposeSpeedRangeSeed(options, prepared, checkActive, hint => verifiedSingleGcdScore(options, prepared, hint));
-  if (!start) return;
-  const minimum = getAttributeVector(start.selection, start.food, options.attributeIds, undefined, options.statIndexes)[axis]!;
+  const finalTenacity = prepared.model.finalVariables[axis]!;
+  let verified: { start: GreedyMipStart; tenacity: number } | undefined;
+  const start = proposeSpeedRangeSeed(options, prepared, checkActive, seed => {
+    const tenacity = verifiedSingleGcdHint(options, prepared, seed)?.get(finalTenacity);
+    if (tenacity === undefined || !Number.isSafeInteger(tenacity) || tenacity < 0) return;
+    verified = { start: seed, tenacity };
+    return tenacity;
+  });
+  if (!start || verified?.start !== start) return;
+  const minimum = verified.tenacity;
   const domain = projectMaximumTenacityDomain(options, prepared.model, minimum, checkActive);
   if (!domain || !domain.slots.every((slot, i) => slot.includes(start.selection[i]!)) ||
       (start.food !== undefined && !domain.foods.includes(start.food))) return;

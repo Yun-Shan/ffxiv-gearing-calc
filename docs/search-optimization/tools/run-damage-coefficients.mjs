@@ -270,7 +270,8 @@ async function run() {
     "--cutoff-margin-ms 需要非负整数");
   const matrix = values.presets ? await presetCases() : cases;
   const caseIds = values.case?.split(",") ?? matrix.map(({ id }) => id);
-  const available = values.presets ? matrix : [...matrix, ...syncedGcdCases, ...longJointCases()];
+  const available = values.presets ? matrix : [...matrix, ...syncedGcdCases, ...longJointCases(),
+    archived("war-i375-six-gcd-ten860-no-pewter", VARIABLE_PRESSURE_CASES)];
   const selected = caseIds.map((id) => {
     const scenario = available.find((item) => item.id === id);
     assert.ok(scenario, `未知场景：${id}`);

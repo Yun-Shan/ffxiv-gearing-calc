@@ -8,6 +8,7 @@ import { betterFactors, factorObjectiveLogScore } from "./factor-model.ts";
 import { fixedWeaponPriceGroups } from "./fixed-weapon-price-groups.ts";
 import { prepareExactMipModel } from "./model-preparation.ts";
 import { projectSingleGcdPricedIncumbent } from "./single-gcd-incumbent.ts";
+import { prepareMixedGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { findBestLoadoutExactMip } from "./single-search.ts";
 import type { ExactMipOptions } from "./types.ts";
 
@@ -60,6 +61,36 @@ test.each(["damage", "dps"] as const)("preserves every physical %s score and pro
     const result = (await findBestLoadoutExactMip(request(objective, mode), true))!;
     const vector = getAttributeVector(result.selection, result.food, attributeIds, undefined, statIndexes);
     expect(prepared.factorEvaluator(vector)).toEqual(best);
+  }
+});
+
+test("mixed-GCD pricing restores original weapon and main classes at the inclusive cutoff", async () => {
+  const options = request("dps");
+  const prepared = (await prepareExactMipModel(options))!;
+  const legal: { main: number; q: number }[] = [];
+  for (const first of options.slots[0]!) for (const second of options.slots[1]!) for (const food of options.foods) {
+    const vector = getAttributeVector([first, second], food, attributeIds, undefined, statIndexes);
+    const factors = prepared.factorEvaluator(vector)!;
+    if (options.constraints!.gcdChoices!.includes(factors.gcdCentiseconds / 100)) {
+      legal.push({ main: vector[prepared.mainAttribute]!, q: factorObjectiveLogScore(factors, true) });
+    }
+  }
+  const cutoff = Math.max(...legal.map(({ q }) => q));
+  const retained = prepareMixedGcdSignatureBound(options, prepared, cutoff, active)!;
+  expect(retained.map(({ name }) => name)).toEqual(prepared.groups.map(({ name }) => name));
+  const originalWeapon = prepared.groups.find(({ name }) => name === "weapon")!;
+  expect(originalWeapon.classes.length).toBeGreaterThan(1);
+  expect(retained.find(({ name }) => name === "weapon")).toBe(originalWeapon);
+  for (const [index, group] of retained.entries()) {
+    const original = prepared.groups[index]!;
+    expect(group.classes.map(({ variable }) => variable)).toEqual(original.classes
+      .filter(entry => group.classes.includes(entry)).map(({ variable }) => variable));
+  }
+  const originalMain = prepared.groups.find(({ name }) => name === "main")!;
+  const retainedMain = retained.find(({ name }) => name === "main")!;
+  expect(retainedMain.classes.length).toBeLessThan(originalMain.classes.length);
+  for (const { main, q } of legal) {
+    if (q === cutoff) expect(retainedMain.classes).toContain(originalMain.classes.find(({ min, max }) => min <= main && main <= max));
   }
 });
 

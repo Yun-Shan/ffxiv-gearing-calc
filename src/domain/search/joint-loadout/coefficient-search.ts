@@ -7,12 +7,14 @@ import { buildLinearAttributeModel, ringEquipmentIdentity } from "../exact-mip/a
 import { hasRingPairProperty } from "../exact-mip/ring-domain.ts";
 import { projectSingleGcdDomain } from "../exact-mip/single-gcd-domain.ts";
 import { strategyEnabled } from "../strategies.ts";
+import { partitionWorkerLimit } from "../baseline-worker-policy.ts";
 import type { EquipInfo, SharedSlotProjection } from "../types.ts";
 import { applyFood, buildRawAttributes } from "./attributes.ts";
 import { compareRational, normalizedJobValue } from "./score.ts";
 import { commonSlotIdentity } from "./shared-equipment.ts";
 import { foodIdentityForOptional } from "./shared-foods.ts";
-import { priceCoefficientSharedFoods } from "./coefficient-food-price.ts";
+import { intersectSharedIdentities } from "./shared-identity-intersection.ts";
+import { priceCoefficientSharedFoods, priceJointGcdCandidates } from "./coefficient-food-price.ts";
 import type { CoefficientDomainOptimum, JobContext, JointLoadoutV3Options, MutableStatistics, Rational } from "./types.ts";
 
 type Incumbent = { score: Rational; results: readonly ExactMipResult[] };
@@ -71,37 +73,7 @@ function projectSharedDomains(
   }
   if (!changed) return model;
 
-  // Every remaining shared physical identity must have survived the necessary
-  // speed/food support check in every job. Propagate the intersection before
-  // building either the relaxed job bounds or the coupled integer model.
-  const allowed = model.commonSlots.map((name) => {
-    const keys = jobs.map(({ options, slotNames }) =>
-      new Set(options.slots[slotNames.indexOf(name)]!.map(model.equipmentIdentity)));
-    const common = new Set([...keys[0]!].filter((key) => keys.every((set) => set.has(key))));
-    return { name, common };
-  });
-  if (allowed.some(({ common }) => common.size === 0)) return undefined;
-  const foodKeys = model.sharedFood && jobs.some(({ options }) => options.foods.length > 0)
-    ? jobs.map(({ options }) => new Set(options.foods.map(model.foodIdentity)))
-    : undefined;
-  const allowedFoods = foodKeys && new Set([...foodKeys[0]!].filter((key) => foodKeys.every((set) => set.has(key))));
-  if (allowedFoods?.size === 0) return undefined;
-  for (const [index, job] of jobs.entries()) {
-    const slots = [...job.options.slots];
-    for (const { name, common } of allowed) {
-      const slot = job.slotNames.indexOf(name);
-      slots[slot] = slots[slot]!.filter((item) => common.has(model.equipmentIdentity(item)));
-    }
-    const foods = allowedFoods === undefined
-      ? job.options.foods : job.options.foods.filter((food) => allowedFoods.has(model.foodIdentity(food)));
-    jobs[index] = { ...job, options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, { ...job.options, slots, foods }) };
-  }
-  // A propagated domain may not have the same surviving identities in both
-  // ring positions. The ordinary slot-aware joint model remains complete.
-  const canonicalSharedRingPair = model.canonicalSharedRingPair && allowed.some(({ name, common }) =>
-    name === "ring" && allowed.some(({ name, common: other }) =>
-      name === "ring2" && common.size === other.size && [...common].every((key) => other.has(key))));
-  return { ...model, jobs, canonicalSharedRingPair };
+  return intersectSharedIdentities(model, jobs);
 }
 
 function materializesCandidate(options: ExactMipOptions, candidate: EquipInfo, item: EquipInfo): boolean {
@@ -147,7 +119,7 @@ function alignSharedRings(
   contexts: readonly JobContext[],
   optima: readonly ExactMipResult[],
 ): ExactMipResult[] | undefined {
-  if (source.commonSlotProjections?.length || !source.commonSlots.includes("ring") ||
+  if (!strategyEnabled(source.strategies, "ringSymmetry") || source.commonSlotProjections?.length || !source.commonSlots.includes("ring") ||
       !source.commonSlots.includes("ring2") || source.jobs.some(({ options }) => options.equipmentAttributeExtractor !== undefined)) return;
   const positions = source.jobs.map(({ slotNames }) => [slotNames.indexOf("ring"), slotNames.indexOf("ring2")] as const);
   for (const [anchor, { selection }] of optima.entries()) {
@@ -175,15 +147,18 @@ function fixSharedIdentity(source: JointSearchOptions, anchor: number, optimum: 
   if (source.commonSlotProjections?.length) return;
   const keys = source.commonSlots.map((name) =>
     source.equipmentIdentity(optimum.selection[source.jobs[anchor]!.slotNames.indexOf(name)]!));
+  const foodKey = source.sharedFood && optimum.food !== undefined ? source.foodIdentity(optimum.food) : undefined;
   const jobs = source.jobs.map((job) => {
     const slots = [...job.options.slots];
     source.commonSlots.forEach((name, key) => {
       const slot = job.slotNames.indexOf(name);
       slots[slot] = slots[slot]!.filter((item) => source.equipmentIdentity(item) === keys[key]);
     });
-    return { ...job, options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, { ...job.options, slots }) };
+    const foods = foodKey === undefined ? job.options.foods : job.options.foods.filter((food) => source.foodIdentity(food) === foodKey);
+    return { ...job, options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, { ...job.options, slots, foods }) };
   });
-  if (jobs.some(({ options }) => options.slots.some((slot) => slot.length === 0))) return;
+  if (jobs.some(({ options }) => options.slots.some((slot) => slot.length === 0) ||
+      (source.sharedFood && (options.foods.length === 0) !== (optimum.food === undefined)))) return;
   return { ...source, jobs, canonicalSharedRingPair: false };
 }
 
@@ -292,7 +267,7 @@ export function splitConflictingIdentity(
   const halves: readonly [ReadonlySet<string>, ReadonlySet<string>] = conflict.ring && conflict.chosen.some((key) => !preferred.has(key))
     ? [preferred, new Set(shared.filter((key) => !preferred.has(key)))]
     : [new Set(best.order.slice(0, best.cut)), new Set(best.order.slice(best.cut))];
-  const symmetricOppositePositions = conflict.ring
+  const symmetricOppositePositions = conflict.ring && strategyEnabled(source.strategies, "ringSymmetry")
     ? symmetricSharedRingOppositePositions(source, conflict.name, conflict.positions, byIdentity, halves[1])
     : undefined;
   return halves.map((allowed, halfIndex) => {
@@ -320,7 +295,7 @@ export function splitConflictingIdentity(
 /** Each branch keeps the original normalization and hard tenacity target. */
 export async function solveJointCoefficientPartitions({
   contexts, model, projections, incumbent, exactScore, updateBest, mutable, onProgress,
-  baselineExecutor, baselineConcurrency, remainingTimeLimit, assertWithinBudget,
+  baselineExecutor, baselineConcurrency, remainingTimeLimit, assertWithinBudget, splitGcdChoices = false,
 }: {
   contexts: readonly JobContext[];
   model: JointSearchOptions;
@@ -334,6 +309,7 @@ export async function solveJointCoefficientPartitions({
   baselineConcurrency: number;
   remainingTimeLimit: () => number | undefined;
   assertWithinBudget: (stage: string) => void;
+  splitGcdChoices?: boolean;
 }): Promise<void> {
   const combinations = contexts.reduce<CoefficientDomainOptimum[][]>(
     (prefixes, context) => prefixes.flatMap((prefix) =>
@@ -359,7 +335,7 @@ export async function solveJointCoefficientPartitions({
       break;
     }
     mutable.outerNodes++;
-    onProgress?.(`V3：证明第 ${index + 1}/${combinations.length} 个职业 GCD 系数组合`);
+    onProgress?.(`V3：证明第 ${index + 1}/${combinations.length} 个职业 GCD 分组组合`);
     const partition = {
       ...model,
       jobs: model.jobs.map((job, index) => {
@@ -404,10 +380,34 @@ export async function solveJointCoefficientPartitions({
       }
       independentOptima = tightened;
     }
-    const openDomains = projected !== partition && contexts.length >= 3
-      ? await splitSharedFoods(projected, independentOptima)
-      : [{ model: projected, independentOptima }];
-    const conflictSplitBudget = projected !== partition && contexts.length >= 3 ? 20 : 0;
+    const splitSharedDecisions = splitGcdChoices || (projected !== partition && contexts.length >= 3);
+    if (splitGcdChoices && index === 0 && projected.sharedFood && strategyEnabled(model.strategies, "feasibleSeeds")) {
+      const anchor = strongestIndependentJob(contexts, independentOptima, model.objective);
+      const fixed = fixSharedIdentity(projected, anchor, independentOptima[anchor]!);
+      if (fixed !== undefined) {
+        const seed = await tightenUpperBound(fixed, independentOptima);
+        if (seed !== undefined && resultsShare(contexts, seed, model, projections)) updateBest(exactScore(seed), seed);
+      }
+    }
+    const priced = splitGcdChoices ? await priceJointGcdCandidates({
+      source: projected, contexts, independentOptima, incumbent: incumbent()?.score, remainingTimeLimit, checkActive,
+    }) : projected;
+    if (priced === undefined) {
+      mutable.upperBoundPrunes++;
+      continue;
+    }
+    if (priced !== projected) {
+      const tightened = await tightenUpperBound(priced, independentOptima);
+      if (tightened === undefined) {
+        mutable.completeNodes++;
+        continue;
+      }
+      independentOptima = tightened;
+    }
+    const openDomains = splitSharedDecisions
+      ? await splitSharedFoods(priced, independentOptima)
+      : [{ model: priced, independentOptima }];
+    const conflictSplitBudget = splitSharedDecisions ? 20 : 0;
     let remainingConflictSplits = conflictSplitBudget;
     let remainingConflictSeeds = 2;
     while (openDomains.length > 0) {
@@ -433,13 +433,14 @@ export async function solveJointCoefficientPartitions({
           mutable.completeNodes++;
           continue;
         }
-        if (remainingConflictSeeds > 0 && (conflictSplitBudget - remainingConflictSplits) % 3 === 2) {
+        if (remainingConflictSeeds > 0 && strategyEnabled(model.strategies, "feasibleSeeds") &&
+            (conflictSplitBudget - remainingConflictSplits) % 3 === 2) {
           remainingConflictSeeds--;
           const anchor = strongestIndependentJob(contexts, domain.independentOptima, model.objective);
           const fixed = fixSharedIdentity(domain.model, anchor, domain.independentOptima[anchor]!);
           if (fixed !== undefined) {
             const seed = await tightenUpperBound(fixed, domain.independentOptima);
-            if (seed !== undefined) {
+            if (seed !== undefined && resultsShare(contexts, seed, model, projections)) {
               updateBest(exactScore(seed), seed);
               if (compareRational(upper, incumbent()!.score) <= 0) {
                 mutable.upperBoundPrunes++;
@@ -597,7 +598,8 @@ export async function solveJointCoefficientPartitions({
         independentBaseline: true,
         remainingMs: () => remainingTimeLimit() ?? Number.MAX_SAFE_INTEGER,
         isCancelled: () => requests.some(({ narrowed }) => narrowed.isCancelled?.() === true),
-        maxConcurrency: Math.min(baselineConcurrency, pending.length),
+        maxConcurrency: splitGcdChoices ? partitionWorkerLimit(pending.map(({ options }) => options)) :
+          Math.min(baselineConcurrency, pending.length),
       });
       checkActive();
       if (solved !== undefined) {

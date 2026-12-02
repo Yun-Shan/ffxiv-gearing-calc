@@ -6,13 +6,15 @@ import { factorsForResult, integerDamageProduct } from "./score.ts";
 import { minimumTimeLimit } from "./job-options.ts";
 import { strategyEnabled } from "../strategies.ts";
 import { damageCoefficientPartitions } from "../exact-mip/damage-coefficient-partitions.ts";
+import { fixedJointGcdDomains } from "./gcd-partitions.ts";
+import { partitionWorkerLimit } from "../baseline-worker-policy.ts";
 import { betterFactors } from "../exact-mip/factor-model.ts";
 
 /** Complete the independent optima before shared pruning or restricted solving. */
 export async function solveBaselines({
   options, contexts, preserveCommonSlotIndexes, objective, mutable,
   assertWithinBudget, remainingTimeLimit, remainingWorkerTimeLimit, timeLimitMs,
-  cancellationRequested, baselineConcurrency, partitionForJointMip,
+  cancellationRequested, baselineConcurrency, partitionForJointMip, splitGcdChoices = false,
 }: {
   options: JointLoadoutV3Options;
   contexts: readonly JobContext[];
@@ -26,6 +28,7 @@ export async function solveBaselines({
   cancellationRequested: () => boolean;
   baselineConcurrency: number;
   partitionForJointMip: boolean;
+  splitGcdChoices?: boolean;
 }): Promise<boolean> {
   assertWithinBudget("单职业最优基线");
   const pending: { context: JobContext; model: ExactMipOptions }[] = [];
@@ -126,7 +129,8 @@ export async function solveBaselines({
         }),
       }),
     } satisfies ExactMipOptions);
-    const models = partitionForJointMip ? damageCoefficientPartitions(baselineOptions) : [baselineOptions];
+    const models = splitGcdChoices ? fixedJointGcdDomains(baselineOptions) :
+      partitionForJointMip ? damageCoefficientPartitions(baselineOptions) : [baselineOptions];
     if (models.length === 0) return false;
     domainResults.set(context, []);
     for (const model of models) {
@@ -146,7 +150,8 @@ export async function solveBaselines({
       independentBaseline: true,
       remainingMs: remainingWorkerTimeLimit,
       isCancelled: cancellationRequested,
-      maxConcurrency: Math.min(baselineConcurrency, contexts.length),
+      maxConcurrency: splitGcdChoices ? partitionWorkerLimit(pending.map(({ model }) => model)) :
+        Math.min(baselineConcurrency, contexts.length),
     });
     assertWithinBudget("单职业最优基线");
     if (baselineResults === undefined) {

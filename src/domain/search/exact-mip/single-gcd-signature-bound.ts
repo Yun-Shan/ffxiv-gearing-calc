@@ -1,4 +1,5 @@
 import type { GcdSpeedRange } from "../search-types.ts";
+import { fixedWeaponPriceGroups } from "./fixed-weapon-price-groups.ts";
 import type { prepareExactMipModel } from "./model-preparation.ts";
 import { variableGcdSpeedRanges } from "./single-gcd-speed-ranges.ts";
 import type { ExactMipOptions, FactorClass, FactorGroup } from "./types.ts";
@@ -766,4 +767,28 @@ export function prepareSingleGcdIncumbentBound(
   if (masks.slotMasks.some((slot) => !slot.some(Boolean)) ||
     (masks.foodMask.length > 0 && !masks.foodMask.some(Boolean))) return;
   return { ...masks, groups: bound.groups };
+}
+
+/** Price the entire mixed-GCD band, then restore the original factors for exact comparison. */
+export function prepareMixedGcdSignatureBound(
+  options: Options, prepared: ProductionModel, qMinimum: number, checkActive: () => void,
+): FactorGroup[] | undefined {
+  checkActive();
+  const priceGroups = fixedWeaponPriceGroups(prepared, checkActive);
+  const pricingView = priceGroups === undefined ? prepared : { ...prepared, groups: priceGroups };
+  const bound = prepareSingleGcdIncumbentBound(options, pricingView, qMinimum, checkActive, true);
+  if (bound === undefined) return;
+  const retained = new Map(bound.groups.map(({ name, classes }) =>
+    [name, new Set(classes.map(({ variable }) => variable))]));
+  const groups = prepared.groups.map(group => {
+    // The fixed-weapon pricing entry has no original counterpart. Its score
+    // was added to each main class only for the integer pricing bound.
+    if (priceGroups !== undefined && group.name === "weapon") return group;
+    const variables = retained.get(group.name);
+    return { ...group, classes: group.classes.filter(({ variable }) => variables?.has(variable)) };
+  });
+  checkActive();
+  if (groups.some(({ classes }) => classes.length === 0) ||
+      groups.every(({ classes }, index) => classes.length === prepared.groups[index]!.classes.length)) return;
+  return groups;
 }

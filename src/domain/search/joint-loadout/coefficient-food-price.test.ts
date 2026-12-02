@@ -8,11 +8,13 @@ import * as pricing from "../exact-mip/single-gcd-signature-bound.ts";
 import type { JointSearchOptions } from "../exact-mip/joint-types.ts";
 import type { ExactMipOptions } from "../exact-mip/types.ts";
 import { equippedSpeedRangeForGcd } from "../equipped-effects.ts";
+import type { EquipInfo, FoodInfo } from "../types.ts";
 import { applyFood, buildRawAttributes } from "./attributes.ts";
-import { priceCoefficientSharedFoods } from "./coefficient-food-price.ts";
+import { priceCoefficientSharedFoods, priceJointGcdCandidates } from "./coefficient-food-price.ts";
 import { createExactScorer, integerDamageProduct, compareRational } from "./score.ts";
 import { contextFor, equip, food, resultFor, statistics } from "./fixtures.helper.test.ts";
 import { solveJointCoefficientPartitions } from "./coefficient-search.ts";
+import type { JobContext, Rational } from "./types.ts";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -278,6 +280,103 @@ test("exhaustive equipment and food combinations keep every strict improvement",
     const value = score(contexts.map((context) => resultFor(context, [weapon, body], candidate)));
     if (compareRational(value, incumbent) > 0) expect(retained).toContain(candidate);
   }
+});
+
+test("ordinary joint GCD pricing retains every original variant in a strict improvement", async () => {
+  const slowWeapon = equip(751, [160, 5000, 1500, 700, 700, 100, 0]);
+  const alternateWeapon = { ...slowWeapon, variantKey: "alternate melds" };
+  const weakWeapon = equip(752, [100, 4000, 1500, 700, 700, 100, 0]);
+  const bodies = [equip(753, [0, 0, 500, 0, 0, 0, 0]), equip(754, [0, 0, 499, 0, 0, 0, 0]),
+    equip(755, [0, 0, 0, 0, 0, 0, 0])];
+  const reference = contextFor([[slowWeapon], bodies], ["weapon", "body"]);
+  const slowGcd = reference.optimumGcd;
+  const fastGcd = slowGcd - 1;
+  const fastWeapon = equip(756, [160, 5000, 1500, 700, 700,
+    equippedSpeedRangeForGcd("SAM", 100, fastGcd / 100)!.min, 0]);
+  const bestFood = { ...food(761, 3, 1.5, 1000), physicalKey: "strong" };
+  const alternateFood = { ...food(761, 3, 1.5, 995), key: "strong variant", physicalKey: "strong" };
+  const incumbentFood = food(762, 3, 1.5, 975);
+  const weakFood = food(763, 3, 1.01, 10);
+  const asymmetricFoods = [food(764, 3, 1.01, 10), food(764, 3, 1.5, 1000)];
+  const weapons = [slowWeapon, alternateWeapon, weakWeapon, fastWeapon];
+
+  const evaluate = (context: JobContext, selection: EquipInfo[], meal: FoodInfo) => {
+    const attributes = context.job.options.attributeIds.map((id) => selection.reduce((sum, item) =>
+      sum + (item.baseParams.find(({ baseParamId }) => baseParamId === id)?.value ?? 0), 0));
+    for (const { baseParamId, baseValue, multiplier, maxValue } of meal.baseParams) {
+      const index = context.job.options.attributeIds.indexOf(baseParamId);
+      const percent = Math.round(100 * (multiplier - 1));
+      attributes[index] += Math.min(maxValue, Math.floor((attributes[index]! + (baseValue ?? 0)) * percent / 100));
+    }
+    const factors = context.factorEvaluator(attributes)!;
+    const product = BigInt(factors.weaponDamage) * BigInt(factors.mainStat) * BigInt(factors.determination) *
+      BigInt(factors.tenacity) * BigInt(factors.critical) * BigInt(factors.directHit);
+    return { selection, food: meal, factors, product, gcd: BigInt(factors.gcdCentiseconds) };
+  };
+  type Candidate = ReturnType<typeof evaluate>;
+  const bestDps = (candidates: Candidate[]) => candidates.reduce((best, candidate) =>
+    candidate.product * best.gcd > best.product * candidate.gcd ? candidate : best);
+  const jobs = asymmetricFoods.map((asymmetricFood, index) => {
+    const context = contextFor([weapons, bodies], ["weapon", "body"], `job-${index}`);
+    const foods = [bestFood, alternateFood, incumbentFood, weakFood, asymmetricFood];
+    const all = weapons.flatMap((weapon) => bodies.flatMap((body) =>
+      foods.map((meal) => evaluate(context, [weapon, body], meal))));
+    const fixed = all.filter(({ gcd }) => gcd === BigInt(slowGcd));
+    const optimum = bestDps(all.filter(({ gcd }) => gcd === BigInt(fastGcd) || gcd === BigInt(slowGcd)));
+    const independent = bestDps(fixed);
+    expect(optimum.gcd).toBe(BigInt(fastGcd));
+    context.optimum = resultFor(context, optimum.selection, optimum.food);
+    context.optimumProduct = optimum.product;
+    context.optimumGcd = Number(optimum.gcd);
+    context.job.options = markCanonicalEvaluatorCandidateUpperBound({
+      ...context.job.options, foods, constraints: { gcdChoices: [slowGcd / 100] },
+      gcdToSpeedRange: (gcd) => equippedSpeedRangeForGcd("SAM", 100, gcd),
+    });
+    return { context, fixed, optimum, independent };
+  });
+  const source: JointSearchOptions = {
+    jobs: jobs.map(({ context, optimum }) => ({ ...context.job, baseline: optimum.factors })),
+    commonSlots: ["body"], sharedFood: true, objective: "dps",
+    equipmentIdentity: ({ key }) => key, foodIdentity: ({ physicalKey, itemId }) => physicalKey ?? String(itemId),
+  };
+  const score = (candidates: readonly Candidate[]) => candidates.reduce<Rational>((total, candidate, index) => {
+    const optimum = jobs[index]!.optimum;
+    const numerator = candidate.product * optimum.gcd;
+    const denominator = optimum.product * candidate.gcd;
+    return { numerator: total.numerator * denominator + numerator * total.denominator,
+      denominator: total.denominator * denominator };
+  }, { numerator: 0n, denominator: 1n });
+  const incumbent = score(jobs.map(({ context }) => evaluate(context, [slowWeapon, bodies[0]!], incumbentFood)));
+  const priced = await priceJointGcdCandidates({
+    source, contexts: jobs.map(({ context }) => context), incumbent,
+    independentOptima: jobs.map(({ context, independent }) => resultFor(context, independent.selection, independent.food)),
+    remainingTimeLimit: () => 10_000, checkActive: () => {},
+  });
+  if (priced === undefined) throw new Error("pricing removed every feasible shared assignment");
+  const remainingFoodKeys = new Set(priced.jobs[0]!.options.foods.map(source.foodIdentity));
+  for (const [index, { options }] of priced.jobs.entries()) {
+    expect(options.slots[0]).not.toContain(weakWeapon);
+    expect(options.foods).not.toContain(weakFood);
+    expect(options.foods).not.toContain(asymmetricFoods[index]);
+    expect(new Set(options.foods.map(source.foodIdentity))).toEqual(remainingFoodKeys);
+  }
+
+  const improving: Candidate[][] = [];
+  for (const left of jobs[0]!.fixed) for (const right of jobs[1]!.fixed) {
+    if (left.selection[1] !== right.selection[1] || source.foodIdentity(left.food) !== source.foodIdentity(right.food)) continue;
+    const value = score([left, right]);
+    if (value.numerator * incumbent.denominator <= incumbent.numerator * value.denominator) continue;
+    improving.push([left, right]);
+    for (const [index, candidate] of [left, right].entries()) {
+      const { slots, foods } = priced.jobs[index]!.options;
+      expect(foods).toContain(candidate.food);
+      for (const [slot, item] of candidate.selection.entries()) expect(slots[slot]).toContain(item);
+    }
+  }
+  const improvingVariants = improving.flat();
+  expect(improvingVariants.some(({ food }) => food === bestFood)).toBe(true);
+  expect(improvingVariants.some(({ food }) => food === alternateFood)).toBe(true);
+  expect(improvingVariants.some(({ selection }) => selection[0] === alternateWeapon && selection[1] === bodies[1])).toBe(true);
 });
 
 test("the coefficient proof keeps the legal incumbent and matches exhaustive shared foods after pricing", async () => {

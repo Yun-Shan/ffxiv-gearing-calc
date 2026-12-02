@@ -43,7 +43,7 @@ import { assertClanIndex } from "../../clans.ts";
 import { snapshotDamageCoefficients } from "../../damage-coefficients.ts";
 import { normalizeSearchStrategies, strategyEnabled } from "../strategies.ts";
 import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
-import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
+import { prepareMixedGcdSignatureBound, prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectAttainableTenacity, projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent, type SingleJobProjection } from "./single-gcd-incumbent.ts";
 import { DETAILED_PRICE_CANDIDATES } from "./single-gcd-price-projection.ts";
@@ -649,8 +649,10 @@ async function findBestFixedCoefficientLoadout(
   const initialStart = seedHintsEnabled ? initialMipStart?.hint : undefined;
   const { signatureBandGroups, isPossiblyFeasibleFactorTuple } =
     prepareSignatureFeasibility(options, prepared);
-  // This native proof aid removes factor classes from the signature band only.
-  const singleGcdBoundsEnabled = singleGcd && strategyEnabled(options.strategies, "factorReachability");
+  const factorReachabilityEnabled = strategyEnabled(options.strategies, "factorReachability");
+  const singleGcdBoundsEnabled = singleGcd && factorReachabilityEnabled;
+  const mixedGcdBoundsEnabled = workLimited && candidateProjectionEnabled && factorReachabilityEnabled &&
+    (modelOptions.constraints?.gcdChoices?.length ?? 0) > 1;
   let boundedBandGroups: typeof groups | undefined;
   const excludedBandClasses = new Set<string>();
   const excludedSignatures: string[][] = [];
@@ -968,24 +970,34 @@ async function findBestFixedCoefficientLoadout(
         const bandStartedAt = performance.now();
         const incumbent = best.factors;
         const qMaximum = firstSurrogate;
+        const qMinimum = qMaximum - errorBand;
         const checkBand = (remaining: typeof signatureBandGroups) => hasStrictlyBetterFactorCombination({
           groups: remaining,
           objective: useDps ? "dps" : "damage",
           incumbent,
-          qMinimum: qMaximum - errorBand,
+          qMinimum,
           qMaximum,
           deadline: workLimited ? () => options.isCancelled?.() === true || timeLimitReached() : timeLimitReached,
           isPossiblyFeasible: isPossiblyFeasibleFactorTuple,
         });
         lastSignatureBandMayContainBetter = checkBand(boundedBandGroups ?? signatureBandGroups);
         if (lastSignatureBandMayContainBetter && singleGcdBoundsEnabled && signatureBandChecks === 1) {
-          boundedBandGroups = prepareSingleGcdSignatureBound(modelOptions, prepared, firstSurrogate - errorBand, requireSearchActive);
+          boundedBandGroups = prepareSingleGcdSignatureBound(modelOptions, prepared, qMinimum, requireSearchActive);
           if (boundedBandGroups !== undefined) {
             const retained = new Set(boundedBandGroups.flatMap((group) => group.classes.map((entry) => entry.variable)));
             for (const group of groups) for (const entry of group.classes) {
               if (!retained.has(entry.variable)) excludedBandClasses.add(entry.variable);
             }
             lastSignatureBandMayContainBetter = checkBand(boundedBandGroups);
+          }
+        }
+        if (lastSignatureBandMayContainBetter && mixedGcdBoundsEnabled && signatureBandChecks === 1) {
+          const pricedBand = prepareMixedGcdSignatureBound(modelOptions, prepared, qMinimum, requireSearchActive);
+          const initialSignature = excludedSignatures[0]!;
+          // The initial native optimum is a known in-band witness. A bound
+          // that loses it cannot close the band.
+          if (pricedBand?.every((group, index) => group.classes.some(entry => entry.variable === initialSignature[index]))) {
+            lastSignatureBandMayContainBetter = checkBand(pricedBand);
           }
         }
         signatureBandElapsedMs += performance.now() - bandStartedAt;

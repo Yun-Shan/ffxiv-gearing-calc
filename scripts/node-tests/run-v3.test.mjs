@@ -42,6 +42,7 @@ test("Node strategies default to auto, reject invalid inputs and stay outside jo
   const config = parse({ FFXIV_SEARCH_STRATEGIES: '{"sharedStateSearch":"off","equalityQuotient":"on"}' });
   assert.equal(config.strategies.sharedStateSearch, "off");
   assert.equal(config.strategies.equalityQuotient, "on");
+  assert.equal(config.strategies.jointGcdPartitions, "auto");
   assert.ok(config.jobConfigs.every((job) => !Object.hasOwn(job, "strategies")));
   for (const raw of ["", "null", "[]", "false", '{"unknown":"auto"}', '{"equalityQuotient":"yes"}']) {
     assert.throws(() => parse({ FFXIV_SEARCH_STRATEGIES: raw }), /策略|STRATEGIES/);
@@ -234,6 +235,8 @@ test("V3 report retains complete proof/statistics, requested job and equipment o
       allJobsOptimal: true,
       jointObjectiveVerified: true,
       identityVerified: true,
+      innerSolverStatus: "GcdPartitionProof",
+      termination: "gcd-partitions",
       nested: { checkedSignatures: 44, bound: "tight" },
     },
     statistics: {
@@ -400,14 +403,19 @@ test("V3 worker accepts one result, forwards progress and diagnostics, and termi
 });
 
 test("Node worker carries strategy execution options separately from saved conditions", async () => {
-  const harness = makeWorkerHarness();
-  harness.dependencies.strategies = parseSearchStrategies({ FFXIV_SEARCH_STRATEGIES: '{"materiaFamilyProjection":"off"}' });
-  const pending = startWorker(harness);
-  const [worker] = harness.instances;
-  assert.equal(worker.options.workerData.strategies.materiaFamilyProjection, "off");
-  assert.deepEqual(worker.options.workerData.config, { marker: "config" });
-  worker.emit("message", { type: "result", result: undefined });
-  await pending;
+  for (const mode of ["auto", "on", "off"]) {
+    const harness = makeWorkerHarness();
+    harness.dependencies.strategies = parseSearchStrategies({
+      FFXIV_SEARCH_STRATEGIES: JSON.stringify({ materiaFamilyProjection: "off", jointGcdPartitions: mode }),
+    });
+    const pending = startWorker(harness);
+    const [worker] = harness.instances;
+    assert.equal(worker.options.workerData.strategies.jointGcdPartitions, mode);
+    assert.equal(worker.options.workerData.strategies.materiaFamilyProjection, "off");
+    assert.deepEqual(worker.options.workerData.config, { marker: "config" });
+    worker.emit("message", { type: "result", result: undefined });
+    await pending;
+  }
 });
 
 test("V3 worker timeout rejects, terminates, and clears both timers", async () => {

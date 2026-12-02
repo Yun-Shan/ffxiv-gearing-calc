@@ -1,6 +1,8 @@
 import { expect, test, vi } from "vitest";
 import type { Stat } from "../../types.ts";
+import * as highs from "../core/highs-solver.ts";
 import { createDamageGcdVectorEvaluator, equippedSpeedRangeForGcd } from "../equipped-effects.ts";
+import { markCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import { getAttributeVector } from "./attributes.ts";
 import * as initialSolution from "./initial-solution.ts";
@@ -10,6 +12,7 @@ import { projectAttainableTenacity, projectSingleGcdPricedIncumbent, verifiedSin
 import * as pricing from "./single-gcd-price-projection.ts";
 import * as speedSeed from "./single-gcd-speed-seed.ts";
 import { proposeSpeedRangeSeed } from "./single-gcd-speed-seed.ts";
+import { findBestLoadoutExactMip } from "./single-search.ts";
 import type { ExactMipOptions } from "./types.ts";
 
 const stats = ["PDMG", "STR", "CRT", "DET", "DHT", "SKS", "TEN"] as const;
@@ -125,18 +128,79 @@ test("prepares maximum tenacity from a verified reachable food and retains all t
   expect(projectAttainableTenacity(options, prepared, active)).toBeUndefined();
 });
 
-test("preserves adjustable competitors that can exceed the achievable first-phase threshold", async () => {
-  const ordinary = gear(1, { PDMG: 140, STR: 1100, SKS: 10, TEN: 45 });
+test("uses the verified allocated tenacity and retains a tied ordinary candidate", async () => {
+  const ordinary = gear(1, { PDMG: 140, STR: 1100, SKS: 10, TEN: 60 });
   const adjustable: EquipInfo = { ...gear(2, { PDMG: 140, STR: 1000, SKS: 10, TEN: 40 }),
     resistanceWeaponAdjust: { stats: ["TEN", "CRT"], maxEachStat: 20, maxTotalStats: 20 } };
   const weaker = gear(3, { PDMG: 140, STR: 1400, SKS: 10, TEN: 40 });
-  const { options, prepared } = await fixture([[ordinary, adjustable, weaker]], {
+  const { options, prepared } = await fixture([[adjustable, ordinary, weaker]], {
     constraints: { speedMin: 10, speedMax: 10, maxToughnessMode: true },
     strategies: { singleJobCandidateProjection: "on" },
   });
-  expect(projectAttainableTenacity(options, prepared, active)?.options).toMatchObject({
-    slots: [[ordinary, adjustable]], constraints: { toughMin: 45, maxToughnessMode: true },
+  const projection = projectAttainableTenacity(options, prepared, active)!;
+  expect(projection.start.selection[0]).toBe(adjustable);
+  expect(projection.start.resistanceAllocations).toEqual(new Map([[0, new Map([["TEN", 20]])]]));
+  expect(projection.options).toMatchObject({
+    slots: [[adjustable, ordinary]], constraints: { toughMin: 60, maxToughnessMode: true },
   });
+
+  const solve = vi.spyOn(highs, "solveIntegerModel");
+  try {
+    for (const mode of ["on", "off"] as const) {
+      solve.mockClear();
+      const result = await findBestLoadoutExactMip(markCanonicalEvaluatorCandidateUpperBound({
+        ...options, strategies: { singleJobCandidateProjection: mode, feasibleSeeds: "off" },
+      }), true);
+      const firstRequest = solve.mock.calls[0]![0];
+      expect(firstRequest.name).toBe("maximum_tenacity");
+      expect(firstRequest.solutionHint).toBeUndefined();
+      expect(firstRequest.variables.filter(({ name }) => name.startsWith("e_0_"))).toHaveLength(mode === "on" ? 2 : 3);
+      expect(result?.maximumToughness).toBe(60);
+      expect(result?.selection[0]).toBe(ordinary);
+      expect(result?.statistics.signatureBandProof).toBe(true);
+    }
+  } finally {
+    solve.mockRestore();
+  }
+});
+
+test("allocates speed and tenacity within separate weapon and shield caps with food and unique rings", async () => {
+  const weapon: EquipInfo = { ...gear(1, { PDMG: 140, STR: 1000, SKS: 1, TEN: 20 }),
+    resistanceWeaponAdjust: { stats: ["SKS", "TEN", "CRT"], maxEachStat: 8, maxTotalStats: 9,
+      statMaximums: { SKS: 2, TEN: 4 } } };
+  const shield: EquipInfo = { ...gear(2, { STR: 300, SKS: 2, TEN: 10 }),
+    resistanceWeaponAdjust: { stats: ["SKS", "TEN"], maxEachStat: 6, maxTotalStats: 7, statMaximums: { SKS: 5 } } };
+  const locked = gear(3, { PDMG: 140, STR: 1200, SKS: 5 });
+  const rings = ([0, 1] as const).map(ringSlotIndex => [
+    { ...gear(9, { SKS: 1, TEN: 20 }), ringSlotIndex, isUnique: true },
+    { ...gear(8, { SKS: 1, TEN: 4 }), ringSlotIndex, isUnique: true },
+  ]);
+  const food: FoodInfo = { ...speedFood, baseParams: [...speedFood.baseParams,
+    { baseParamId: 6, baseValue: 420, multiplier: 1.01, maxValue: 6 }] };
+  const { options, prepared, propose, verify } = await fixture([[weapon, locked], [shield], ...rings], {
+    job: "PLD", evaluationFunction: createDamageGcdVectorEvaluator("PLD", 100, statIndexes),
+    constraints: { speedMin: 12, speedMax: 12, maxToughnessMode: true }, foods: [plainFood, food],
+    strategies: { singleJobCandidateProjection: "on" },
+  });
+  const start = propose()!;
+  expect(start.selection).toEqual([weapon, shield, rings[0]![1], rings[1]![0]]);
+  expect(start.selection[0]).toBe(weapon);
+  expect(start.selection[1]).toBe(shield);
+  expect(weapon.resistanceAllocation).toBeUndefined();
+  expect(shield.resistanceAllocation).toBeUndefined();
+  expect(start.food).toBe(food);
+  expect(start.resistanceAllocations).toEqual(new Map([
+    [0, new Map([["SKS", 2], ["TEN", 4]])],
+    [1, new Map([["SKS", 3], ["TEN", 4]])],
+  ]));
+  expect(verify).toHaveLastReturnedWith(expect.any(Number));
+  const projection = projectAttainableTenacity(options, prepared, active)!;
+  expect(projection.options.constraints?.toughMin).toBe(66);
+  expect(projection.options.slots[0]).toEqual([weapon]);
+
+  const shieldSpeed = prepared.model.resistanceAllocationVariables.find(entry => entry.slotIndex === 1 && entry.stat === "SKS")!;
+  prepared.model.rows.push({ name: "forbid_shield_speed", terms: new Map([[shieldSpeed.variable, 1]]), sense: "=", rhs: 0 });
+  expect(projectAttainableTenacity(options, prepared, active)).toBeUndefined();
 });
 
 test("leaves variable allocations and additional constrained axes to the existing paths", async () => {
@@ -164,6 +228,19 @@ test("retains the first verified witness when the second pass runs out of work",
   const seed = propose()!;
   expect(seed.selection).toEqual([first.at(-1), second.at(-1)]);
   expect(verify).toHaveBeenCalledOnce();
+});
+
+test("falls back when the adjustable speed states exceed the work budget", async () => {
+  function adjustable(itemId: number, values: Partial<Record<Stat, number>>): EquipInfo {
+    return { ...gear(itemId, values), resistanceWeaponAdjust: { stats: ["SKS"], maxEachStat: 3_000, maxTotalStats: 3_000 } };
+  }
+  const { prepared, propose, verify } = await fixture([[adjustable(1, { PDMG: 140, STR: 1000 })], [adjustable(2, { STR: 500 })]], {
+    constraints: { speedMin: 3_000, speedMax: 3_000, maxToughnessMode: true },
+    strategies: { factorReachability: "off", speedFoodProjection: "off" },
+  });
+  expect(prepared.model.rawMaximums[5]).toBe(6_000);
+  expect(propose()).toBeUndefined();
+  expect(verify).not.toHaveBeenCalled();
 });
 
 test("propagates cancellation while preparing the seed", async () => {

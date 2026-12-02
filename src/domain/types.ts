@@ -465,13 +465,13 @@ export interface JointOptimizationResult {
     objective: "damage" | "dps";
     optimalityScope: string;
     outerBound: string;
-    innerSolverStatus: JointMipStatus | "CoefficientPartitionProof";
+    innerSolverStatus: JointMipStatus | "CoefficientPartitionProof" | "GcdPartitionProof";
     formalCertificate: false;
     numericalLimitation: string;
     terminationReason: string;
     /** Older completed history records can omit the machine-readable proof source. */
     termination?: JointMipTermination | "baseline-ceiling" | "shared-state-enumeration" | "shared-domain-enumeration"
-      | "outer-branch-bound" | "coefficient-partitions";
+      | "outer-branch-bound" | "coefficient-partitions" | "gcd-partitions";
   };
   statistics: {
     /** 从领域搜索入口到完整结果返回的耗时，单位为毫秒。 */
