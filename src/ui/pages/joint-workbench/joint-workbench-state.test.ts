@@ -16,6 +16,32 @@ import {
 } from "./joint-workbench-state";
 
 describe("joint search range", () => {
+  it("filters GCD coefficients independently for each job without changing the draft", () => {
+    const draft = createJointWorkbenchDraft(["PLD", "WAR"]);
+    draft.conditions.PLD!.gcd = { mode: "tiers", tiers: [2.5] };
+    draft.conditions.PLD!.jobCoefficientGroups = [
+      { gcdChoices: [2.5, 2.48], critical: 1.1, directHit: 0.9 },
+    ];
+    draft.conditions.WAR!.gcd = { mode: "tiers", tiers: [2.48] };
+    draft.conditions.WAR!.jobCoefficientGroups = [
+      { gcdChoices: [2.5], critical: 1.2, directHit: 1 },
+      { gcdChoices: [2.48], critical: 0.95, directHit: 0.97 },
+    ];
+    const before = structuredClone(draft);
+    const runtime = createJointWorkbenchRuntime(draft.jobs);
+    for (const jobId of draft.jobs) {
+      runtime[jobId]!.gcdAnalysis = { status: "ready", key: "test", feasibleTiers: [2.5, 2.48] };
+    }
+    const config = compileJointWorkbenchDraft(draft, runtime);
+    expect(config.jobs[0]!.damageCoefficientGroups).toEqual([
+      { gcdChoices: [2.5], critical: 1.1, directHit: 0.9 },
+    ]);
+    expect(config.jobs[1]!.damageCoefficientGroups).toEqual([
+      { gcdChoices: [2.48], critical: 0.95, directHit: 0.97 },
+    ]);
+    expect(draft).toEqual(before);
+  });
+
   it("saves the selected duty for every job and restores it in the shared range and all summaries", () => {
     const duty = gameData.sync.groups.flatMap(({ options }) => options).find(({ target }) => target.kind === "itemLevel")!;
     const draft = createJointWorkbenchDraft(["PLD", "WAR"]);

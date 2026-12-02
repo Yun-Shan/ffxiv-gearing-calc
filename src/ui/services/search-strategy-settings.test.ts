@@ -37,6 +37,7 @@ describe("global search strategy settings", () => {
     expect(initial).toEqual({ ...expectedDefaults, factorReachability: "off", equalityQuotient: "on" });
     expect(initial.singleJobCandidateProjection).toBe("auto");
     expect(initial.singleJobIntegerEnumeration).toBe("auto");
+    expect(initial.jointGcdPartitions).toBe("auto");
     expect(getSearchStrategySettings()).toBe(initial);
     expect(localStorage.getItem(storageKey)).toBe(previous);
 

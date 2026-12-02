@@ -39,6 +39,46 @@ function roundTrip(configs: ShareConfig[]) {
 }
 
 describe("config boundary fixtures (not search results)", () => {
+  it("inherits, clears and replaces coefficient groups as part of the mode block", () => {
+    const a: ShareConfig = {
+      ...base,
+      excludedSources: Array.from({ length: 20 }, (_, i) => `source-${i}`),
+      damageCoefficientGroups: [
+        { critical: 0.8969, directHit: 0.9604, gcdChoices: [2.5] },
+        { critical: 0, directHit: 0.5, gcdChoices: [2.45] },
+      ],
+    };
+    const b: ShareConfig = { ...a, jobId: "WAR" };
+    const c: ShareConfig = {
+      ...a,
+      jobId: "DRK",
+      damageCoefficientGroups: [{ critical: 1, directHit: 0, gcdChoices: [2.49] }],
+    };
+    const d: ShareConfig = { ...a, jobId: "GNB" };
+    delete d.damageCoefficientGroups;
+    expect(roundTrip([a, b, c, d]).values).toEqual([a, b, c, d]);
+  });
+  it("writes only coefficient units and GCD values per ordered group", () => {
+    const mode = {
+      objective: "damage" as const,
+      maximizeTenacity: false,
+      damageCoefficientGroups: [
+        { critical: 0, directHit: 0.0001, gcdChoices: [2.5] },
+        { critical: 0, directHit: 0, gcdChoices: [2.49, 2.48] },
+      ],
+    };
+    const w = new Writer();
+    modeWrite(w, mode, 100);
+    const bytes = w.finish();
+    expect([...bytes]).toEqual([128, 2, 0, 1, 1, 0, 0, 0, 2, 1, 2]);
+    expect(w.flags).toEqual([]);
+    const r = new Reader(bytes);
+    expect(modeRead(r, 100)).toEqual(mode);
+    r.finish();
+
+    bytes[bytes.length - 1] = 0;
+    expect(() => modeRead(new Reader(bytes), 100)).toThrow(/同一个 GCD 档位/);
+  });
   it("retains optional inherit/delete/set states and local list masks", () => {
     const a = {
       ...base,

@@ -16,6 +16,7 @@ const CONFIG_FIELDS = [
   "minItemLevel",
   "maxItemLevel",
   "objective",
+  "damageCoefficientGroups",
   "gcdChoices",
   "speedMin",
   "speedMax",

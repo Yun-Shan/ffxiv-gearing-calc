@@ -1,5 +1,7 @@
 import { speedAttributeLabel } from "@/ui/services/labels";
 import { clanCount, syncTargetCalculationError, type JobId } from "@/domain";
+import { damageCoefficientGroupsError } from "@/domain/damage-coefficients";
+import { coefficientCalculationLevel, coefficientPresetLevelError, coefficientSearchGcdChoices } from "./job-coefficients";
 import type {
   GcdAnalysisState,
   JobConditionDraft,
@@ -196,6 +198,19 @@ export function validateJobConditionDraft(
     options.expectedGcdKey,
     options.jobId ? speedAttributeLabel(options.jobId) : undefined,
   );
+  const coefficientIssues: ValidationIssue[] = [];
+  const groups = draft.jobCoefficientGroups;
+  const coefficientError = damageCoefficientGroupsError(groups?.map(({ gcdChoices, critical, directHit }) => ({ gcdChoices, critical, directHit })));
+  if (coefficientError) {
+    coefficientIssues.push(issue("coefficients.invalid", coefficientError, "jobCoefficientGroups"));
+  } else if (options.jobId && groups?.some(({ preset }) => preset)) {
+    const level = coefficientCalculationLevel(options.jobId, draft.range.sync);
+    const searchedGcds = gcd.status === "pending" ? undefined : coefficientSearchGcdChoices(draft.gcd, runtime.gcdAnalysis);
+    groups.forEach((group, index) => {
+      const error = coefficientPresetLevelError(group, level, searchedGcds);
+      if (error) coefficientIssues.push(issue("coefficients.preset.level", error, "jobCoefficientGroups", index));
+    });
+  }
   const tankIssues: ValidationIssue[] = [];
   if (
     draft.tank.strategy === "tenacity" &&
@@ -252,6 +267,7 @@ export function validateJobConditionDraft(
   const baseSections = {
     range: rangeSection,
     gcd,
+    jobCoefficientGroups: section(coefficientIssues),
     tank: section(tankIssues),
   } as const;
   const withJobId = (current: SectionValidation): SectionValidation => ({
@@ -263,6 +279,7 @@ export function validateJobConditionDraft(
   const sections = {
     range: withJobId(baseSections.range),
     gcd: withJobId(baseSections.gcd),
+    jobCoefficientGroups: withJobId(baseSections.jobCoefficientGroups),
     tank: withJobId(baseSections.tank),
   };
   const issues = Object.values(sections).flatMap((value) => value.issues);

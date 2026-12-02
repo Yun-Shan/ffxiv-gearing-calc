@@ -3,8 +3,10 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gameData } from "@/domain";
-import type { SearchRangeDraft } from "../../../types";
-import { SearchRangeSectionFields } from "./SearchRangeSection";
+import type { JobConditionDraft, SearchRangeDraft } from "../../../types";
+import { availableCoefficientPresets } from "../../../coefficient-presets";
+import { JobConditionScopeProvider } from "../../../scope";
+import { SearchRangeSection, SearchRangeSectionFields } from "./SearchRangeSection";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -73,6 +75,48 @@ afterEach(() => {
 });
 
 describe("sync target selection", () => {
+  it("retains numeric coefficients as editable custom values when the selected duty changes", async () => {
+    const firstGroup = gameData.sync.groups.find(({ options }) =>
+      options.some(({ name }) => name === "巴哈姆特绝境战"))!;
+    const secondGroup = gameData.sync.groups.find(({ options }) =>
+      options.some(({ name }) => name === "究极神兵绝境战"))!;
+    const first = firstGroup.options.find(({ name }) => name === "巴哈姆特绝境战")!;
+    const second = secondGroup.options.find(({ name }) => name === "究极神兵绝境战")!;
+    const preset = availableCoefficientPresets("SAM", 70, first.name).find(({ gcd }) => gcd === undefined)!;
+    const group = {
+      gcdChoices: [2.2, 2.19], critical: preset.critical, directHit: preset.directHit,
+      preset: { encounterId: preset.encounterId, level: 70 },
+    };
+    function ConditionHarness() {
+      const [draft, setDraft] = useState<JobConditionDraft>({
+        range: { minItemLevel: 340, maxItemLevel: 795, sync: first.target, syncDuty: first.name, clanIndex: 0 },
+        gcd: { mode: "tiers" as const, tiers: [2.2, 2.19] },
+        jobCoefficientGroups: [group],
+        food: { mode: "auto" as const },
+        tank: { strategy: "any" as const },
+      });
+      return <JobConditionScopeProvider jobId="SAM" draft={draft} onChange={setDraft}
+        runtime={{ gcdAnalysis: { status: "idle" } }}>
+        <SearchRangeSection />
+        <output>{JSON.stringify(draft)}</output>
+      </JobConditionScopeProvider>;
+    }
+    act(() => root.render(<ConditionHarness />));
+    const trigger = [...host.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.includes(first.name))!;
+    await click(trigger);
+    const popupButton = (text: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>('[aria-label="同步设置"] button')]
+        .find((button) => button.textContent === text)!;
+    await click(popupButton("按副本"));
+    await click(popupButton(secondGroup.name));
+    await click(popupButton(`${second.name}${second.target.value}`));
+    const updated = JSON.parse(host.querySelector("output")!.textContent!);
+    expect(updated.range.syncDuty).toBe(second.name);
+    expect(updated.jobCoefficientGroups).toEqual([{
+      gcdChoices: group.gcdChoices, critical: group.critical, directHit: group.directHit,
+    }]);
+  });
   it("retains the clicked duty even at the same target and clears it on a numeric selection without reapplying assistance", async () => {
     const group = gameData.sync.groups.find(({ options }) => options.some((option, index) =>
       option.target.kind === "itemLevel" && option.target.value < 700 && options.slice(index + 1).some((other) =>

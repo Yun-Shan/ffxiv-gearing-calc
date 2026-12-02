@@ -1,4 +1,5 @@
 import { clanCount } from "./clans.ts";
+import { damageCoefficientGroupsError, snapshotDamageCoefficientGroups } from "./damage-coefficients.ts";
 import { syncTargetCalculationError } from "./job-level.ts";
 import { jobSchemas } from "./jobs.ts";
 import { assertForcedGearValue, forcedGearEqual } from "./types.ts";
@@ -25,6 +26,7 @@ const configKeys = new Set([
   "toughnessMinPercent",
   "maximizeTenacity",
   "objective",
+  "damageCoefficientGroups",
   "excludedSources",
   "excludedGearIds",
   "forcedGear",
@@ -141,6 +143,8 @@ export function optimizationConfigError(value: unknown): string | undefined {
   )
     return "族群序号无效";
   if (!isObjective(value.objective)) return "搜索目标必须为 damage 或 dps";
+  const coefficientError = damageCoefficientGroupsError(value.damageCoefficientGroups);
+  if (coefficientError) return coefficientError;
   if (value.sync !== undefined) {
     const error = syncTargetCalculationError(value.sync as SyncTarget);
     if (error) return error;
@@ -234,6 +238,9 @@ export function normalizeOptimizationConfig(
   assertOptimizationConfig(config);
   return {
     ...config,
+    ...(config.damageCoefficientGroups === undefined ? {} : {
+      damageCoefficientGroups: snapshotDamageCoefficientGroups(config.damageCoefficientGroups),
+    }),
     excludedSources: config.excludedSources ?? [],
     excludedGearIds: config.excludedGearIds ?? [],
     forcedGear: config.forcedGear ?? {},

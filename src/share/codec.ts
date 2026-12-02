@@ -11,6 +11,7 @@ import {
   q7,
   q7Units,
   readQ7,
+  readWideQ7,
   Reader,
   writeQ7,
   Writer,
@@ -106,13 +107,14 @@ function validateDocument(d: ShareDocument): void {
     for (const cell of row.gear)
       check(d.identities[cell.identity] !== undefined, "装备引用越界");
   });
-  if (d.mode === "joint")
+  if (d.mode === "joint") {
     check(
       d.baselines.length === d.configs.length &&
-        d.baselines.every((v) => q7Units(v) > 0) &&
+        d.baselines.every((v) => q7Units(v, true) > 0) &&
         d.jointValue !== undefined,
       "联合概览不完整",
     );
+  }
 }
 function assignmentsWrite(w: Writer, refs: number[], range: number): void {
   const candidates: Writer[] = [],
@@ -288,7 +290,7 @@ export function encodeShareBinary(input: ShareDocument): Uint8Array {
   const refs = d.identities.map((identity) => pool.add(identity.pattern)),
     configs = prepareConfigs(d.configs, pool),
     ctx = { pool, itemBase: base };
-  w.byte(d.mode === "joint" ? 0x41 : 0x01);
+  w.byte(d.mode === "joint" ? 0x42 : 0x02);
   w.u(versionId(d.dataVersion));
   w.u(elapsedTicks(d.elapsedMs));
   w.u(base);
@@ -312,18 +314,34 @@ export function encodeShareBinary(input: ShareDocument): Uint8Array {
     );
   selectionsWrite(w, d, base);
   if (d.mode === "joint") {
-    d.baselines.forEach((value) => writeQ7(w, value));
+    for (const value of d.baselines) w.u(q7Units(value, true));
     const equalCount = q7(d.jointValue!) === d.configs.length;
     w.flag(equalCount);
     if (!equalCount) writeQ7(w, d.jointValue!);
   }
   return w.finish();
 }
+/** Read the current format. Released links enter through documentFromToken. */
 export function decodeShareBinary(bytes: Uint8Array): ShareDocument {
-  const r = new Reader(bytes),
-    control = r.byte();
-  check(control === 1 || control === 65, "不支持的分享格式");
-  const mode: ShareDocument["mode"] = control === 65 ? "joint" : "single";
+  const r = new Reader(bytes);
+  const control = r.byte();
+  check(control === 0x02 || control === 0x42, "不支持的分享格式");
+  return readShareBody(r, control === 0x42 ? "joint" : "single");
+}
+
+function upgradeShareFormat1(bytes: Uint8Array): ShareDocument {
+  const r = new Reader(bytes);
+  const control = r.byte();
+  check(control === 0x01 || control === 0x41, "无效的格式 1 控制字节");
+  // Legacy mode blocks omit coefficient groups, so the current document uses 1 / 1.
+  return readShareBody(r, control === 0x41 ? "joint" : "single", true);
+}
+
+function readShareBody(
+  r: Reader,
+  mode: ShareDocument["mode"],
+  legacy?: true,
+): ShareDocument {
   const dataVersion = versionFromId(r.u()),
     ticks = r.u();
   uint(ticks * 100);
@@ -348,7 +366,7 @@ export function decodeShareBinary(bytes: Uint8Array): ShareDocument {
       itemId,
       pattern: structuredClone(pool.get(refs[i])),
     }));
-  const configs = configsRead(r, { itemBase: base, pool });
+  const configs = configsRead(r, { itemBase: base, pool, legacy });
   let commonSlots: GearSlot[] = [],
     foodStrategy: ShareDocument["foodStrategy"] = "independent";
   if (mode === "joint") {
@@ -364,7 +382,7 @@ export function decodeShareBinary(bytes: Uint8Array): ShareDocument {
   let jointValue: number | undefined;
   if (mode === "joint") {
     configs.forEach(() => {
-      const score = readQ7(r);
+      const score = legacy ? readQ7(r) : readWideQ7(r);
       check(score > 0, "基线必须大于零");
       baselines.push(score);
     });
@@ -408,7 +426,10 @@ export function shareUrl(document: ShareDocument, href: string): string {
 }
 export function documentFromToken(token: string): ShareDocument {
   try {
-    return decodeShareBinary(fromBase64url(token));
+    const bytes = fromBase64url(token);
+    return bytes[0] === 0x01 || bytes[0] === 0x41
+      ? upgradeShareFormat1(bytes)
+      : decodeShareBinary(bytes);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("无效的分享链接"))
       throw error;

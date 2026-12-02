@@ -12,13 +12,19 @@ import { commonSlotIdentity, commonSlotIndex, equipmentForCommonSlot, projectEqu
 import { compareRational, createExactScorer, factorsForResult, integerDamageProduct, rational } from "./score.ts";
 import { pruneCommonChoices, pruneCommonRingChoices } from "./candidate-dominance.ts";
 import { foodIdentity, foodIdentityForOptional, hasFoodVariants, pruneSharedFoods } from "./shared-foods.ts";
-import { makeJobOptions } from "./job-options.ts";
+import { makeJobOptions, minimumTimeLimit } from "./job-options.ts";
 import { statisticsSnapshot } from "./statistics.ts";
+import { snapshotDamageCoefficientGroups, snapshotDamageCoefficients } from "../../damage-coefficients.ts";
+import { damageCoefficientPartitions } from "../exact-mip/damage-coefficient-partitions.ts";
 import { prepareCandidates } from "./candidate-preparation.ts";
 import { solveBaselines } from "./baselines.ts";
+import { shouldPartitionJointGcds } from "./gcd-partitions.ts";
 import { createRestrictedSearch } from "./restricted-search.ts";
-import { createSeedResults } from "./warm-start.ts";
+import { createEquivalentAnchorSeedChoice, createSeedResults } from "./warm-start.ts";
 import { findBestSharedStateLoadout } from "./shared-state-search.ts";
+import { solveJointCoefficientPartitions } from "./coefficient-search.ts";
+import { projectJointMaximumTenacityDomain } from "./maximum-tenacity-projection.ts";
+import { findBestBoundedSharedKeyLoadout } from "./bounded-shared-key-search.ts";
 import { emitProfileEvent } from "../core/diagnostics.ts";
 import { normalizeSearchStrategies, strategyEnabled } from "../strategies.ts";
 import type { JointMipTermination } from "../exact-mip/joint-types.ts";
@@ -26,6 +32,7 @@ import type { JointMipTermination } from "../exact-mip/joint-types.ts";
 const MAX_ACCEPTANCE_SEARCH_MS = 235_000;
 
 const RSS_LIMIT_BYTES = 3.5 * 1024 * 1024 * 1024;
+const MAX_JOINT_COEFFICIENT_COMBINATIONS = 64;
 
 const jointMipProofDescriptions: Record<JointMipTermination, {
   outerBound: string; numericalLimitation: string; terminationReason: string;
@@ -76,14 +83,18 @@ export async function findBestJointLoadoutV3(
   const ownedOptions: JointLoadoutV3Options = {
     ...options,
     strategies,
-    jobs: options.jobs.map((job) => ({
-      ...job,
-      options: inheritCanonicalEvaluatorCandidateUpperBound(job.options, {
+    jobs: options.jobs.map((job) => {
+      const fullDomain = inheritCanonicalEvaluatorCandidateUpperBound(job.options, {
         ...job.options,
+        damageCoefficientGroups: snapshotDamageCoefficientGroups(job.options.damageCoefficientGroups),
+        damageCoefficients: snapshotDamageCoefficients(job.options.damageCoefficients),
         strategies,
         candidateResourceSupportProfile: job.options.candidateResourceSupportProfile ?? candidateSupportProfile,
-      }),
-    })),
+      });
+      if (!fullDomain.damageCoefficientGroups?.length) return { ...job, options: fullDomain };
+      const partitions = damageCoefficientPartitions(fullDomain);
+      return { ...job, options: partitions.length === 1 ? partitions[0]! : fullDomain };
+    }),
   };
   options = ownedOptions;
   const requestedMs = options.maxSearchMs;
@@ -145,11 +156,20 @@ export async function findBestJointLoadoutV3(
   }
   const { contexts, commonSlotProjections, preserveCommonSlotIndexes, commonChoicesByName, foodChoices } = prepared;
   const ambiguousSharedFoods = options.foodStrategy === "shared" && foodChoices.some(hasFoodVariants);
+  const hasVaryingCoefficients = contexts.some(({ job }) => (job.options.damageCoefficientGroups?.length ?? 0) > 0);
+  const nontrivialSharedSlots = options.commonSlots.filter((name) => commonChoicesByName.get(name)!.length > 1).length;
+  const splitGcdChoices = !ambiguousSharedFoods && shouldPartitionJointGcds(options, nontrivialSharedSlots);
+  const partitionForJointMip = (hasVaryingCoefficients || splitGcdChoices) && !ambiguousSharedFoods &&
+    nontrivialSharedSlots > 0 &&
+    contexts.every(({ job }) => job.options.maxSearchMs === undefined ||
+      (timeLimitMs !== undefined && job.options.maxSearchMs >= timeLimitMs)) &&
+    contexts.reduce((total, { job }) => total * damageCoefficientPartitions(job.options).length, 1) <=
+      MAX_JOINT_COEFFICIENT_COMBINATIONS;
 
   if (!await solveBaselines({
     options, contexts, preserveCommonSlotIndexes, objective, mutable,
     assertWithinBudget, remainingTimeLimit, remainingWorkerTimeLimit, timeLimitMs,
-    cancellationRequested, baselineConcurrency,
+    cancellationRequested, baselineConcurrency, partitionForJointMip, splitGcdChoices: splitGcdChoices && partitionForJointMip,
   })) {
     assertWithinBudget("单职业基线");
     return undefined;
@@ -255,6 +275,10 @@ export async function findBestJointLoadoutV3(
       }
     }
     if (best !== undefined && compareRational(score, best.score) <= 0) return;
+    if (options.foodStrategy === "shared" && results.some(({ food }) =>
+      foodIdentityForOptional(food) !== foodIdentityForOptional(results[0]!.food))) {
+      throw new Error("内部错误：各职业候选结果的共享食物不一致");
+    }
     const commonEquipments: Record<string, EquipInfo> = {};
     for (const name of options.commonSlots) {
       const firstContext = contexts[0]!;
@@ -304,6 +328,7 @@ export async function findBestJointLoadoutV3(
   let jointMipTermination: JointMipTermination | undefined;
   let exactSharedDomainProof = false;
   let exactStateProof = false;
+  let coefficientPartitionProof = false;
   const sharedStates = await findBestSharedStateLoadout({
     // State search currently models one effect per physical key. Ambiguous key
     // domains use the complete restricted branch search below instead.
@@ -336,7 +361,8 @@ export async function findBestJointLoadoutV3(
   if (exactStateProof) {
     // The bounded attempt completed its whole domain (or reached the certified
     // independent-baseline ceiling), so no floating joint MIP is required.
-  } else if (!ambiguousSharedFoods && contexts.every((context) => context.active) && options.commonSlots.length > 0 &&
+  } else if ((!hasVaryingCoefficients || partitionForJointMip) && !ambiguousSharedFoods &&
+    contexts.every((context) => context.active) && options.commonSlots.length > 0 &&
     !hasOnlyOneCommonAssignment) {
     const seedCandidates: {
       key: string;
@@ -357,6 +383,10 @@ export async function findBestJointLoadoutV3(
       seedCandidateKeys.add(key);
       seedCandidates.push({ key, fixed, foodChoice, score: scoreSeed(fixed, foodChoice), anchorId });
     };
+    const equivalentAnchorSeedChoice = createEquivalentAnchorSeedChoice({
+      options, contexts, commonChoicesByName, commonSlotProjections,
+      checkBudget: () => assertWithinBudget("联合热启动同属性候选"),
+    });
     for (const anchor of contexts) {
       if (!strategyEnabled(strategies, "feasibleSeeds")) break;
       assertWithinBudget("联合热启动评分");
@@ -364,18 +394,24 @@ export async function findBestJointLoadoutV3(
       for (const name of options.commonSlots) {
         const key = commonSlotIdentity(anchor, anchor.optimum.selection, name, commonSlotProjections);
         const choices = commonChoicesByName.get(name)!;
-        initialFixed.set(name, choices.find((choice) => choice.key === key) ?? choices[0]!);
+        initialFixed.set(name, choices.find((choice) => choice.key === key) ??
+          equivalentAnchorSeedChoice?.(anchor, name, initialFixed) ?? choices[0]!);
       }
       const initialFood = foodChoices.find((choice) =>
         choice.key === foodIdentityForOptional(anchor.optimum.food)) ?? foodChoices[0];
       const foodChoice = options.foodStrategy === "shared" ? initialFood : undefined;
+      if (partitionForJointMip) {
+        const transferred = seedResultsFor(initialFixed, foodChoice, anchor);
+        if (transferred !== undefined) updateBest(exactScore(transferred), transferred);
+        if (stopAtProvenCeiling) break;
+      }
       addSeedCandidate(initialFixed, foodChoice, anchor.job.id);
     }
     const fullSeedCandidateCount = options.commonSlots.reduce((product, name) =>
       product * BigInt(commonChoicesByName.get(name)!.length), 1n) *
       BigInt(options.foodStrategy === "shared" ? foodChoices.length : 1);
     const fullSeedCandidateLimit = 5_000n;
-    if (strategyEnabled(strategies, "feasibleSeeds") && fullSeedCandidateCount <= fullSeedCandidateLimit) {
+    if (!stopAtProvenCeiling && strategyEnabled(strategies, "feasibleSeeds") && fullSeedCandidateCount <= fullSeedCandidateLimit) {
       const current = new Map<string, CommonChoice>();
       let visited = 0;
       const visitSharedChoices = (slotIndex: number) => {
@@ -568,24 +604,50 @@ export async function findBestJointLoadoutV3(
       isCancelled: cancellationRequested,
     };
     const requiresJointSolve = !stopAtProvenCeiling && !exactSharedDomainProof;
-    const joint = requiresJointSolve ? await findBestJointFactorMip(jointOptions) : undefined;
-    assertWithinBudget("联合因子模型复核");
-    if (requiresJointSolve && joint === undefined && best !== undefined) {
-      throw new Error("联合因子模型未找到解，与已有可行配装矛盾");
+    if (requiresJointSolve && partitionForJointMip) {
+      await solveJointCoefficientPartitions({
+        model: jointOptions, contexts, projections: commonSlotProjections, exactScore, updateBest, mutable,
+        incumbent: () => best && { score: best.score, results: contexts.map(({ job }) => best!.jobResults[job.id]!) },
+        onProgress: options.onProgress, baselineExecutor: options.baselineExecutor, baselineConcurrency, splitGcdChoices,
+        remainingTimeLimit, assertWithinBudget,
+      });
+      coefficientPartitionProof = true;
+    } else {
+      let joint: Awaited<ReturnType<typeof findBestJointFactorMip>>;
+      if (requiresJointSolve) {
+        const projected = projectJointMaximumTenacityDomain(jointOptions, contexts,
+          () => assertWithinBudget("联合最高坚韧投影"));
+        assertWithinBudget("联合最高坚韧投影");
+        const keyed = projected === undefined ? undefined : await findBestBoundedSharedKeyLoadout(projected, contexts,
+          () => assertWithinBudget("共享装备身份条件证明"), remainingTimeLimit);
+        if (keyed === undefined) {
+          const remaining = remainingTimeLimit();
+          joint = await findBestJointFactorMip({
+            ...(projected ?? jointOptions),
+            maxSearchMs: minimumTimeLimit(jointOptions.maxSearchMs, remaining),
+          });
+        } else {
+          exactSharedDomainProof = true;
+          mutable.outerNodes += keyed.sharedKeys;
+          mutable.upperBoundPrunes += keyed.prunedKeys;
+          mutable.innerSolves += keyed.innerSolves;
+          mutable.completeNodes++;
+          if (keyed.results !== undefined) updateBest(exactScore(keyed.results), keyed.results);
+        }
+      }
+      assertWithinBudget("联合因子模型复核");
+      if (requiresJointSolve && !exactSharedDomainProof && joint === undefined && best !== undefined) {
+        throw new Error("联合因子模型未找到解，与已有可行配装矛盾");
+      }
+      if (joint !== undefined) {
+        jointInnerSolverStatus = joint.innerSolverStatus;
+        jointMipTermination = joint.termination;
+        mutable.innerSolves += joint.solverRuns;
+        mutable.completeNodes++;
+        updateBest(exactScore(joint.results), joint.results);
+      }
+      jointFactorProof = joint !== undefined;
     }
-    if (joint !== undefined) {
-      jointInnerSolverStatus = joint.innerSolverStatus;
-      jointMipTermination = joint.termination;
-      mutable.innerSolves += joint.solverRuns;
-      mutable.completeNodes++;
-      const results = joint.results.map((result, index) => ({ ...result,
-        ...(contexts[index]!.optimum.maximumToughness === undefined ? {} : {
-          maximumToughness: contexts[index]!.optimum.maximumToughness,
-        }),
-      }));
-      updateBest(exactScore(results), results);
-    }
-    jointFactorProof = joint !== undefined;
   } else {
     for (const foodChoice of foodChoices) {
       if (stopAtProvenCeiling) break;
@@ -598,15 +660,20 @@ export async function findBestJointLoadoutV3(
 
   assertWithinBudget("结果整理");
   if (best === undefined) return undefined;
+  const partitionDescription = splitGcdChoices ? "GCD 档位组合" : "GCD 系数组合";
   const mipProof = jointMipTermination === undefined ? undefined : jointMipProofDescriptions[jointMipTermination];
   const termination: JointLoadoutV3Result["proof"]["termination"] = jointMipTermination ??
     (stopAtProvenCeiling ? "baseline-ceiling" : exactStateProof ? "shared-state-enumeration" :
-      exactSharedDomainProof ? "shared-domain-enumeration" : "outer-branch-bound");
+      exactSharedDomainProof ? "shared-domain-enumeration" :
+      coefficientPartitionProof ? (splitGcdChoices ? "gcd-partitions" : "coefficient-partitions") : "outer-branch-bound");
   const withMetrics = (context: JobContext, result: ExactMipResult): JointLoadoutJobResultV3 => {
     const factors = factorsForResult(context, result);
     const gcd = factors.gcdCentiseconds / 100;
     return {
       ...result,
+      ...(context.optimum.maximumToughness === undefined ? {} : {
+        maximumToughness: context.optimum.maximumToughness,
+      }),
       gcd,
       damagePerSecond: gcd > 0 ? result.damage / gcd : 0,
     };
@@ -636,11 +703,13 @@ export async function findBestJointLoadoutV3(
         : jointFactorProof
         ? mipProof!.outerBound
         : exactSharedDomainProof
-        ? "完整枚举全部共享装备和食物组合，每个组合分别求各职业条件最优，再使用 BigInt 有理数比较原归一化总和"
+        ? "按完整共享装备与食物身份覆盖可行域，求各职业条件最优并以 BigInt 有理数比较原归一化总和，可用已证明的上界排除多个组合"
+        : coefficientPartitionProof
+        ? `每个 ${partitionDescription}的独立职业最优值给出联合上界，保留全域归一化分母与最高坚韧，按 BigInt 有理数比较各已证明的组合`
         : objective === "dps"
         ? "每个外层节点以各职业在已固定通用装备下独立重优化的 DPS 上界求和；product/GCD 归一化分数用 BigInt 有理数比较"
         : "每个外层节点以各职业在已固定通用装备下独立重优化的伤害上界求和；归一化分数用 BigInt 有理数比较",
-      innerSolverStatus: jointInnerSolverStatus,
+      innerSolverStatus: coefficientPartitionProof ? (splitGcdChoices ? "GcdPartitionProof" : "CoefficientPartitionProof") : jointInnerSolverStatus,
       formalCertificate: false,
       numericalLimitation: exactStateProof
         ? "共享状态与私有包络已用完整整数属性和 BigInt 目标完成；独立最优基线仍依赖 HiGHS 最优状态可信，未提供独立形式化基线证书"
@@ -656,7 +725,9 @@ export async function findBestJointLoadoutV3(
         : jointFactorProof
         ? mipProof!.terminationReason
         : exactSharedDomainProof
-        ? "已穷尽全部共享装备/食物组合，并对每个组合精确求得各职业条件最优；结果以 BigInt 有理数比较"
+        ? "全部共享组合的精确条件最优或上界均已复核，BigInt 有理数比较排除了严格改进"
+        : coefficientPartitionProof
+        ? `已精确求解或用独立分组上界排除全部允许的 ${partitionDescription}`
         : "所有未剪枝通用装备分支均已完成，剩余分支由精确有理数上界剪除",
     },
     statistics: statisticsSnapshot(mutable, startedAt, timeLimitMs, cacheLimit, cache.size),

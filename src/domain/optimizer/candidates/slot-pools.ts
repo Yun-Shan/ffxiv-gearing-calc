@@ -46,7 +46,8 @@ export function candidatePools(
   const paretoStats = paretoAttributeStats(jobId);
   const preserveSpeed =
     (config.gcdChoices?.length ?? 0) > 0 ||
-    config.speedMax !== undefined;
+    config.speedMax !== undefined ||
+    config.damageCoefficientGroups?.some(({ critical, directHit }) => critical !== 1 || directHit !== 1);
   const speedCoordinate = preserveSpeed
     ? paretoStats.indexOf(speedStat)
     : undefined;

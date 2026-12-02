@@ -1,12 +1,38 @@
 import type { JointPreparedJob, JointSearchOptions } from "./joint-types.ts";
 import type { prepareJointIdentity } from "./joint-identity.ts";
 import type { JointMipJob } from "./ring-domain.ts";
-import { prepareExactMipModel } from "./model-preparation.ts";
+import { prepareExactJointJobModel } from "./model-preparation.ts";
+import { ringEquipmentIdentity } from "./attribute-model.ts";
 import type { EquipInfo } from "../types.ts";
 import { throwIfCancelled } from "../cancellation.ts";
-import { expandJointRingPairDomain } from "./ring-domain.ts";
+import { expandJointRingPairDomain, hasRingPairProperty } from "./ring-domain.ts";
 import { inheritCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
 import { strategyEnabled } from "../strategies.ts";
+
+function canUseLocalRingOrder(
+  job: JointMipJob,
+  sharedSlotNames: readonly string[],
+  sharedRingIdentity: JointSearchOptions["equipmentIdentity"] | undefined,
+): boolean {
+  if (job.options.equipmentAttributeExtractor !== undefined) return false;
+  const slots = job.options.slots;
+  const first = slots.findIndex((slot) => slot[0]?.ringSlotIndex === 0);
+  const second = slots.findIndex((slot) => slot[0]?.ringSlotIndex === 1);
+  const firstName = job.slotNames[first];
+  const secondName = job.slotNames[second];
+  if (firstName === undefined || secondName === undefined) return false;
+  const rings = [slots[first]!, slots[second]!];
+  if (rings.some((slot) => slot.some((item) => hasRingPairProperty(item) ||
+      item.resistanceWeaponAdjust !== undefined || item.resistanceAllocation !== undefined ||
+      item.baseParams.some(({ value }) => !Number.isSafeInteger(value) || value < 0)))) return false;
+  // The attribute model checks that both pools have the same physical multiset.
+  // A private swap leaves all shared slot selectors unchanged.
+  if (!sharedSlotNames.includes(firstName) && !sharedSlotNames.includes(secondName)) return true;
+  // With the coupled order enabled, identical keys give the same order on
+  // integral selections even if the local ranks omit some global keys.
+  return sharedRingIdentity !== undefined && firstName === "ring" && secondName === "ring2" &&
+    rings.every((slot) => slot.every((item) => sharedRingIdentity(item) === ringEquipmentIdentity(item)));
+}
 
 export async function prepareJointJobs(
   options: Pick<
@@ -21,8 +47,18 @@ export async function prepareJointJobs(
   >,
   identity: ReturnType<typeof prepareJointIdentity>,
   isCancelled: () => boolean,
+  isCoefficientPartition = false,
 ) {
-  const { activeRingSplits, projections } = identity;
+  const { activeRingSplits, projections, actualSlotName } = identity;
+  const ringSymmetry = strategyEnabled(options.strategies, "ringSymmetry");
+  const canonicalSharedRingPair = ringSymmetry && options.canonicalSharedRingPair;
+  // The coupled order suffices for weighted objectives. Keep the redundant
+  // local rows for the default coefficients, where they help the solver.
+  const sharedRingIdentity = canonicalSharedRingPair && projections.size === 0 &&
+      options.commonSlots.includes("ring") && options.commonSlots.includes("ring2") &&
+      options.jobs.every(({ options: { damageCoefficients } }) => damageCoefficients === undefined ||
+        (damageCoefficients.critical === 1 && damageCoefficients.directHit === 1))
+    ? options.equipmentIdentity : undefined;
   const jointJobs: readonly JointMipJob[] = options.jobs;
   const providedInitialResults = options.initialResults;
   throwIfCancelled(isCancelled);
@@ -43,7 +79,12 @@ export async function prepareJointJobs(
         objective: options.objective,
       },
     );
-    const prepared = await prepareExactMipModel(jobModelOptions, true);
+    // A shared ordered pair may be expanded under synthetic slot names.
+    // Its original selectors can read both children even without a projection.
+    const allowLocalRingOrder = ringSymmetry && ringSplit === undefined && canUseLocalRingOrder(
+      job, options.commonSlots.map((name) => actualSlotName(name, jobIndex)), sharedRingIdentity,
+    );
+    const prepared = await prepareExactJointJobModel(jobModelOptions, isCoefficientPartition, allowLocalRingOrder);
     throwIfCancelled(isCancelled);
     if (prepared === undefined) return undefined;
     preparedJobs.push({
@@ -58,7 +99,6 @@ export async function prepareJointJobs(
     firstSlotIndex: number;
     secondSlotIndex: number;
   }[] = [];
-  const canonicalSharedRingPair = strategyEnabled(options.strategies, "ringSymmetry") && options.canonicalSharedRingPair;
   if (canonicalSharedRingPair) {
     if (
       !options.commonSlots.includes("ring") ||

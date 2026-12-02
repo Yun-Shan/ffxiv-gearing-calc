@@ -178,9 +178,10 @@ function jobSummaryRows(
   condition: JobConditionDraft,
   config: OptimizationConfig,
   calculationLevel?: number,
+  scoredGcd?: number,
 ) {
   return [
-    ...conditionRows(condition, config.jobId, calculationLevel),
+    ...conditionRows(condition, config.jobId, calculationLevel, scoredGcd),
     ...equipmentRestrictionRows(config),
   ];
 }
@@ -200,11 +201,13 @@ export function jointJobSummaryRows(
 export function effectiveConfigRows(
   config: OptimizationConfig,
   calculationLevel?: number,
+  scoredGcd?: number,
 ) {
   return jobSummaryRows(
     jobConditionDraftFromConfig(config),
     config,
     calculationLevel,
+    scoredGcd,
   );
 }
 

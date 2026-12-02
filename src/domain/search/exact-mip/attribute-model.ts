@@ -81,7 +81,10 @@ export type ResistanceAllocationVariable = {
   maxTotalStats: number;
 };
 
-export function buildLinearAttributeModel(options: ExactMipOptions) {
+export function buildLinearAttributeModel(
+  options: ExactMipOptions,
+  { allowLocalRingOrder = true }: { allowLocalRingOrder?: boolean } = {},
+) {
   const { slots, foods, attributeIds } = options;
   for (const food of foods) assertUniqueFoodAttributes(food);
   if (slots.some((slot) => slot.length === 0)) return undefined;
@@ -263,11 +266,9 @@ export function buildLinearAttributeModel(options: ExactMipOptions) {
       if (terms.size > 1) addRows(rows, `unique_ring_item_${itemId}`, terms, "<=", 1);
     }
   }
-  const canonicalRingOrder = symmetricRingSlotOrder(
-    slots,
-    ringSlots,
-    options.equipmentAttributeExtractor !== undefined,
-  );
+  const canonicalRingOrder = allowLocalRingOrder
+    ? symmetricRingSlotOrder(slots, ringSlots, options.equipmentAttributeExtractor !== undefined)
+    : undefined;
   if (canonicalRingOrder !== undefined) {
     const terms = new Map<string, number>();
     canonicalRingOrder.firstRanks.forEach((rank, candidateIndex) => {

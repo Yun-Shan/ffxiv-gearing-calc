@@ -1,4 +1,5 @@
 import { assertForcedGearValue, jobSchemas } from "@/domain";
+import { damageCoefficientGroupsError } from "@/domain/damage-coefficients";
 import type { SingleDraft } from "@/ui/pages/single-workbench/state/useSingleController";
 import type { JointWorkbenchDraft } from "@/ui/pages/joint-workbench/joint-workbench-types";
 import type {
@@ -171,14 +172,33 @@ function tank(value: unknown): boolean {
     optionalNumber(value.minimumDamageReductionPercent)
   );
 }
+function jobCoefficientGroups(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  const groups = [];
+  for (const group of value) {
+    if (!shape(group, ["gcdChoices", "critical", "directHit", "preset"])) return false;
+    const { preset, ...config } = group;
+    if (preset !== undefined && !(
+      shape(preset, ["level", "gcd", "encounterId"]) && finite(preset.level) &&
+      Number.isSafeInteger(preset.level) && preset.level > 0 &&
+      (preset.encounterId === undefined || finite(preset.encounterId) && Number.isSafeInteger(preset.encounterId) && preset.encounterId > 0) &&
+      (preset.gcd === undefined ? preset.encounterId !== undefined :
+        finite(preset.gcd) && Array.isArray(config.gcdChoices) && config.gcdChoices.length === 1 && config.gcdChoices[0] === preset.gcd)
+    )) return false;
+    groups.push(config);
+  }
+  return damageCoefficientGroupsError(groups) === undefined;
+}
 function condition(value: unknown, withRange: boolean): boolean {
   return (
     shape(
       value,
-      withRange ? ["range", "gcd", "food", "tank"] : ["gcd", "food", "tank"],
+      withRange ? ["range", "gcd", "jobCoefficientGroups", "food", "tank"] : ["gcd", "jobCoefficientGroups", "food", "tank"],
     ) &&
     (!withRange || range(value.range)) &&
     gcd(value.gcd) &&
+    jobCoefficientGroups(value.jobCoefficientGroups) &&
     food(value.food) &&
     tank(value.tank)
   );

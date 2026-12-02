@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import realSearch from "./__fixtures__/real-search.json";
 import dutyMetadata from "./__fixtures__/duty-metadata.json";
 import { gameData } from "../domain/data.ts";
+import { jobCoefficientPresets } from "../domain/jobCoefficientPresets.ts";
 import {
   highestMateriaGrade,
   materiaForGrade,
@@ -14,6 +15,7 @@ import {
   q7,
   q7Units,
   readQ7,
+  readWideQ7,
   Reader,
   writeQ7,
   Writer,
@@ -49,7 +51,7 @@ const samples = realSearch as unknown as {
   document: ShareDocument;
   expected: {
     stats: unknown;
-    effects: unknown;
+    effects: Record<string, number>;
     gear: { slot: string; finalStats: unknown; weaponDamage?: number }[];
   }[];
   binary: string;
@@ -58,16 +60,103 @@ const sample = (label: string): ShareDocument =>
   structuredClone(samples.find((f) => f.label === label)!.document);
 
 describe("real saved searches from the current data version", () => {
+  it("projects and restores the selected coefficients and recomputes weighted damage", () => {
+    const doc = sample("brd-open");
+    const original = restoreDocument(doc).results[0];
+    const coefficients = { critical: 1.0317, directHit: 0 };
+    const damageCoefficientGroups = [
+      { ...coefficients, gcdChoices: [original.gcdTier, 0.01] },
+      { critical: 0, directHit: 1.1234, gcdChoices: [0.02] },
+    ];
+    const encoded = encodeShareBinary(projectShareInput({
+      mode: "single",
+      config: { ...doc.configs[0], damageCoefficientGroups },
+      results: [original], dataVersion: doc.dataVersion, elapsedMs: doc.elapsedMs,
+    }));
+    expect(encoded[0]).toBe(2);
+    const restored = restoreShare(toBase64url(encoded));
+    expect(restored.document.configs[0].damageCoefficientGroups).toEqual(damageCoefficientGroups);
+    const { crtDamage, crtChance, dhtChance, damage } = original.effects;
+    const critGain = crtChance * (crtDamage - 1);
+    const expected = damage / ((1 + critGain) * (1 + 0.25 * dhtChance)) * (1 + coefficients.critical * critGain);
+    expect(restored.results[0].effects.damage).toBeCloseTo(expected, 12);
+    expect(restored.results[0].stats).toEqual(original.stats);
+    expect(encodeShareBinary(restored.document)).toEqual(encoded);
+    const wrongVersion = encoded.slice();
+    wrongVersion[0] = 1;
+    expect(() => decodeShareBinary(wrongVersion)).toThrow(/不支持的分享格式/);
+    expect(() => documentFromToken(toBase64url(wrongVersion))).toThrow(/保留位/);
+  });
+  it("round-trips per-job coefficients and a corrected joint baseline larger than legacy Q7", () => {
+    const doc = sample("caster-shared");
+    doc.configs[1].damageCoefficientGroups = [{ gcdChoices: [2.48], critical: 10, directHit: 0.0001 }];
+    doc.baselines[1] = 501.7493217;
+    const encoded = encodeShareBinary(doc);
+    expect(encoded[0]).toBe(66);
+    const decoded = decodeShareBinary(encoded);
+    expect(decoded.configs.map(c => c.damageCoefficientGroups)).toEqual([undefined, doc.configs[1].damageCoefficientGroups]);
+    expect(decoded.baselines[1]).toBe(doc.baselines[1]);
+    expect(encodeShareBinary(decoded)).toEqual(encoded);
+    doc.configs[1].damageCoefficientGroups = [{ gcdChoices: [2.48], critical: 1.00001, directHit: 0 }];
+    expect(() => encodeShareBinary(doc)).toThrow(/系数/);
+  });
+  it("produces the same format 2 bytes for preset and manually entered matching values", () => {
+    const doc = sample("brd-open");
+    const original = restoreDocument(doc).results[0];
+    const { gcd, critical, directHit } = jobCoefficientPresets.find(
+      (preset) => preset.jobId === "BRD" && preset.gcd === 2.49,
+    )!;
+    const fromPreset = { gcdChoices: [gcd], critical, directHit };
+    const fromManual = {
+      gcdChoices: [Number(gcd.toFixed(2))],
+      critical: Number(critical.toFixed(4)),
+      directHit: Number(directHit.toFixed(4)),
+    };
+    const encodeGroup = (group: typeof fromPreset) =>
+      encodeShareBinary(projectShareInput({
+        mode: "single",
+        config: { ...doc.configs[0], damageCoefficientGroups: [group] },
+        results: [original],
+        dataVersion: doc.dataVersion,
+        elapsedMs: doc.elapsedMs,
+      }));
+    const bytes = encodeGroup(fromPreset);
+    expect(bytes[0]).toBe(0x02);
+    expect(bytes).toEqual(encodeGroup(fromManual));
+    expect(decodeShareBinary(bytes).configs[0].damageCoefficientGroups).toEqual([fromManual]);
+  });
   it.each(samples)(
-    "restores every attribute, effect and original binary for $label",
+    "upgrades the released format 1 token and round-trips format 2 for $label",
     (fixture) => {
+      const legacy = fromBase64url(fixture.binary);
+      const joint = fixture.document.mode === "joint";
+      expect(legacy[0]).toBe(joint ? 0x41 : 0x01);
+      expect(() => decodeShareBinary(legacy)).toThrow(/不支持的分享格式/);
       const bytes = encodeShareBinary(fixture.document);
-      expect(toBase64url(bytes)).toBe(fixture.binary);
+      expect(bytes[0]).toBe(joint ? 0x42 : 0x02);
+      if (!joint) {
+        const expected = legacy.slice();
+        expected[0] = 0x02;
+        expect(bytes).toEqual(expected);
+      }
       const view = restoreShare(fixture.binary);
+      expect(view.document.configs.every((config) =>
+        config.damageCoefficientGroups === undefined,
+      )).toBe(true);
+      expect(view.document.baselines).toEqual(
+        fixture.document.baselines.map((baseline) => Number(baseline.toFixed(7))),
+      );
+      expect(view.document.jointValue).toBe(
+        joint ? Number(fixture.document.jointValue!.toFixed(7)) : undefined,
+      );
+      expect(decodeShareBinary(bytes)).toEqual(view.document);
       expect(encodeShareBinary(view.document)).toEqual(bytes);
       view.results.forEach((result, i) => {
         expect(result.stats).toEqual(fixture.expected[i].stats);
-        expect(result.effects).toEqual(fixture.expected[i].effects);
+        // This released i90 NIN result predates the synced-level haste fix.
+        // Its 522 skill speed now yields 1.97s with the level 45 trait.
+        const expected = fixture.expected[i].effects;
+        expect(result.effects).toEqual(fixture.label === "nin-sync90" ? { ...expected, gcd: 1.97 } : expected);
         for (const gear of result.gear) {
           const original = fixture.expected[i].gear.find(
             (g) => g.slot === gear.slot,
@@ -97,6 +186,14 @@ describe("real saved searches from the current data version", () => {
       expect(encodeShareBinary(projected)).toEqual(bytes);
     },
   );
+  it.each([
+    ["caster-shared", "QgAM2IADBwYMDAZMTAYsTAYMTAYMLAYsLJgMjAMBCgUFNQEBBw_4CQgCApxxO78CACMAjAYPAAABBBn-DwoAgOH3ggWA4feCBQg"],
+    ["dex-tradeoff", "QgCbBNDQAgUGbGwGTEwGTGwGLGyWEQAKPgoF7B4BAQEBAQEBAo4SmQwIAgMsiWEDqwIAKQDaBUERCgABBB_ADz9AjTCf1bWeAbGGm6MB_iMxAQA"],
+  ])("upgrades %s with the original Q7 units written as U", (label, expected) => {
+    const original = samples.find((fixture) => fixture.label === label)!;
+    const upgraded = documentFromToken(original.binary);
+    expect(toBase64url(encodeShareBinary(upgraded))).toBe(expected);
+  });
   it("rebuilds complete pools without changing the original selection", () => {
     const original = restoreDocument(sample("nin-sync90"));
     const selected = original.results[0].gear.find(g => g.slot === "head")!;
@@ -149,7 +246,7 @@ describe("missing catalog references", () => {
         config.syncDuty = fixture.duty.name;
       });
       const bytes = encodeShareBinary(doc);
-      expect(toBase64url(bytes)).toBe(fixture.binary);
+      expect(bytes[0]).toBe(doc.mode === "joint" ? 0x42 : 0x02);
       const view = restoreShare(fixture.binary);
       expect(
         view.document.configs.every((c) => c.syncDuty === fixture.duty.name),
@@ -272,12 +369,21 @@ describe("bounded binary primitives", () => {
     expect(() => documentFromToken("A".repeat(MAX_LINK_CHARS + 1))).toThrow(
       /容量/,
     );
-    const payload = fromBase64url(samples[0].binary);
-    expect(() => decodeShareBinary(payload.slice(0, -1))).toThrow();
-    const extra = new Uint8Array(payload.length + 1);
-    extra.set(payload);
-    extra[extra.length - 1] = 255;
-    expect(() => decodeShareBinary(extra)).toThrow();
+    for (const payload of [
+      fromBase64url(samples[0].binary),
+      encodeShareBinary(samples[0].document),
+    ]) {
+      expect(() => documentFromToken(toBase64url(payload.slice(0, -1)))).toThrow();
+      const extra = new Uint8Array(payload.length + 1);
+      extra.set(payload);
+      extra[extra.length - 1] = 255;
+      expect(() => documentFromToken(toBase64url(extra))).toThrow();
+      for (const unsupported of [0x03, 0x43, 0x82]) {
+        const invalid = payload.slice();
+        invalid[0] = unsupported;
+        expect(() => documentFromToken(toBase64url(invalid))).toThrow(/不支持的分享格式/);
+      }
+    }
     for (const value of ["A", "AQ=", "A+", "AR"])
       expect(() => fromBase64url(value)).toThrow();
   });
@@ -302,6 +408,15 @@ describe("bounded binary primitives", () => {
     joint.baselines[0] = 0.00000001;
     expect(() => encodeShareBinary(joint)).toThrow(/联合/);
     expect(q7(1.23456785)).toBe(Number((1.23456785).toFixed(7)));
+  });
+  it("accepts the largest wide baseline and rejects the next wire integer", () => {
+    const max = 2 ** 48 - 1;
+    const valid = new Writer();
+    valid.u(max);
+    expect(q7Units(readWideQ7(new Reader(valid.finish())), true)).toBe(max);
+    const overflow = new Writer();
+    overflow.u(max + 1);
+    expect(() => readWideQ7(new Reader(overflow.finish()))).toThrow(/超出范围/);
   });
   it("retains flag order across bytes and rejects nonzero padding", () => {
     const w = new Writer();

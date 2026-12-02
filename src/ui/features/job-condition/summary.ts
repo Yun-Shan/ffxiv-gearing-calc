@@ -4,9 +4,9 @@ import { syncSummaryLabel } from "@/ui/services/sync-selection";
 import {
   foods,
   jobSchemas,
-  calculationJobLevelFor,
   type JobId,
 } from "@/domain";
+import { coefficientCalculationLevel, formatDamageCoefficientGroups, formatScoredDamageCoefficients } from "./job-coefficients";
 import type { FoodDraft, JobConditionDraft } from "./types";
 
 export function formatFood(foodId: number): string {
@@ -34,21 +34,13 @@ export function formatDraftGcd(draft: JobConditionDraft, jobId: JobId): string {
   return "不限";
 }
 
-function formulaLevelLabel(draft: JobConditionDraft, jobId: JobId): string {
-  try {
-    return (
-      String(calculationJobLevelFor({ jobId, sync: draft.range.sync })) + " 级"
-    );
-  } catch {
-    return "同步目标无有效等级映射";
-  }
-}
-
 export function conditionRows(
   draft: JobConditionDraft,
   jobId: JobId,
   calculationLevel?: number,
+  scoredGcd?: number,
 ) {
+  const level = calculationLevel ?? coefficientCalculationLevel(jobId, draft.range.sync);
   const rows = [
     {
       label: "种族",
@@ -64,12 +56,15 @@ export function conditionRows(
     },
     {
       label: "公式等级",
-      value:
-        calculationLevel === undefined
-          ? formulaLevelLabel(draft, jobId)
-          : `${calculationLevel} 级`,
+      value: level === undefined ? "同步目标无有效等级映射" : `${level} 级`,
     },
     { label: "GCD", value: formatDraftGcd(draft, jobId) },
+    ...(draft.jobCoefficientGroups?.length ? [{
+      label: "职业系数",
+      value: scoredGcd === undefined
+        ? formatDamageCoefficientGroups(draft.jobCoefficientGroups)
+        : formatScoredDamageCoefficients(draft.jobCoefficientGroups, scoredGcd),
+    }] : []),
     { label: "食物", value: formatDraftFood(draft.food) },
   ];
   if (jobSchemas[jobId].role === "tank") {

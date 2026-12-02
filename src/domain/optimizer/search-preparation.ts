@@ -2,7 +2,7 @@ import { jobSchemas } from "../jobs.ts";
 import { gameData } from "../data.ts";
 import { calculateBaseStats, getSpeedStat } from "../rules.ts";
 import {
-  equippedEffects,
+  createDamageGcdVectorEvaluator,
   equippedSpeedRangeForGcd,
   equippedToughnessForMitigationPercent,
 } from "../search/equipped-effects.ts";
@@ -13,13 +13,13 @@ import {
 import type { LinearMipProgress } from "../search/linear-mip.ts";
 import { markCanonicalEvaluatorCandidateUpperBound } from "../search/exact-mip-candidate-upper-bound.ts";
 import type {
+  DamageCoefficientGroup,
   Food,
   JobId,
   MeldedGear,
   OptimizationConfig,
   SearchOptions,
   Stat,
-  Stats,
 } from "../types.ts";
 import { calculationJobLevelFor } from "../gear-options.ts";
 import { normalizeOptimizationConfig } from "../config-validation.ts";
@@ -41,6 +41,28 @@ import {
   foodsFor,
 } from "./equipment-candidates.ts";
 
+/** Bindings outside the requested speed domain cannot change any result. */
+function applicableCoefficientGroups(config: OptimizationConfig, jobLevel: number): readonly DamageCoefficientGroup[] | undefined {
+  const groups = config.damageCoefficientGroups;
+  if (!groups?.length) return undefined;
+  const job = jobSchemas[config.jobId];
+  const speedStat = getSpeedStat(job);
+  const baseSpeed = calculateBaseStats(job, jobLevel, config.clanIndex)[speedStat] ?? 0;
+  const minimum = Math.max(0, (config.speedMin ?? baseSpeed) - baseSpeed);
+  const maximum = config.speedMax === undefined ? Infinity : config.speedMax - baseSpeed;
+  const allowedGcds = config.gcdChoices === undefined ? undefined : new Set(config.gcdChoices);
+  const applicable = groups.flatMap(({ critical, directHit, gcdChoices }) => {
+    if (critical === 1 && directHit === 1) return [];
+    const choices = gcdChoices.filter((gcd) => {
+      if (allowedGcds !== undefined && !allowedGcds.has(gcd)) return false;
+      const range = equippedSpeedRangeForGcd(config.jobId, jobLevel, gcd, config.clanIndex);
+      return range !== undefined && Math.max(minimum, range.min) <= Math.min(maximum, range.max);
+    });
+    return choices.length ? [{ critical, directHit, gcdChoices: choices }] : [];
+  });
+  return applicable.length ? applicable : undefined;
+}
+
 function makeExactOptions(
   config: OptimizationConfig,
   jobLevel: number,
@@ -51,6 +73,7 @@ function makeExactOptions(
   const jobId = config.jobId;
   const schema = jobSchemas[jobId];
   const clanIndex = config.clanIndex;
+  const damageCoefficientGroups = config.damageCoefficientGroups;
   const speedStat = getSpeedStat(schema);
   const toughnessAttributeId = schema.stats.includes("TEN")
     ? attributeIndex.get("TEN")
@@ -119,6 +142,7 @@ function makeExactOptions(
     job: jobId,
     jobLevel,
     clanIndex,
+    damageCoefficientGroups,
     attributeIds,
     statIndexes,
     slots: slots.map((slot) => slot.candidates),
@@ -136,15 +160,9 @@ function makeExactOptions(
             equippedToughnessForMitigationPercent(jobId, jobLevel, percent, clanIndex),
         }
       : {}),
-    evaluationFunction: (attributes) => {
-      const contributions: Stats = {};
-      for (const [stat, index] of attributeIndex)
-        contributions[stat] = attributes[index] ?? 0;
-      const effects = equippedEffects(jobId, jobLevel, contributions, clanIndex);
-      return effects === undefined
-        ? undefined
-        : { damage: effects.damage, gcd: effects.gcd };
-    },
+    evaluationFunction: createDamageGcdVectorEvaluator(
+      jobId, jobLevel, statIndexes, undefined, clanIndex, undefined, damageCoefficientGroups,
+    ),
     objective: config.objective,
     ...(config.maxSearchMs !== undefined
       ? { maxSearchMs: config.maxSearchMs }
@@ -178,6 +196,8 @@ export function prepareSearch(
   config = normalizeOptimizationConfig(config);
   throwIfAborted(options.signal);
   const jobLevel = calculationJobLevelFor(config);
+  if (config.damageCoefficientGroups !== undefined)
+    config = { ...config, damageCoefficientGroups: applicableCoefficientGroups(config, jobLevel) };
   const gearsByIdentity = new Map<string, MeldedGear>();
   const candidatePoolsResult = candidatePools(
     config,

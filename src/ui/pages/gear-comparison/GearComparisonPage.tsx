@@ -30,16 +30,19 @@ import {
   approveComparisonJobChange,
   buildComparisonGearTableRows,
   buildComparisonMetricEntries,
+  canCompareDamage,
   comparisonEntryValidationError,
   comparisonPlanLabel,
   MAX_COMPARISON_ENTRIES,
   removeComparisonEntry,
+  scoredDamageCoefficients,
 } from "@/ui/features/gear-comparison/comparison-model";
 import type {
   ComparisonEntry,
   ResolveImportedGearset,
 } from "@/ui/features/gear-comparison/types";
 import { createComparisonEntryId } from "@/ui/features/gear-comparison/types";
+import { damageCoefficientsEqual, formatDamageCoefficients } from "@/ui/features/job-condition/job-coefficients";
 import styles from "./GearComparisonPage.module.scss";
 
 const previewSlots = [
@@ -170,6 +173,11 @@ export function GearComparisonPage({
     () => buildComparisonMetricEntries(entries),
     [entries],
   );
+  const showDamageCoefficients = entries.some(({ snapshot }) =>
+    !damageCoefficientsEqual(scoredDamageCoefficients(snapshot), undefined),
+  );
+  const baseline = entries[0]?.snapshot;
+  const mixedDamageCoefficients = baseline && entries.some(({ snapshot }) => !canCompareDamage(snapshot, baseline));
   const gearRows = useMemo(
     () => buildComparisonGearTableRows(entries),
     [entries],
@@ -425,6 +433,10 @@ export function GearComparisonPage({
                   <small>
                     {jobSchemas[entry.snapshot.jobId].name} · Lv.
                     {entry.snapshot.calculationLevel} · 数据 {entry.dataVersion}
+                    {showDamageCoefficients && <>
+                      <br />
+                      {formatDamageCoefficients(scoredDamageCoefficients(entry.snapshot))}
+                    </>}
                   </small>
                 </div>
                 <button
@@ -437,6 +449,9 @@ export function GearComparisonPage({
               </article>
             ))}
           </section>
+          {mixedDamageCoefficients && (
+            <p className={styles.coefficientNote}>与方案 A 的系数映射或生效系数相同时显示伤害差值。</p>
+          )}
           <CoreMetricBar
             entries={metricEntries}
             showTenacity={showTenacity}

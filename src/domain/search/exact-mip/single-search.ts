@@ -15,7 +15,7 @@ import { prepareExactMipModel } from "./model-preparation.ts";
 import { buildLinearAttributeModel } from "./attribute-model.ts";
 import { greedyMipStart } from "./initial-solution.ts";
 import { pruneCandidatesByIncumbentUpperBound } from "./candidate-bounds.ts";
-import { createIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, createIntegerDamageFactorEvaluator, createSearchIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
 import { sparseMipStart } from "./initial-solution.ts";
 import { prepareResourceBudgetCandidateBounds } from "./candidate-bounds.ts";
 import { completeFeasibleMipStart } from "./initial-solution.ts";
@@ -40,9 +40,10 @@ import { getAttributeVector } from "./attributes.ts";
 import { betterFactors } from "./factor-model.ts";
 import { getMemoryUsageSnapshot } from "../memory-usage.ts";
 import { assertClanIndex } from "../../clans.ts";
+import { snapshotDamageCoefficients } from "../../damage-coefficients.ts";
 import { normalizeSearchStrategies, strategyEnabled } from "../strategies.ts";
 import { prepareStrictImprovementCover } from "./strict-improvement-cover.ts";
-import { prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
+import { prepareMixedGcdSignatureBound, prepareSingleGcdSignatureBound } from "./single-gcd-signature-bound.ts";
 import { projectSingleGcdDomain } from "./single-gcd-domain.ts";
 import { projectAttainableTenacity, projectSingleGcdIncumbent, projectSingleGcdPricedIncumbent, type SingleJobProjection } from "./single-gcd-incumbent.ts";
 import { DETAILED_PRICE_CANDIDATES } from "./single-gcd-price-projection.ts";
@@ -50,14 +51,214 @@ import { certifiedSingleGcdModel, improveSeedWithoutAllocations } from "./single
 import { certifySeparatedGcdTiers } from "./separated-gcd-proof.ts";
 import { projectMaximumTenacityDomain } from "./maximum-tenacity-domain.ts";
 import { pruneCoveredAllocations } from "./allocation-dominance.ts";
+import { damageCoefficientPartitions } from "./damage-coefficient-partitions.ts";
+import { canonicalBaselineDamageAttributes, pruneInnerSlots } from "../slot-dominance.ts";
+import { isRingPairEquipInfo } from "../ring-pairs.ts";
+import { createParallelBaselineExecutor } from "../parallel-baseline-executor.ts";
+import { BaselineWorkerStartupError } from "../parallel-baseline-browser-adapter.ts";
+import { baselineWorkerLimit } from "../baseline-worker-policy.ts";
+
+/** A faster speed can replace a slower one once the scoring pair is fixed and the domain has only a lower bound. */
+function pruneMonotoneSpeedPartition(options: ExactMipOptions): ExactMipOptions {
+  const constraints = options.constraints;
+  if (constraints?.speedMin === undefined || constraints.speedMax !== undefined ||
+      constraints.gcd !== undefined || constraints.gcdChoices !== undefined ||
+      !strategyEnabled(options.strategies, "candidateDominance")) return options;
+  const context = {
+    job: { options }, constraints,
+    attributeIndexes: new Map(options.attributeIds.map((id, index) => [id, index])),
+    equipAttributes: new WeakMap<EquipInfo, readonly number[]>(),
+  };
+  const dominanceAttributeIndexes = canonicalBaselineDamageAttributes(context);
+  if (dominanceAttributeIndexes === undefined) return options;
+  const preserveSlotIndexes = new Set(options.slots.flatMap((slot, index) =>
+    slot.some(isRingPairEquipInfo) ? [index] : []));
+  const slots = pruneInnerSlots(context, preserveSlotIndexes, options.slots, {
+    maxDominanceChecks: 1_000_000,
+    maxDurationMs: 100,
+    dominanceAttributeIndexes,
+  });
+  return slots.some((slot, index) => slot.length !== options.slots[index]!.length)
+    ? inheritCanonicalEvaluatorCandidateUpperBound(options, { ...options, slots })
+    : options;
+}
 
 export async function findBestLoadoutExactMip(
   options: ExactMipOptions,
   independentJob = false,
+  parallelCoefficientPartitions = false,
+): Promise<ExactMipResult | undefined> {
+  if (!options.damageCoefficientGroups?.length)
+    return findBestFixedCoefficientLoadout(options, independentJob);
+
+  const startedAt = performance.now();
+  options = inheritCanonicalEvaluatorCandidateUpperBound(options, {
+    ...options, strategies: normalizeSearchStrategies(options.strategies),
+  });
+  const maxSearchMs = options.maxSearchMs;
+  if (maxSearchMs !== undefined && (!Number.isFinite(maxSearchMs) || maxSearchMs <= 0))
+    throw new RangeError("maxSearchMs 必须是正有限值");
+  const remainingMs = () => maxSearchMs === undefined
+    ? Number.MAX_SAFE_INTEGER : maxSearchMs - (performance.now() - startedAt);
+  const remainingTime = () => {
+    throwIfCancelled(options.isCancelled);
+    if (maxSearchMs === undefined) return undefined;
+    const remaining = remainingMs();
+    if (remaining <= 0) throw new Error("精确 MIP 搜索达到时限，未完成最优性证明");
+    return remaining;
+  };
+  remainingTime();
+  const partitions = damageCoefficientPartitions(options);
+  const evaluateFactors = createSearchIntegerDamageFactorEvaluator(options);
+  const partitionCount = partitions.length;
+  let workerResults: readonly (ExactMipResult | undefined)[] | undefined;
+  if (parallelCoefficientPartitions && independentJob && partitionCount >= 2 && partitionCount <= 3 &&
+      hasCanonicalEvaluatorCandidateUpperBound(options) && options.equipmentAttributeExtractor === undefined &&
+      options.constraints?.gcdChoices !== undefined && (globalThis.navigator?.hardwareConcurrency ?? 0) >= 4) {
+    const candidateCount = options.slots.reduce((total, slot) => total + slot.length, 0);
+    // Avoid Worker setup for tiny domains and duplicated preparation for large ones.
+    if (candidateCount >= 512 && candidateCount <= 2500) {
+      const executor = await createParallelBaselineExecutor();
+      if (executor !== undefined) {
+        try {
+          remainingTime();
+          options.onProgress?.(`正在并行求解 ${partitionCount} 个 GCD 系数分组`);
+          workerResults = await executor(partitions.map((partition) => inheritCanonicalEvaluatorCandidateUpperBound(partition, {
+            ...partition,
+            maxSearchMs: remainingMs(),
+          })), {
+            independentBaseline: true,
+            remainingMs,
+            isCancelled: () => options.isCancelled?.() === true,
+            maxConcurrency: baselineWorkerLimit(partitionCount, candidateCount),
+          });
+          remainingTime();
+          if (workerResults?.length !== partitionCount)
+            throw new Error("单职业系数分组工作线程未返回完整结果");
+        } catch (error) {
+          remainingTime();
+          if (!(error instanceof BaselineWorkerStartupError)) throw error;
+        } finally {
+          await executor.dispose?.();
+        }
+      }
+    }
+  }
+  const maximumTenacity = options.constraints?.maxToughnessMode === true;
+  let best: ExactMipResult | undefined;
+  let bestFactors: IntegerDamageFactors | undefined;
+  let solverRuns = 0;
+  let excludedSignatures = 0;
+  let signatureBandChecks = 0;
+  let signatureBandElapsedMs = 0;
+  let signatureBandProof = true;
+  const recordProof = ({ statistics }: ExactMipResult) => {
+    solverRuns += statistics.solverRuns;
+    excludedSignatures += statistics.excludedSignatures;
+    signatureBandChecks += statistics.signatureBandChecks;
+    signatureBandElapsedMs += statistics.signatureBandElapsedMs;
+    signatureBandProof &&= statistics.signatureBandProof;
+  };
+  for (const [index, partition] of partitions.entries()) {
+    remainingTime();
+    let result: ExactMipResult | undefined;
+    if (workerResults !== undefined) result = workerResults[index];
+    else {
+      const model = independentJob ? pruneMonotoneSpeedPartition(partition) : partition;
+      if (bestFactors && model.damageCoefficients === undefined && !maximumTenacity &&
+          independentJob && parallelCoefficientPartitions && hasCanonicalEvaluatorCandidateUpperBound(options) &&
+          options.equipmentAttributeExtractor === undefined && options.constraints?.gcdChoices !== undefined && model.gcdToSpeedRange &&
+          strategyEnabled(options.strategies, "singleJobCandidateProjection") && remainingMs() >= 2_000) {
+        // Every neutral tier belongs to this relaxed GCD domain. Its exact
+        // optimum, compared at the common factor scale, can bound this tier.
+        const optimistic = await findNeutralCoefficientUpperBound(options, model.gcdToSpeedRange, model.damageFactorScale);
+        remainingTime();
+        if (optimistic !== undefined) {
+          const neutralFactors = createIntegerDamageFactorEvaluator(
+            options.job, options.jobLevel, options.statIndexes, options.clanIndex, undefined, model.damageFactorScale,
+          )(getAttributeVector(
+            optimistic.selection, optimistic.food, options.attributeIds, undefined, options.statIndexes,
+          ));
+          if (neutralFactors && !betterFactors(neutralFactors, bestFactors, options.objective === "dps") &&
+              optimistic.statistics.signatureBandProof) {
+            recordProof(optimistic);
+            options.onProgress?.("无修正全档最优上界已排除默认系数档");
+            continue;
+          }
+        }
+      }
+      result = await findBestFixedCoefficientLoadout(inheritCanonicalEvaluatorCandidateUpperBound(model, {
+        ...model,
+        maxSearchMs: remainingTime(),
+      }), independentJob);
+    }
+    remainingTime();
+    if (result === undefined) continue;
+    recordProof(result);
+    if (maximumTenacity && result.maximumToughness === undefined)
+      throw new Error("伤害系数分组缺少已证明的最高坚韧");
+    const tenacityDifference = (result.maximumToughness ?? 0) - (best?.maximumToughness ?? 0);
+    if (maximumTenacity && tenacityDifference < 0) continue;
+    const attributes = getAttributeVector(
+      result.selection, result.food, options.attributeIds, options.equipmentAttributeExtractor, options.statIndexes,
+    );
+    const factors = evaluateFactors(attributes);
+    if (factors === undefined) throw new Error("无法复核伤害系数分组的整数伤害");
+    if (best === undefined || (maximumTenacity && tenacityDifference > 0) ||
+        betterFactors(factors, bestFactors, options.objective === "dps")) {
+      best = result;
+      bestFactors = factors;
+    }
+  }
+  remainingTime();
+  if (best === undefined) return undefined;
+  return {
+    ...best,
+    statistics: {
+      ...best.statistics,
+      elapsedMs: performance.now() - startedAt,
+      solverRuns,
+      excludedSignatures,
+      signatureBandChecks,
+      signatureBandElapsedMs,
+      signatureBandProof,
+    },
+  };
+}
+
+async function findNeutralCoefficientUpperBound(
+  options: ExactMipOptions,
+  gcdToSpeedRange: NonNullable<ExactMipOptions["gcdToSpeedRange"]>,
+  scale: ExactMipOptions["damageFactorScale"],
+) {
+  const budgetEnd = performance.now() + 1_500;
+  const expired = () => performance.now() >= budgetEnd;
+  const budgetOptions = inheritCanonicalEvaluatorCandidateUpperBound(options, {
+    ...options,
+    gcdToSpeedRange,
+    damageCoefficientGroups: undefined,
+    damageFactorScale: scale,
+    evaluationFunction: createDamageGcdVectorEvaluator(
+      options.job, options.jobLevel, options.statIndexes, undefined, options.clanIndex,
+    ),
+    isCancelled: () => options.isCancelled?.() === true || expired(),
+  });
+  try {
+    return await findBestFixedCoefficientLoadout(budgetOptions, true);
+  } catch (error) {
+    throwIfCancelled(options.isCancelled);
+    if (!(error instanceof Error && error.name === "AbortError" && expired())) throw error;
+  }
+}
+
+async function findBestFixedCoefficientLoadout(
+  options: ExactMipOptions,
+  independentJob: boolean,
 ): Promise<ExactMipResult | undefined> {
   const startedAt = performance.now();
   options = inheritCanonicalEvaluatorCandidateUpperBound(options, {
     ...options, strategies: normalizeSearchStrategies(options.strategies),
+    damageCoefficients: snapshotDamageCoefficients(options.damageCoefficients),
   });
   throwIfCancelled(options.isCancelled);
   assertClanIndex(options.clanIndex);
@@ -188,7 +389,9 @@ export async function findBestLoadoutExactMip(
         pruning = pruneCandidatesByIncumbentUpperBound(
           options,
           initialModel,
-          createIntegerDamageFactorEvaluator(options.job, options.jobLevel, options.statIndexes, options.clanIndex),
+          createIntegerDamageFactorEvaluator(
+            options.job, options.jobLevel, options.statIndexes, options.clanIndex, options.damageCoefficients, options.damageFactorScale,
+          ),
           candidateUseDps,
           candidateGreedyStart,
           boundLimit,
@@ -446,8 +649,10 @@ export async function findBestLoadoutExactMip(
   const initialStart = seedHintsEnabled ? initialMipStart?.hint : undefined;
   const { signatureBandGroups, isPossiblyFeasibleFactorTuple } =
     prepareSignatureFeasibility(options, prepared);
-  // This native proof aid removes factor classes from the signature band only.
-  const singleGcdBoundsEnabled = singleGcd && strategyEnabled(options.strategies, "factorReachability");
+  const factorReachabilityEnabled = strategyEnabled(options.strategies, "factorReachability");
+  const singleGcdBoundsEnabled = singleGcd && factorReachabilityEnabled;
+  const mixedGcdBoundsEnabled = workLimited && candidateProjectionEnabled && factorReachabilityEnabled &&
+    (modelOptions.constraints?.gcdChoices?.length ?? 0) > 1;
   let boundedBandGroups: typeof groups | undefined;
   const excludedBandClasses = new Set<string>();
   const excludedSignatures: string[][] = [];
@@ -765,24 +970,34 @@ export async function findBestLoadoutExactMip(
         const bandStartedAt = performance.now();
         const incumbent = best.factors;
         const qMaximum = firstSurrogate;
+        const qMinimum = qMaximum - errorBand;
         const checkBand = (remaining: typeof signatureBandGroups) => hasStrictlyBetterFactorCombination({
           groups: remaining,
           objective: useDps ? "dps" : "damage",
           incumbent,
-          qMinimum: qMaximum - errorBand,
+          qMinimum,
           qMaximum,
           deadline: workLimited ? () => options.isCancelled?.() === true || timeLimitReached() : timeLimitReached,
           isPossiblyFeasible: isPossiblyFeasibleFactorTuple,
         });
         lastSignatureBandMayContainBetter = checkBand(boundedBandGroups ?? signatureBandGroups);
         if (lastSignatureBandMayContainBetter && singleGcdBoundsEnabled && signatureBandChecks === 1) {
-          boundedBandGroups = prepareSingleGcdSignatureBound(modelOptions, prepared, firstSurrogate - errorBand, requireSearchActive);
+          boundedBandGroups = prepareSingleGcdSignatureBound(modelOptions, prepared, qMinimum, requireSearchActive);
           if (boundedBandGroups !== undefined) {
             const retained = new Set(boundedBandGroups.flatMap((group) => group.classes.map((entry) => entry.variable)));
             for (const group of groups) for (const entry of group.classes) {
               if (!retained.has(entry.variable)) excludedBandClasses.add(entry.variable);
             }
             lastSignatureBandMayContainBetter = checkBand(boundedBandGroups);
+          }
+        }
+        if (lastSignatureBandMayContainBetter && mixedGcdBoundsEnabled && signatureBandChecks === 1) {
+          const pricedBand = prepareMixedGcdSignatureBound(modelOptions, prepared, qMinimum, requireSearchActive);
+          const initialSignature = excludedSignatures[0]!;
+          // The initial native optimum is a known in-band witness. A bound
+          // that loses it cannot close the band.
+          if (pricedBand?.every((group, index) => group.classes.some(entry => entry.variable === initialSignature[index]))) {
+            lastSignatureBandMayContainBetter = checkBand(pricedBand);
           }
         }
         signatureBandElapsedMs += performance.now() - bandStartedAt;

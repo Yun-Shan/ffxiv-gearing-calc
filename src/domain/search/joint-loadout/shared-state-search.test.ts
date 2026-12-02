@@ -4,12 +4,13 @@ import { contextFor, equip, food, optionsFor, resultFor } from "./fixtures.helpe
 import { applyFood, buildRawAttributes } from "./attributes.ts";
 import { addRational, compareRational, integerDamageProduct, rational } from "./score.ts";
 import { equipmentIdentity } from "../equipment-identity.ts";
-import { equippedSpeedRangeForGcd } from "../equipped-effects.ts";
+import { createIntegerDamageFactorEvaluator, createSearchIntegerDamageFactorEvaluator, equippedSpeedRangeForGcd } from "../equipped-effects.ts";
+import { markCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
+import * as gcdProjection from "../exact-mip/single-gcd-domain.ts";
 import { findBestJointLoadoutV3 } from "./coordinator.ts";
 import type { CommonChoice, FoodChoice, JobContext, Rational } from "./types.ts";
 import type { EquipInfo, FoodInfo } from "../types.ts";
 import * as resourceBudget from "../factor-resource-budget-upper-bound.ts";
-import { createIntegerDamageFactorEvaluator } from "../equipped-effects.ts";
 import * as sharedStateSearch from "./shared-state-search.ts";
 import { SEARCH_STRATEGY_IDS, type SearchStrategies, type SearchStrategyMode } from "../strategies.ts";
 
@@ -101,6 +102,19 @@ function fixture(objective: "damage" | "dps" = "damage", shield = false) {
     remainingTimeLimit: () => undefined, limits: { maxElapsedMs: 10000, maxSeedMs: 0, maxTransitions: 1_000_000 } };
 }
 
+function fixedGcdProjectionFixture() {
+  const f = fixture();
+  f.options.strategies = { resourceSupports: "off" };
+  for (const context of f.contexts) {
+    const gcd = context.factorEvaluator(new Array(7).fill(0))!.gcdCentiseconds / 100;
+    context.constraints = { gcdChoices: [gcd] };
+    context.job.options = markCanonicalEvaluatorCandidateUpperBound({ ...context.job.options, constraints: context.constraints });
+    context.factorEvaluator = createSearchIntegerDamageFactorEvaluator(context.job.options);
+  }
+  setBaselines(f.contexts, f.options.objective);
+  return { ...f, limits: { ...f.limits, maxPrivateStates: 1 } };
+}
+
 function exhaustive(f: ReturnType<typeof fixture>, independentFood = false): Rational {
   let best = rational(0n, 1n);
   const all = f.contexts.map((context) => cartesian(context.solverSlots));
@@ -154,6 +168,89 @@ function equivalentFixture(objective: "damage" | "dps" = "damage") {
 }
 
 describe("complete shared attribute states and private envelopes", () => {
+  test("fixed-GCD projection admits an oversized private envelope and preserves the exhaustive optimum", async () => {
+    const f = fixedGcdProjectionFixture();
+    const suppliedRange = vi.fn(() => ({ min: 100, max: 100 }));
+    for (const context of f.contexts) context.job.options.gcdToSpeedRange = suppliedRange;
+    const projector = vi.spyOn(gcdProjection, "projectSingleGcdDomain");
+    try {
+      const result = await findBestSharedStateLoadout(f);
+      expect(result).toMatchObject({ status: "complete-feasible", statistics: { privateStates: 2 } });
+      expect(compareRational(outputScore(f, result.results!), exhaustive(f))).toBe(0);
+      expect(suppliedRange).not.toHaveBeenCalled();
+      expect(projector).toHaveBeenCalledTimes(f.contexts.length);
+      for (const [job, [source, model]] of projector.mock.calls.entries()) {
+        const { solverSlots, job: { options } } = f.contexts[job]!;
+        expect(source.slots).toEqual(solverSlots);
+        expect(source.foods).toBe(options.foods);
+        expect(model.equipmentAttributes).toBe(model.fixedEquipmentAttributes);
+      }
+      const disabled = await findBestSharedStateLoadout({ ...f, options: {
+        ...f.options, strategies: { ...f.options.strategies, speedFoodProjection: "off" },
+      } });
+      expect(disabled).toMatchObject({ status: "budget-exhausted", statistics: { reason: "private state budget" } });
+      expect(projector).toHaveBeenCalledTimes(f.contexts.length);
+    } finally {
+      projector.mockRestore();
+    }
+  });
+
+  test.each([undefined, { options: null, work: 1 }])("unavailable fixed-GCD projection retains the full private domain (%j)", async (projection) => {
+    const f = fixedGcdProjectionFixture();
+    f.limits.maxPrivateStates = 2;
+    const projector = vi.spyOn(gcdProjection, "projectSingleGcdDomain").mockReturnValue(projection);
+    try {
+      const automatic = await findBestSharedStateLoadout(f);
+      expect(projector).not.toHaveBeenCalled();
+      const forced = await findBestSharedStateLoadout({ ...f, options: {
+        ...f.options, strategies: { ...f.options.strategies, speedFoodProjection: "on" },
+      } });
+      expect(projector).toHaveBeenCalledTimes(f.contexts.length);
+      for (const result of [automatic, forced]) {
+        expect(result).toMatchObject({ status: "complete-feasible", statistics: { privateStates: 4 } });
+        expect(compareRational(outputScore(f, result.results!), exhaustive(f))).toBe(0);
+      }
+    } finally {
+      projector.mockRestore();
+    }
+  });
+
+  test.each(["speed coordinate", "evaluator"] as const)("declines private projection for an uncertified %s", async (obstacle) => {
+    const f = fixedGcdProjectionFixture();
+    const first = f.contexts[0]!;
+    if (obstacle === "speed coordinate") {
+      f.commonChoicesByName.get("body")!.splice(1, 1);
+      first.job.options.speedAttributeId = 1;
+    } else {
+      const factorEvaluator = first.factorEvaluator;
+      first.factorEvaluator = (attributes) => factorEvaluator(attributes);
+    }
+    const projector = vi.spyOn(gcdProjection, "projectSingleGcdDomain");
+    try {
+      const result = await findBestSharedStateLoadout(f);
+      expect(result).toMatchObject({ status: "budget-exhausted", statistics: { reason: "private state budget" } });
+      expect(projector).not.toHaveBeenCalled();
+    } finally {
+      projector.mockRestore();
+    }
+  });
+
+  test.each(["duplicate parameter", "unsafe total"] as const)("does not project with a speed food %s", async (obstacle) => {
+    const f = fixedGcdProjectionFixture();
+    const parameters = f.contexts[0]!.job.options.foods[0]!.baseParams;
+    const speed = { baseParamId: 6, multiplier: 1.1, maxValue: 10 };
+    if (obstacle === "duplicate parameter") parameters.push(speed, { ...speed });
+    else parameters.push({ ...speed, maxValue: Number.MAX_SAFE_INTEGER });
+    const projector = vi.spyOn(gcdProjection, "projectSingleGcdDomain");
+    try {
+      const result = await findBestSharedStateLoadout(f);
+      expect(result).toMatchObject({ status: "budget-exhausted", statistics: { reason: "private state budget" } });
+      expect(projector).not.toHaveBeenCalled();
+    } finally {
+      projector.mockRestore();
+    }
+  });
+
   test.each(["damage", "dps"] as const)("all strategy modes preserve exhaustive independent-food %s with the full MIP fallback", async (objective) => {
     for (const mode of ["auto", "on", "off"] as const) {
       const f = fixture(objective);

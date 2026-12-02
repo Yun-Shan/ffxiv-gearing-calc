@@ -31,7 +31,7 @@ export type JointEditorTarget = "shared" | JobId;
  */
 export type JointJobConditionDraft = Pick<
   JobConditionDraft,
-  "gcd" | "food" | "tank"
+  "gcd" | "jobCoefficientGroups" | "food" | "tank"
 >;
 
 export type JointJobConditionDraftChange =

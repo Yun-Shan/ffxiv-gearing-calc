@@ -317,7 +317,7 @@ export function useSingleController(routing?: WorkbenchRouting<SingleState>, onR
       } else {
         const next: SingleState = {
           phase: "conditions",
-          draft: singleDraftFromConfig(snapshot),
+          draft: value.draft,
         };
         ++intent.current;
         cancelConfirmation();
@@ -333,7 +333,7 @@ export function useSingleController(routing?: WorkbenchRouting<SingleState>, onR
       if (!owns()) return;
       const next: SingleState = {
         phase: "conditions",
-        draft: singleDraftFromConfig(snapshot),
+        draft: value.draft,
       };
       ++intent.current;
       cancelConfirmation();

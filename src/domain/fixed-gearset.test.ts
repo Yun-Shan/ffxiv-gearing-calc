@@ -130,6 +130,23 @@ describe("calculateFixedGearset", () => {
     expect(result.damagePerSecond).toBe(result.effects.damage / result.effects.gcd);
   });
 
+  it("applies optional damage coefficients to a supplied loadout", () => {
+    const input = inputFor();
+    const regular = calculateFixedGearset(input);
+    const damageCoefficientGroups = [{ gcdChoices: [regular.effects.gcd], critical: 0, directHit: 0 }];
+    const corrected = calculateFixedGearset({ ...input, damageCoefficientGroups });
+    expect(calculateFixedGearset({ ...input, damageCoefficientGroups: [
+      { ...damageCoefficientGroups[0], gcdChoices: [0.01] },
+    ] }).effects).toEqual(regular.effects);
+    const crtGain = (regular.effects.crtDamage - 1) * regular.effects.crtChance;
+    const dhtGain = 0.25 * regular.effects.dhtChance;
+    expect(corrected.damagePerPotency).toBeCloseTo(
+      regular.damagePerPotency / (1 + crtGain) / (1 + dhtGain), 12,
+    );
+    expect(corrected.damagePerSecond).toBe(corrected.damagePerPotency / regular.effects.gcd);
+    expect(corrected.stats).toEqual(regular.stats);
+  });
+
   it("enables ItemSpecialBonus 11 in Beastmaster fixed loadouts", () => {
     const jobId = "BST" as const;
     const body = gears.find((candidate) =>

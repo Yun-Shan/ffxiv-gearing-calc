@@ -11,6 +11,7 @@ export const SEARCH_STRATEGY_IDS = [
   "conditionalResourceSupports",
   "resourceBudgetCandidateBounds",
   "sharedStateSearch",
+  "jointGcdPartitions",
   "utilityEquivalence",
   "materiaFamilyProjection",
   "equalityQuotient",

@@ -7,6 +7,8 @@ import type { ExactMipOptions } from "./types.ts";
 type SpeedRange = { min: number; max: number };
 type SlotSpeeds = { min: number; candidates: SpeedRange[] };
 type Projection = { options: ExactMipOptions | null; work: number };
+type SpeedProjectionModel = Pick<NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
+  "idToIndex" | "gcdChoiceRanges" | "fixedEquipmentAttributes" | "equipmentAttributes">;
 
 const MAX_SPEED_SPAN = 50_000;
 const MAX_WORK = 4_000_000;
@@ -23,7 +25,7 @@ function nonnegativeInteger(value: number): boolean {
  */
 export function projectSingleGcdDomain(
   options: ExactMipOptions,
-  model: NonNullable<ReturnType<typeof buildLinearAttributeModel>>,
+  model: SpeedProjectionModel,
   checkActive: () => void = () => throwIfCancelled(options.isCancelled),
 ): Projection | undefined {
   const speedId = options.speedAttributeId;

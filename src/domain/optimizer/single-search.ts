@@ -47,7 +47,9 @@ export async function runOptimizationLocally(
   const solverOptions = remaining === undefined ? prepared.options : inheritCanonicalEvaluatorCandidateUpperBound(
     prepared.options, { ...prepared.options, maxSearchMs: remaining },
   );
-  const result = await findBestLoadoutExactMip(solverOptions, true);
+  const result = solverOptions.damageCoefficientGroups?.length
+    ? await findBestLoadoutExactMip(solverOptions, true, true)
+    : await findBestLoadoutExactMip(solverOptions, true);
   remainingTime();
   options.onProgress?.("求解完成，正在还原并复核结果");
   remainingTime();

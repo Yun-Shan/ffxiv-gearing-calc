@@ -1,4 +1,8 @@
 import { gameData } from "../domain/data.ts";
+import {
+  COEFFICIENT_SCALE,
+  damageCoefficientGroupsError,
+} from "../domain/damage-coefficients.ts";
 import { materiaForGrade } from "../domain/optimizer/candidates/materia-rules.ts";
 import type {
   ForcedGearMap,
@@ -29,6 +33,7 @@ import { SLOT_CODES, type ShareConfig, type ShareSource } from "./types.ts";
 
 const MODE_KEYS = [
   "objective",
+  "damageCoefficientGroups",
   "gcdChoices",
   "speedMin",
   "speedMax",
@@ -68,9 +73,12 @@ const FIELDS = [
   "excludedGearIds",
   "forcedGear",
 ] as const;
-export interface ConfigContext {
+interface ConfigContext {
   itemBase: number;
   pool: PatternPool;
+}
+interface ConfigReadContext extends ConfigContext {
+  legacy?: true;
 }
 
 export function percentTenths(value: number): number {
@@ -117,7 +125,16 @@ export function modeWrite(w: Writer, value: ModeBlock, minLevel: number): void {
       : value.toughnessMinPercent !== undefined
         ? 2
         : 0;
-  w.byte(Number(value.objective === "dps") + 2 * gcd + 8 * sync + 32 * ten);
+  const groups = value.damageCoefficientGroups;
+  const error = damageCoefficientGroupsError(groups);
+  check(!error, error);
+  w.byte(
+    Number(value.objective === "dps") +
+      2 * gcd +
+      8 * sync +
+      32 * ten +
+      128 * Number(groups !== undefined),
+  );
   if (gcd === 1) w.byte(gcdCode(value.gcdChoices![0]));
   if (gcd === 2) {
     w.u(value.gcdChoices!.length);
@@ -136,15 +153,24 @@ export function modeWrite(w: Writer, value: ModeBlock, minLevel: number): void {
   if (sync === 3) w.u(dutyId(value.syncDuty!, value.sync));
   if (ten === 1) w.u(value.minTenacity!);
   if (ten === 2) w.u(percentTenths(value.toughnessMinPercent!));
+  if (groups !== undefined) {
+    w.u(groups.length);
+    for (const group of groups) {
+      w.u(Math.round(group.critical * COEFFICIENT_SCALE));
+      w.u(Math.round(group.directHit * COEFFICIENT_SCALE));
+      w.u(group.gcdChoices.length);
+      for (const tier of group.gcdChoices) w.byte(gcdCode(tier));
+    }
+  }
 }
 function readGcd(r: Reader): number {
   const x = r.byte();
   check(x < 250, "GCD 编码无效");
   return (250 - x) / 100;
 }
-export function modeRead(r: Reader, minLevel: number): ModeBlock {
+export function modeRead(r: Reader, minLevel: number, legacy?: true): ModeBlock {
   const code = r.byte();
-  check(code < 128, "条件保留位");
+  check(!legacy || code < 128, "条件保留位");
   const gcd = Math.floor(code / 2) % 4,
     sync = Math.floor(code / 8) % 4,
     ten = Math.floor(code / 32) % 4;
@@ -180,6 +206,26 @@ export function modeRead(r: Reader, minLevel: number): ModeBlock {
     const ticks = r.u();
     check(ticks <= 1000);
     value.toughnessMinPercent = ticks / 10;
+  }
+  if (bit(code, 7)) {
+    let remainingTiers = 250;
+    value.damageCoefficientGroups = Array.from(
+      { length: r.count(250) },
+      () => {
+        const critical = r.u() / COEFFICIENT_SCALE;
+        const directHit = r.u() / COEFFICIENT_SCALE;
+        const count = r.count(remainingTiers);
+        check(count > 0 && count <= r.remaining, "职业系数 GCD 档位数无效");
+        remainingTiers -= count;
+        return {
+          critical,
+          directHit,
+          gcdChoices: Array.from({ length: count }, () => readGcd(r)),
+        };
+      },
+    );
+    const error = damageCoefficientGroupsError(value.damageCoefficientGroups);
+    check(!error, error);
   }
   return value;
 }
@@ -460,7 +506,7 @@ function fieldRead(
   index: number,
   value: WireConfig,
   previous: WireConfig | undefined,
-  ctx: ConfigContext,
+  ctx: ConfigReadContext,
 ): void {
   switch (index) {
     case 0:
@@ -477,7 +523,7 @@ function fieldRead(
       uint(value.maxItemLevel);
       break;
     case 4:
-      value.modeBlock = modeRead(r, value.minItemLevel);
+      value.modeBlock = modeRead(r, value.minItemLevel, ctx.legacy);
       break;
     case 5: {
       const code = r.u();
@@ -582,7 +628,7 @@ function configWrite(
 function configRead(
   r: Reader,
   previous: WireConfig | undefined,
-  ctx: ConfigContext,
+  ctx: ConfigReadContext,
 ): WireConfig {
   // Required fields are filled in order before the object is exposed.
   const value = structuredClone(previous ?? {}) as WireConfig;
@@ -629,7 +675,7 @@ export function configsWrite(
     w.merge(candidates[0]);
   });
 }
-export function configsRead(r: Reader, ctx: ConfigContext): ShareConfig[] {
+export function configsRead(r: Reader, ctx: ConfigReadContext): ShareConfig[] {
   const count = r.count(Object.keys(gameData.jobs).length);
   check(count > 0);
   const rows: WireConfig[] = [];

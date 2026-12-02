@@ -130,6 +130,7 @@ const expectedDependency: Record<SearchStrategyId, boolean> = {
   conditionalResourceSupports: true,
   resourceBudgetCandidateBounds: false,
   sharedStateSearch: true,
+  jointGcdPartitions: false,
   utilityEquivalence: false,
   materiaFamilyProjection: false,
   equalityQuotient: false,

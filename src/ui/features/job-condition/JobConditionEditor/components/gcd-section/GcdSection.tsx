@@ -4,6 +4,8 @@ import { useJobConditionScope } from '../../../scope';
 import type { GcdAnalysisState, GcdDraft, ValidationIssue } from '../../../types';
 import { LabeledSelect } from '@/ui/components/form-controls/labeled-select/LabeledSelect';
 import { deriveJobObjective } from '../../../compiler';
+import { JobCoefficientPicker } from './components/job-coefficient-picker/JobCoefficientPicker';
+import { coefficientCalculationLevel, combatGcdNote } from '../../../job-coefficients';
 import styles from './GcdSection.module.scss';
 import { useEffect } from 'react';
 
@@ -44,6 +46,7 @@ export function GcdSection() {
   const { jobId, draft, updateDraft, runtime, validation, readOnly } = useJobConditionScope();
   const speedLabel = speedAttributeLabel(jobId);
   const gcd = draft.gcd;
+  const gcdNote = combatGcdNote(jobId, coefficientCalculationLevel(jobId, draft.range.sync));
   // 重建的条件按数量识别；编辑后显式保留模式，允许多选只剩一个档位。
   const multiple = gcd.mode === 'tiers' && (gcd.multiple ?? (gcd.tiers.length > 1));
   const mode = gcd.mode === 'tiers'
@@ -106,6 +109,7 @@ export function GcdSection() {
             <LabeledSelect
               key={mode}
               controlSize="wide"
+              triggerClassName={styles.tierTrigger}
               multiple={multiple}
               label="可行 GCD 档位"
               layout="inline"
@@ -191,6 +195,7 @@ export function GcdSection() {
             />
           </div>
         )}
+        <JobCoefficientPicker />
         <div className={styles.objectiveInfo}>
           <span className={styles.objective} aria-live="polite">
             目标模式：
@@ -205,6 +210,7 @@ export function GcdSection() {
                     : '识别中…'}
           </span>
           <Issue objective={objective} gcdAnalysisState={runtime.gcdAnalysis} issues={issues}/>
+          {gcdNote && <p className={styles.gcdNote}>{gcdNote}</p>}
         </div>
       </div>
     </section>

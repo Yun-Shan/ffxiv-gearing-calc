@@ -11,6 +11,8 @@ import { jointConfigForDomain, type UiJointOptimizationConfig as JointOptimizati
 import type { JointJobSelectionState } from "@/ui/components/job-selection/JobSelection";
 import { useFeedback } from "@/ui/components/feedback/FeedbackProvider";
 import { gcdAnalysisInputFromConfig, gcdAnalysisKey } from "@/ui/features/job-condition";
+import { recognizeJobCoefficientPresets } from "@/ui/features/job-condition/draft";
+import { syncTargetKey } from "@/ui/services/sync-selection";
 import type { GcdAnalysisState } from "@/ui/features/job-condition";
 import { applyJointEquipmentAction, updateJointSharedSlots } from "@/ui/features/equipment";
 import type { EquipmentAction, JointEquipmentDraft } from "@/ui/features/equipment";
@@ -36,6 +38,7 @@ type JointRunSnapshot = {
 };
 interface ActiveJointRun {
   identity: number;
+  draft: JointWorkbenchDraft;
   controller: AbortController;
   config: JointOptimizationConfig;
   snapshot: JointRunSnapshot;
@@ -250,7 +253,7 @@ export function useJointWorkbenchController(routing?: WorkbenchRouting<JointWork
   function restoreFreshConditions(run: ActiveJointRun) {
     ++intent.current;
     cancelConfirmation();
-    const draft = jointWorkbenchDraftFromConfig(run.config);
+    const draft = run.draft;
     const runtime = createJointWorkbenchRuntime(draft.jobs);
     setSelectedJobs([...draft.jobs]);
     setEditorTarget("shared");
@@ -335,6 +338,7 @@ export function useJointWorkbenchController(routing?: WorkbenchRouting<JointWork
     };
     const run: ActiveJointRun = {
       identity: ++runSequence.current,
+      draft: current.draft,
       controller,
       config,
       snapshot,
@@ -541,10 +545,22 @@ export function useJointWorkbenchController(routing?: WorkbenchRouting<JointWork
     },
     updateCondition,
     updateSharedRange(range: SearchRangeDraft) {
-      updateSharedDraft((draft) => ({
-        ...draft,
-        shared: { ...draft.shared, range },
-      }));
+      updateSharedDraft((draft) => {
+        let conditions = draft.conditions;
+        if (syncTargetKey(draft.shared.range.sync) !== syncTargetKey(range.sync) ||
+            draft.shared.range.syncDuty !== range.syncDuty) {
+          for (const jobId of draft.jobs) {
+            const condition = conditions[jobId];
+            const groups = recognizeJobCoefficientPresets(
+              jobId, range.sync, condition.jobCoefficientGroups, range.syncDuty,
+            );
+            if (groups !== condition.jobCoefficientGroups) {
+              conditions = { ...conditions, [jobId]: { ...condition, jobCoefficientGroups: groups } };
+            }
+          }
+        }
+        return { ...draft, conditions, shared: { ...draft.shared, range } };
+      });
     },
     updateSharedFoodStrategy(foodStrategy: "shared" | "independent") {
       updateSharedDraft((draft) => ({

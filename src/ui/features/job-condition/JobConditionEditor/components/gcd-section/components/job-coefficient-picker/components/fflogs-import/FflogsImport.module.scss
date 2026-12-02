@@ -1,0 +1,102 @@
+@use "@/styles/tokens" as tokens;
+@use "@/ui/components/form-controls/control";
+
+.root {
+  min-height: 0;
+}
+
+.toggle,
+.button,
+.apply {
+  @include control.control;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &[data-panel-open] svg {
+    rotate: 180deg;
+  }
+}
+
+.apply:not(:disabled) {
+  background: #087e80;
+  border-color: #087e80;
+  color: white;
+}
+
+.root[data-open] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panel {
+  min-height: 0;
+  max-height: min(25rem, 45dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e0e7e4;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 0.813rem;
+}
+
+.fields,
+.result {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.row,
+.reference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reference .note {
+  flex-basis: 100%;
+}
+
+.error,
+.note {
+  margin: 0;
+}
+
+.error {
+  color: var(--danger, #a63131);
+}
+
+.note,
+.details,
+.callback {
+  color: tokens.$color-text-secondary;
+}
+
+.callback {
+  overflow-wrap: anywhere;
+}
+
+.result {
+  border-top: 1px solid #e0e7e4;
+  padding-top: 8px;
+}
+
+.details {
+  summary {
+    cursor: pointer;
+  }
+
+  ul {
+    margin: 4px 0;
+    padding-inline-start: 1.25rem;
+  }
+}

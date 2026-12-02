@@ -3,6 +3,7 @@ import { foods, gameData, gears } from "./data";
 import {
   findFeasibleGcdsLocally,
   gearOptionsFor,
+  runJointOptimizationLocally,
   runOptimizationLocally,
   slotsForJob,
 } from "./optimizer";
@@ -10,7 +11,7 @@ import type { JobId, OptimizationConfig } from "./types";
 import {
   calculationJobLevelFor,
 } from "./gear-options";
-import { jobSchemas } from "./jobs";
+import { jobLevelModifiers, jobSchemas } from "./jobs";
 import {
   addStats,
   applyFood,
@@ -214,6 +215,38 @@ describe("optimizer runtime boundaries", () => {
         expect(selected.finalStats).toMatchObject({ STR: 212, DHT: 162, VIT: 214, DET: 162 });
       }
       expect(findFeasibleGcdsLocally(config)).toContain(result!.effects.gcd);
+    }
+  }, 30_000);
+
+  it("uses the same Lv70 combat tiers in GCD queries and exact single and shared searches", async () => {
+    const { sub, div } = jobLevelModifiers[70]!;
+    const jobs = [];
+    for (const [jobId, haste] of [["MNK", 85], ["SAM", 90]] as const) {
+      const config = forceOnePerSlot({
+        ...configFor(jobId, 70), objective: "dps", sync: { kind: "itemLevel", value: 345 },
+      });
+      const [gcd] = findFeasibleGcdsLocally(config);
+      expect(gcd).toBeDefined();
+      const damageCoefficientGroups = [{ gcdChoices: [gcd!], critical: 1.25, directHit: 0.75 }];
+      const restricted = { ...config, gcdChoices: [gcd!], damageCoefficientGroups };
+      const result = await runOptimizationLocally(restricted);
+      expect(result?.calculationLevel).toBe(70);
+      const speedTier = Math.floor(130 * (result!.stats.SKS! - sub) / div);
+      const expectedGcd = Math.floor(Math.floor((1000 - speedTier) * 2.5) * haste / 1000) / 100;
+      expect(gcd).toBe(expectedGcd);
+      expect(result!.effects.gcd).toBe(expectedGcd);
+      expect(result!.score).toBe(result!.effects.damage / expectedGcd);
+      jobs.push({ config: restricted, result: result! });
+    }
+
+    const result = await runJointOptimizationLocally({
+      jobs: jobs.map(({ config }) => config), commonSlots: ["body"],
+      objective: "dps", foodStrategy: "shared", maxSearchMs: 20_000,
+    });
+    expect(result?.proof.complete).toBe(true);
+    expect(result?.value.approximate).toBe(2);
+    for (const { config, result: independent } of jobs) {
+      expect(result?.jobResults[config.jobId]?.effects).toEqual(independent.effects);
     }
   }, 30_000);
 

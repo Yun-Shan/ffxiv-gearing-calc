@@ -23,6 +23,17 @@ const entries = [
 
 beforeEach(() => worker.optimizeInWorker.mockReset().mockResolvedValue(undefined));
 
+test("GCD analysis uses the coefficient bindings present at invocation", async () => {
+  const group = { gcdChoices: [2.48], critical: 1.25, directHit: 1 };
+  const pending = findFeasibleGcds({ ...config, damageCoefficientGroups: [group] });
+  group.gcdChoices.length = 0;
+  await pending;
+  expect(worker.optimizeInWorker.mock.calls[0]![0]).toMatchObject({
+    kind: "gcds",
+    config: { damageCoefficientGroups: [{ gcdChoices: [2.48], critical: 1.25, directHit: 1 }] },
+  });
+});
+
 for (const entry of entries) {
   test.each(["mutate map", "replace settings"] as const)(`${entry.kind} snapshots execution settings before dynamic import: %s`, async (mutation) => {
     const strategies = {

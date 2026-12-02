@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { optimizeInWorker, type SearchRequest } from "./worker-client";
+import { optimizeJoint } from "./optimizer.ts";
 import type { JointOptimizationConfig, OptimizationConfig } from "./types";
 import { createBrowserBaselineWorker } from "./search/parallel-baseline-browser-adapter.ts";
 import type { ComputeWorkerRequest } from "./compute-worker-protocol.ts";
@@ -51,6 +52,37 @@ afterEach(() => {
 });
 
 describe("frontend worker search timing", () => {
+  it("preserves the selected damage coefficients while waiting for readiness", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", ControlledWorker);
+    const group = { gcdChoices: [2.49], critical: 1.25, directHit: 0.95 };
+    const config = { ...singleConfig, damageCoefficientGroups: [group] };
+    const search = optimizeInWorker({ kind: "single", config });
+    group.critical = 2;
+    group.gcdChoices.pop();
+
+    await vi.advanceTimersByTimeAsync(0);
+    const worker = ControlledWorker.instances[0]!;
+    expect(worker.request?.config).toHaveProperty("damageCoefficientGroups", [{ gcdChoices: [2.49], critical: 1.25, directHit: 0.95 }]);
+    worker.respond();
+    await search;
+  });
+
+  it("snapshots job coefficients before importing the worker client", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", ControlledWorker);
+    const group = { gcdChoices: [2.49], critical: 1.25, directHit: 0.95 };
+    const jobs = [{ ...singleConfig, damageCoefficientGroups: [group] }];
+    const search = optimizeJoint({ jobs, foodStrategy: "independent", commonSlots: [], objective: "damage" });
+    group.directHit = 2;
+
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(0);
+    const worker = ControlledWorker.instances[0]!;
+    expect(worker.request?.config).toHaveProperty(["jobs", "0", "damageCoefficientGroups"], [{ gcdChoices: [2.49], critical: 1.25, directHit: 0.95 }]);
+    worker.respond();
+    await search;
+  });
   it("freezes execution strategies before worker readiness without adding search-condition fields", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("Worker", ControlledWorker);
@@ -60,6 +92,22 @@ describe("frontend worker search timing", () => {
     await vi.advanceTimersByTimeAsync(0);
     const worker = ControlledWorker.instances[0]!;
     expect(worker.request?.strategies).toMatchObject({ sharedStateSearch: "off", equalityQuotient: "on", foodProductBound: "auto" });
+    expect(worker.request?.config).not.toHaveProperty("strategies");
+    worker.respond();
+    await search;
+  });
+
+  it.each(["auto", "on", "off"] as const)("forwards joint GCD partition mode %s as execution policy", async (mode) => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", ControlledWorker);
+    const config: JointOptimizationConfig = {
+      objective: "damage", jobs: [singleConfig, { ...singleConfig, jobId: "MNK" }],
+      commonSlots: [], foodStrategy: "independent",
+    };
+    const search = optimizeInWorker({ kind: "joint", config }, { strategies: { jointGcdPartitions: mode } });
+    await vi.advanceTimersByTimeAsync(0);
+    const worker = ControlledWorker.instances[0]!;
+    expect(worker.request?.strategies?.jointGcdPartitions).toBe(mode);
     expect(worker.request?.config).not.toHaveProperty("strategies");
     worker.respond();
     await search;

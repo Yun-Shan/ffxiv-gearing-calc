@@ -229,6 +229,46 @@ describe("gear comparison model", () => {
     expect(metrics[1]?.deltas?.tenacityMitigationPp).toBeCloseTo(0.2);
   });
 
+  it("compares damage deltas between results with equal active coefficients", () => {
+    const baseline = entry({ damage: 100 });
+    const corrected = entry({ damage: 120, gcd: 2.48 });
+    corrected.snapshot.damageCoefficientGroups = [{ gcdChoices: [2.48], critical: 1.2345, directHit: 1 }];
+    const neutral = entry({ damage: 110 });
+    neutral.snapshot.damageCoefficientGroups = [
+      { gcdChoices: [2.5], critical: 1, directHit: 1 },
+      { gcdChoices: [2.49], critical: 1.1234, directHit: 0 },
+    ];
+    const [, correctedMetrics, neutralMetrics] = buildComparisonMetricEntries([baseline, corrected, neutral]);
+    expect(correctedMetrics?.damagePerPotency).toBe(120);
+    expect(correctedMetrics?.deltas?.damagePerPotency).toBeUndefined();
+    expect(correctedMetrics?.deltas?.damagePerSecond).toBeUndefined();
+    expect(correctedMetrics?.deltas?.gcd).toBeCloseTo(-0.02);
+    expect(neutralMetrics?.deltas?.damagePerPotency).toEqual({ absolute: 10, percent: 10 });
+  });
+
+  it("compares canonical GCD mappings across different result GCDs", () => {
+    const baseline = entry({ damage: 100, gcd: 2.5 });
+    baseline.snapshot.damageCoefficientGroups = [
+      { gcdChoices: [2.5, 2.48], critical: 1.1234, directHit: 1 },
+      { gcdChoices: [2.49], critical: 0.9876, directHit: 1 },
+    ];
+    const sameModel = entry({ damage: 120, gcd: 2.49 });
+    sameModel.snapshot.damageCoefficientGroups = [
+      { gcdChoices: [2.48], critical: 1.1234, directHit: 1 },
+      { gcdChoices: [2.47], critical: 1, directHit: 1 },
+      { gcdChoices: [2.49], critical: 0.9876, directHit: 1 },
+      { gcdChoices: [2.5], critical: 1.1234, directHit: 1 },
+    ];
+    const differentMapping = entry({ damage: 130, gcd: 2.49 });
+    differentMapping.snapshot.damageCoefficientGroups = [
+      ...sameModel.snapshot.damageCoefficientGroups,
+      { gcdChoices: [2.46], critical: 1, directHit: 1.001 },
+    ];
+    const [, same, different] = buildComparisonMetricEntries([baseline, sameModel, differentMapping]);
+    expect(same?.deltas?.damagePerPotency).toEqual({ absolute: 20, percent: 20 });
+    expect(different?.deltas?.damagePerPotency).toBeUndefined();
+  });
+
   it("groups identical gear and food, while preserving distinct meld/stat variants", () => {
     const sharedGear = testGear(1, "weapon", 100);
     const entries = [

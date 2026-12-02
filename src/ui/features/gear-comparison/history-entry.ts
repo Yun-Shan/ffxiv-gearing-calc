@@ -80,6 +80,7 @@ export function historyComparisonEntry(
     jobId,
     calculationLevel: result.calculationLevel!,
     ...(config.sync === undefined ? {} : { sync: config.sync }),
+    ...(config.damageCoefficientGroups === undefined ? {} : { damageCoefficientGroups: config.damageCoefficientGroups }),
     gear: result.gear,
     food: result.food,
     stats: result.stats,

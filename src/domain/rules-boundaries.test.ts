@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gears } from "./data";
-import { jobSchemas } from "./jobs";
+import { combatGcdModifier } from "./gcd.ts";
+import { jobLevelModifiers, jobSchemas } from "./jobs";
 import {
   addStats,
   applyFood,
@@ -49,16 +50,29 @@ describe("rules runtime boundaries", () => {
     );
   });
 
-  it("uses the low-level GCD formula without the level-80 job modifier", () => {
-    const job = jobSchemas.SAM;
-    const withoutGcdModifier = { ...job, gcdModifier: 100 };
-    const stats = { STR: 2500, SKS: 600 };
+  it.each([50, 60, 70, 80, 90, 100])("uses synced sustained haste at level %i", (level) => {
+    expect(calculateGcdTier({}, jobSchemas.MNK, level)).toBe(level < 76 ? 2.12 : 2);
+    expect(calculateGcdTier({}, jobSchemas.NIN, level)).toBe(2.12);
+    expect(calculateGcdTier({}, jobSchemas.SAM, level)).toBe(level < 78 ? 2.25 : 2.17);
+    expect(calculateGcdTier({}, jobSchemas.VPR, level)).toBe(2.12);
+    expect(calculateGcdTier({}, jobSchemas.WHM, level)).toBe(2.5);
+  });
 
-    expect(
-      calculateEffects({ clanIndex: 0, stats, job, level: 70, weaponDamage: 100 }).gcd,
-    ).toBe(
-      calculateEffects({ clanIndex: 0, stats, job: withoutGcdModifier, level: 70, weaponDamage: 100 }).gcd,
-    );
+  it("uses haste effects only from the level where they are learned", () => {
+    expect([19, 20, 39, 40, 75, 76].map((level) => combatGcdModifier("MNK", level)))
+      .toEqual([95, 90, 90, 85, 85, 80]);
+    expect([44, 45].map((level) => combatGcdModifier("NIN", level))).toEqual([100, 85]);
+    expect([17, 18, 77, 78].map((level) => combatGcdModifier("SAM", level))).toEqual([100, 90, 90, 87]);
+    expect([19, 20].map((level) => combatGcdModifier("VPR", level))).toEqual([100, 85]);
+  });
+
+  it("retains base milliseconds when haste shifts a centisecond boundary", () => {
+    const { sub, div } = jobLevelModifiers[70]!;
+    // The first speed breakpoint changes the base recast to 2497ms.
+    const SKS = sub + Math.ceil(div / 130);
+    expect(calculateGcdTier({ SKS }, jobSchemas.WAR, 70)).toBe(2.49);
+    expect(calculateGcdTier({ SKS }, jobSchemas.MNK, 70)).toBe(2.12);
+    expect(calculateGcdTier({ SKS }, jobSchemas.NIN, 70)).toBe(2.12);
   });
 
   it("fails closed when required level, attack, or HP modifiers are unavailable", () => {

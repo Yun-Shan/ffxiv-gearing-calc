@@ -1,19 +1,23 @@
 import type { ExactMipResult } from "../loadout-finder-exact-mip.ts";
 import type { EquipInfo, FoodInfo, SharedSlotProjection } from "../types.ts";
+import { gameData } from "../../data.ts";
 import type { CommonChoice, FoodChoice, JobContext, JointLoadoutV3Options, Rational } from "./types.ts";
 import { buildRawAttributes, applyFood } from "./attributes.ts";
 import { equipmentIdentity } from "../equipment-identity.ts";
 import { commonSlotIndex } from "./shared-equipment.ts";
 import { makeJobOptions } from "./job-options.ts";
 import { addRational, compareRational, integerDamageProduct, rational } from "./score.ts";
+import { hasCanonicalEvaluatorCandidateUpperBound } from "../exact-mip-candidate-upper-bound.ts";
+import { validateFoodParameter } from "../exact-mip/attributes.ts";
 import { prepareExactMipModel } from "../exact-mip/model-preparation.ts";
+import { projectSingleGcdDomain } from "../exact-mip/single-gcd-domain.ts";
 import { factorObjectiveLogScore } from "../exact-mip/factor-model.ts";
 import { factorResourceWeightVectors } from "../exact-mip/resource-support.ts";
 import { prepareFactorResourceBudgetUpperBound, preparePartitionedFactorResourceBudgetUpperBound,
   type PreparedFactorResourceBudgetUpperBound, type ResourceBudgetFactorGroup } from "../factor-resource-budget-upper-bound.ts";
 import { FIXED_SCALE, LOG_SCALE, floorDiv, logRatioFixedBounds } from "../core/exact-arithmetic.ts";
-import type { FactorGroup } from "../exact-mip/types.ts";
-import { integerDamageUtilityCertificate } from "../equipped-effects.ts";
+import type { ExactMipOptions, FactorGroup } from "../exact-mip/types.ts";
+import { createSearchIntegerDamageFactorEvaluator, equippedSpeedRangeForGcd, integerDamageUtilityCertificate } from "../equipped-effects.ts";
 import { strategyEnabled } from "../strategies.ts";
 
 export type SharedResourcePriceDiagnostic = {
@@ -109,6 +113,74 @@ type Price = {
 };
 class OptionalBudget extends Error {}
 class UnsupportedState extends Error {}
+
+function projectPrivateGcdSlots(context: JobContext, options: ExactMipOptions, checkpoint: (force?: boolean) => void) {
+  if (!hasCanonicalEvaluatorCandidateUpperBound(options) || options.equipmentAttributeExtractor !== undefined ||
+      options.foods.length === 0) return;
+  const choices = options.constraints?.gcdChoices;
+  const gcd = choices === undefined ? options.constraints?.gcd : choices.length === 1 ? choices[0] : undefined;
+  if (gcd === undefined || !Number.isFinite(gcd) || gcd <= 0 || Math.round(gcd * 100) / 100 !== gcd) return;
+  const { job, jobLevel, clanIndex, speedAttributeId } = options;
+  const schema = gameData.jobSchemas[job];
+  const speedIndex = schema === undefined ? undefined : options.statIndexes.get(schema.stats.includes("SKS") ? "SKS" : "SPS");
+  if (speedAttributeId === undefined || speedIndex === undefined || options.attributeIds[speedIndex] !== speedAttributeId ||
+      context.attributeIndexes.get(speedAttributeId) !== speedIndex) return;
+  const certificate = integerDamageUtilityCertificate(context.factorEvaluator);
+  if (certificate === undefined || certificate.key !==
+      integerDamageUtilityCertificate(createSearchIntegerDamageFactorEvaluator(options))?.key) return;
+  const range = equippedSpeedRangeForGcd(job, jobLevel, gcd, clanIndex);
+  if (range === undefined) return;
+  // Use the verified evaluator's GCD range and all original slot and food
+  // choices. The caller consumes only the private candidates in this relaxation.
+  const relaxed = { ...options, constraints: { gcdChoices: [gcd] }, gcdToSpeedRange: () => range };
+  checkpoint(true);
+  let maximumRawSpeed = 0;
+  const fixedEquipmentAttributes: number[][][] = [];
+  for (const slot of options.slots) {
+    if (slot.length === 0) return;
+    let maximumSlotSpeed = 0;
+    const values: number[][] = [];
+    for (const equipment of slot) {
+      checkpoint();
+      let raw: number[];
+      try {
+        raw = buildRawAttributes(context, [equipment]);
+      } catch (error) {
+        if (error instanceof RangeError) return undefined;
+        throw error;
+      }
+      const speed = raw[speedIndex]!;
+      if (!Number.isSafeInteger(speed) || speed < 0) return;
+      maximumSlotSpeed = Math.max(maximumSlotSpeed, speed);
+      values.push(raw);
+    }
+    maximumRawSpeed += maximumSlotSpeed;
+    if (!Number.isSafeInteger(maximumRawSpeed)) return;
+    fixedEquipmentAttributes.push(values);
+  }
+  for (const food of options.foods) {
+    checkpoint();
+    const rows = food.baseParams.filter(({ baseParamId }) => baseParamId === speedAttributeId);
+    if (rows.length > 1) return;
+    const parameter = rows[0];
+    if (parameter === undefined) continue;
+    try {
+      validateFoodParameter(parameter);
+    } catch (error) {
+      if (error instanceof RangeError) return undefined;
+      throw error;
+    }
+    const offsetSpeed = maximumRawSpeed + (parameter.baseValue ?? 0);
+    if (!Number.isSafeInteger(offsetSpeed) || !Number.isSafeInteger(maximumRawSpeed + parameter.maxValue) ||
+        !Number.isSafeInteger(Math.trunc(offsetSpeed * (parameter.multiplier - 1) + 1e-7))) return;
+  }
+  const projected = projectSingleGcdDomain(relaxed, {
+    idToIndex: context.attributeIndexes, gcdChoiceRanges: [range],
+    fixedEquipmentAttributes, equipmentAttributes: fixedEquipmentAttributes,
+  }, checkpoint)?.options?.slots;
+  checkpoint(true);
+  if (projected?.every((slot) => slot.length > 0)) return projected;
+}
 
 /**
  * T14/T15. Enumerate sufficient shared attribute states, then maximize each
@@ -309,14 +381,19 @@ export async function findBestSharedStateLoadout(input: {
       const slots = [...privateIndexes[job]!];
       const ringSlots = slots.filter((slot) => context.solverSlots[slot]![0]?.ringSlotIndex !== undefined);
       if (ringSlots.length !== 0 && ringSlots.length !== 2) return complete("unsupported", "private/shared ring boundary");
+      const privateFootprint = slots.reduce((product, slot) => product * context.solverSlots[slot]!.length, 1);
+      const projected = privateFootprint > 1 && strategyEnabled(options.strategies, "speedFoodProjection", privateFootprint > maxPrivateStates)
+        ? projectPrivateGcdSlots(context, normalized[job]!, checkpoint)
+        : undefined;
+      const equipmentSlots = projected ?? context.solverSlots;
       const privateGroups: Assignment[][][] = [];
       for (const slot of slots) {
         if (ringSlots.length === 2 && slot === ringSlots[1]) continue;
         const choices: Assignment[][] = [];
-        for (const first of context.solverSlots[slot]!) {
+        for (const first of equipmentSlots[slot]!) {
           if (!validCompletePair(first)) continue;
           if (ringSlots.length === 2 && slot === ringSlots[0]) {
-            for (const second of context.solverSlots[ringSlots[1]!]!) {
+            for (const second of equipmentSlots[ringSlots[1]!]!) {
               checkpoint(); stats.transitions++;
               if (ringLegal(first, second)) choices.push([{ slot, equipment: first }, { slot: ringSlots[1]!, equipment: second }]);
             }
@@ -651,7 +728,10 @@ export async function findBestSharedStateLoadout(input: {
     const prices: Price[][] = [];
     for (let job = 0; job < contexts.length; job++) {
       checkpoint(true);
-      if (!strategyEnabled(options.strategies, "resourceSupports")) {
+      // The existing support functions sum one-dimensional hit and speed
+      // factors. A GCD-dependent hit factor can only be evaluated at a final state.
+      if ((normalized[job]!.damageCoefficientGroups?.length ?? 0) > 0 ||
+          !strategyEnabled(options.strategies, "resourceSupports")) {
         prices.push([]);
         continue;
       }

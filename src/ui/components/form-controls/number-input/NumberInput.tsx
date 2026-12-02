@@ -19,6 +19,7 @@ export function NumberInput({
   invalid,
   suffix,
   minDigits,
+  maximumFractionDigits,
   hideLabel,
   debounceMs = 0,
 }: {
@@ -34,6 +35,7 @@ export function NumberInput({
   invalid?: boolean;
   suffix?: string;
   minDigits?: number;
+  maximumFractionDigits?: number;
   hideLabel?: boolean;
   debounceMs?: number;
 }) {
@@ -96,7 +98,7 @@ export function NumberInput({
         max={max}
         step={step}
         allowOutOfRange
-        format={{ useGrouping: false }}
+        format={{ useGrouping: false, maximumFractionDigits }}
       >
         <NumberField.Group
           className={styles.group}

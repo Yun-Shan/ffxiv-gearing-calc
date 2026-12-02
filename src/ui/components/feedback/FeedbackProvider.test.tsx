@@ -93,18 +93,22 @@ describe("abortable feedback confirmation", () => {
     expect(singleGroup.textContent).toContain("部分策略也用于联合搜索中的独立基线和受限子搜索");
     expect(singleGroup.textContent).toContain("单职业搜索和联合搜索的独立基线可按装备与食物的属性上界排除候选");
     expect(singleGroup.textContent).toContain("单职业搜索和联合搜索的独立基线可枚举装备组合证明最优解，未完成时转回常规精确求解");
-    const select = async (label: string, value: string) => {
-      const field = [...singleGroup.querySelectorAll<HTMLLabelElement>("label")].find(item => item.textContent === `${label}策略`)!;
+    const jointGroup = settings.querySelector('[aria-label="联合搜索专用"]')!;
+    const select = async (group: Element, label: string, value: string) => {
+      const field = [...group.querySelectorAll<HTMLLabelElement>("label")].find(item => item.textContent === `${label}策略`)!;
       const trigger = document.getElementById(field.htmlFor)!;
       await act(async () => trigger.click());
       const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
         .find(item => !item.closest("[data-closed]") && item.textContent?.startsWith(value))!;
       await act(async () => option.click());
     };
-    await select("单职业候选上界剪枝", "开启");
-    await select("单职业整数枚举", "关闭");
+    await select(singleGroup, "单职业候选上界剪枝", "开启");
+    await select(singleGroup, "单职业整数枚举", "关闭");
+    await select(jointGroup, "联合 GCD 分区", "开启");
+    expect(getSearchStrategySettings().jointGcdPartitions).toBe("on");
+    await select(jointGroup, "联合 GCD 分区", "关闭");
     expect(getSearchStrategySettings()).toMatchObject({
-      factorReachability: "auto", singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off",
+      factorReachability: "auto", singleJobCandidateProjection: "on", singleJobIntegerEnumeration: "off", jointGcdPartitions: "off",
     });
     const reset = [...settings.querySelectorAll<HTMLButtonElement>("button")]
       .find(button => button.textContent === "全部恢复自动")!;

@@ -18,6 +18,8 @@ try {
     statIndexes,
     workerData.maxContributions,
     workerData.clanIndex,
+    workerData.damageCoefficients,
+    workerData.damageCoefficientGroups,
   );
   const attributeIndex = new Map(
     workerData.attributeIds.map((id, index) => [id, index]),
@@ -33,6 +35,8 @@ try {
     job: workerData.job,
     jobLevel: workerData.jobLevel,
     clanIndex: workerData.clanIndex,
+    damageCoefficients: workerData.damageCoefficients,
+    damageCoefficientGroups: workerData.damageCoefficientGroups,
     objective: workerData.objective,
     attributeIds: workerData.attributeIds,
     statIndexes,

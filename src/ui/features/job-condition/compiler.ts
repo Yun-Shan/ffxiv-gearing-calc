@@ -4,6 +4,7 @@ import type {
   JobConditionCompileContext,
   JobConditionDraft,
 } from "./types";
+import { coefficientGcdsInRange } from "./job-coefficients";
 
 export function deriveJobObjective(
   gcd: GcdDraft,
@@ -18,6 +19,11 @@ export function compileJobCondition(
   draft: JobConditionDraft,
   context: JobConditionCompileContext,
 ): CompiledJobCondition {
+  const selected = coefficientGcdsInRange(draft.gcd, context.feasibleGcds ?? []);
+  const groups = draft.jobCoefficientGroups?.flatMap(({ gcdChoices, critical, directHit }) => {
+    const effectiveGcds = gcdChoices.filter((gcd) => selected.includes(gcd));
+    return effectiveGcds.length ? [{ gcdChoices: effectiveGcds, critical, directHit }] : [];
+  });
   const config: CompiledJobCondition["config"] = {
     jobId: context.jobId,
     minItemLevel: draft.range.minItemLevel,
@@ -26,6 +32,7 @@ export function compileJobCondition(
     syncDuty: draft.range.syncDuty,
     clanIndex: draft.range.clanIndex,
     gcdChoices: draft.gcd.mode === "tiers" ? [...draft.gcd.tiers] : undefined,
+    ...(groups?.length ? { damageCoefficientGroups: groups } : {}),
     speedMin: draft.gcd.mode === "speed" ? draft.gcd.min : undefined,
     speedMax: draft.gcd.mode === "speed" ? draft.gcd.max : undefined,
     minTenacity:

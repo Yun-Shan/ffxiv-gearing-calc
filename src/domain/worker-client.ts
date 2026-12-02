@@ -1,4 +1,5 @@
 import { createComputeWorker } from "./compute-worker-factory.ts";
+import { snapshotDamageCoefficientGroups } from "./damage-coefficients.ts";
 import { normalizeSearchStrategies } from "./search/strategies.ts";
 import type { JointOptimizationConfig, JointOptimizationResult, OptimizationConfig, OptimizationResult, SearchOptions } from "./types";
 import type { SearchRequest, SearchResponse, SearchValue } from "./compute-worker-protocol.ts";
@@ -66,17 +67,24 @@ export async function optimizeInWorker(request: SearchRequest, options: SearchOp
 }
 
 function withoutFrontendSearchLimit(request: SearchRequest): SearchRequest {
+  const localConfig = (config: OptimizationConfig) => ({
+    ...config,
+    maxSearchMs: undefined,
+    ...(config.damageCoefficientGroups === undefined ? {} : {
+      damageCoefficientGroups: snapshotDamageCoefficientGroups(config.damageCoefficientGroups),
+    }),
+  });
   if (request.kind === "joint") {
     return {
       ...request,
       config: {
         ...request.config,
         maxSearchMs: undefined,
-        jobs: request.config.jobs.map((job) => ({ ...job, maxSearchMs: undefined })),
+        jobs: request.config.jobs.map(localConfig),
       },
     };
   }
-  return { ...request, config: { ...request.config, maxSearchMs: undefined } };
+  return { ...request, config: localConfig(request.config) };
 }
 
 function cancellationError(): Error {

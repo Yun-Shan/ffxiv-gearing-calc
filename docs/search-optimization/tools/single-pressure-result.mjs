@@ -147,7 +147,10 @@ function checkPressureResult(config, result) {
   const applicableFood = foodStatsForJob(food, config.jobId);
   const stats = applyFood(unbuffed, applicableFood.stats, applicableFood.statRates);
   const weaponStat = schema.mainStat === "INT" || schema.mainStat === "MND" ? "MDMG" : "PDMG";
-  const effects = calculateEffects({ stats, job: schema, level, weaponDamage: stats[weaponStat] ?? 0, clanIndex: config.clanIndex });
+  const effects = calculateEffects({
+    stats, job: schema, level, weaponDamage: stats[weaponStat] ?? 0, clanIndex: config.clanIndex,
+    damageCoefficientGroups: config.damageCoefficientGroups,
+  });
   assert.deepEqual(stats, result.stats);
   assert.deepEqual(effects, result.effects);
   if (config.gcdChoices !== undefined) assert.ok(config.gcdChoices.includes(effects.gcd), "GCD 不满足指定档位");
@@ -170,9 +173,18 @@ function checkPressureResult(config, result) {
   const factors = createIntegerDamageFactorEvaluator(config.jobId, level, attributeIndex, config.clanIndex)(total);
   assert.ok(factors);
   assert.equal(factors.gcdCentiseconds, Math.round(effects.gcd * 100));
-  const numerator = [factors.weaponDamage, factors.mainStat, factors.determination, factors.tenacity,
+  let numerator = [factors.weaponDamage, factors.mainStat, factors.determination, factors.tenacity,
     factors.critical, factors.directHit].reduce((product, factor) => product * BigInt(factor), 1n);
-  const denominator = config.objective === "dps" ? BigInt(factors.gcdCentiseconds) : 1n;
+  let denominator = config.objective === "dps" ? BigInt(factors.gcdCentiseconds) : 1n;
+  // Independent cross-tier reference in the legacy objective units.
+  const group = config.damageCoefficientGroups?.find(group => group.gcdChoices.includes(effects.gcd));
+  if (group) {
+    const weighted = (factor, base, weight) => 10000n * BigInt(base) +
+      BigInt(Math.round(weight * 10000)) * BigInt(factor - base);
+    numerator = numerator / BigInt(factors.critical) / BigInt(factors.directHit) *
+      weighted(factors.critical, 1_000_000, group.critical) * weighted(factors.directHit, 4000, group.directHit);
+    denominator *= 10000n ** 2n;
+  }
   assert.ok(numerator > 0n && denominator > 0n);
   return {
     exactObjective: { numerator: String(numerator), denominator: String(denominator) },

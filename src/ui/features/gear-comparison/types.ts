@@ -1,4 +1,5 @@
 import type {
+  DamageCoefficientGroup,
   Effects,
   FoodResult,
   JobId,
@@ -12,6 +13,7 @@ export interface GearsetResultSnapshot {
   jobId: JobId;
   calculationLevel: number;
   sync?: SyncTarget;
+  damageCoefficientGroups?: readonly DamageCoefficientGroup[];
   gear: readonly MeldedGear[];
   food?: FoodResult;
   stats: Stats;

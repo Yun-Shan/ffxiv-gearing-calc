@@ -8,3 +8,10 @@ export function baselineWorkerLimit(jobCount: number, candidateCount: number): n
   if (normalizedJobCount >= 5 && candidateCount <= 13_500) return 5;
   return availableWorkers;
 }
+
+/** Count each fixed-domain task separately, including repeated candidates resident in separate workers. */
+export function partitionWorkerLimit(tasks: readonly { slots: readonly (readonly unknown[])[] }[]): number {
+  const candidateCount = tasks.reduce((sum, task) =>
+    sum + task.slots.reduce((count, slot) => count + slot.length, 0), 0);
+  return baselineWorkerLimit(tasks.length, candidateCount);
+}

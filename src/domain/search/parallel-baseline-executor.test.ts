@@ -8,7 +8,7 @@ import type {
 import type { ExactMipOptions } from "./loadout-finder-exact-mip.ts";
 import { findBestLoadoutExactMip } from "./loadout-finder-exact-mip.ts";
 import { solveSerializedBaseline } from "./parallel-baseline-solver.ts";
-import { createDamageGcdVectorEvaluator, equippedEffects } from "./equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, equippedEffects, equippedSpeedRangeForGcd } from "./equipped-effects.ts";
 import { equipmentCandidateIdentity } from "./equipment-identity.ts";
 import { markCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-upper-bound.ts";
 import type { Stat, Stats } from "../types.ts";
@@ -218,6 +218,132 @@ function exactOptionsForWorker(): ExactMipOptions {
     maxSearchMs: 20_000,
   });
 }
+
+test("a real baseline worker preserves a custom zero score with GCD coefficient groups", async () => {
+  const { createNodeBaselineWorker } = await vi.importActual<typeof import("../node/parallel-baseline-node-adapter.ts")>(
+    "../node/parallel-baseline-node-adapter.ts",
+  );
+  adapter.createNodeBaselineWorker.mockImplementation(createNodeBaselineWorker);
+  const base = exactOptionsForWorker();
+  const evaluationFunction = vi.fn((attributes: readonly number[]) => ({
+    ...base.evaluationFunction(attributes)!,
+    damage: 0,
+  }));
+  // Spreading the canonical fixture leaves the overridden callback unmarked.
+  const options: ExactMipOptions = {
+    ...base,
+    speedAttributeId: 5,
+    damageCoefficientGroups: [{ gcdChoices: [2.44], critical: 1.0721, directHit: 0.975 }],
+    evaluationFunction,
+  };
+  const direct = await findBestLoadoutExactMip(options, true);
+  assert.ok(direct);
+  assert.equal(direct.damage, 0);
+  evaluationFunction.mockClear();
+  const executor = await createParallelBaselineExecutor();
+  assert.ok(executor);
+  try {
+    const [worker] = (await executor([options], { ...control, independentBaseline: true }))!;
+    assert.ok(worker);
+    assert.equal(worker.damage, direct.damage);
+    assert.deepEqual(worker.selection, direct.selection);
+    assert.equal(worker.food, direct.food);
+    assert.equal(evaluationFunction.mock.calls.length, 1);
+  } finally {
+    await executor.dispose?.();
+  }
+});
+
+test("a real baseline worker uses the requested mitigation conversion and flat tenacity minimum", async () => {
+  const { createNodeBaselineWorker } = await vi.importActual<typeof import("../node/parallel-baseline-node-adapter.ts")>(
+    "../node/parallel-baseline-node-adapter.ts",
+  );
+  adapter.createNodeBaselineWorker.mockImplementation(createNodeBaselineWorker);
+  const statIndexes = new Map<Stat, number>([
+    ["PDMG", 0], ["STR", 1], ["CRT", 2], ["DET", 3], ["DHT", 4], ["SKS", 5], ["TEN", 6],
+  ]);
+  const weapon = testEquipment(1, { [-1]: 160, 1: 2600 });
+  const strongest = testEquipment(2, { 1: 800, 6: 60 });
+  const moderate = testEquipment(3, { 1: 600, 6: 101 });
+  const highestTenacity = testEquipment(4, { 1: 200, 6: 175 });
+  const makeOptions = (toughMin: number, convertedMinimum: number) => markCanonicalEvaluatorCandidateUpperBound({
+    ...task,
+    job: "PLD" as const,
+    objective: "damage" as const,
+    attributeIds: testAttributeIds,
+    statIndexes,
+    slots: [[weapon], [strongest, moderate, highestTenacity]],
+    toughnessAttributeId: 6,
+    constraints: { toughMin, toughnessMinPercent: 0 },
+    toughnessPercentToMinimum: () => convertedMinimum,
+    evaluationFunction: createDamageGcdVectorEvaluator("PLD", 100, statIndexes, undefined, task.clanIndex),
+  });
+  const examples = [
+    { options: makeOptions(50, 100.25), item: moderate },
+    { options: makeOptions(150, 60), item: highestTenacity },
+  ];
+  const executor = await createParallelBaselineExecutor();
+  assert.ok(executor);
+  try {
+    const results = (await executor(examples.map(({ options }) => options), { ...control, independentBaseline: true }))!;
+    for (const [index, { options, item }] of examples.entries()) {
+      const direct = await findBestLoadoutExactMip(options, true);
+      assert.equal(direct?.selection[1], item);
+      assert.equal(results[index]?.selection[1], item);
+      assert.equal(results[index]?.damage, direct!.damage);
+    }
+  } finally {
+    await executor.dispose?.();
+  }
+});
+
+test("a real baseline worker preserves narrowed, unreachable, and missing hard GCD ranges", async () => {
+  const { createNodeBaselineWorker } = await vi.importActual<typeof import("../node/parallel-baseline-node-adapter.ts")>(
+    "../node/parallel-baseline-node-adapter.ts",
+  );
+  adapter.createNodeBaselineWorker.mockImplementation(createNodeBaselineWorker);
+  const range = equippedSpeedRangeForGcd("RDM", 100, 2.50)!;
+  const faster = equippedSpeedRangeForGcd("RDM", 100, 2.49)!;
+  assert.ok(range.min < range.max);
+  const weapon = testEquipment(1, { [-1]: 160, 1: 2600 });
+  const chosen = testEquipment(2, { 1: 300, 5: range.min });
+  const outsideCustomRange = testEquipment(3, { 1: 600, 5: range.max });
+  const inUnreachableTier = testEquipment(4, { 1: 800, 5: faster.min });
+  const pairs = [[1, 1], [1.08, 1.125]] as const;
+  const options = pairs.map(([critical, directHit]) => {
+    const damageCoefficientGroups = [{ gcdChoices: [2.50], critical, directHit }];
+    return markCanonicalEvaluatorCandidateUpperBound({
+      ...task,
+      objective: "damage" as const,
+      attributeIds: testAttributeIds,
+      statIndexes: testStatIndexes,
+      slots: [[weapon], [chosen, outsideCustomRange, inUnreachableTier]],
+      speedAttributeId: 5,
+      constraints: { gcdChoices: [2.50, 2.49] },
+      gcdToSpeedRange: (gcd: number) => gcd === 2.50 ? { min: range.min, max: range.min } : undefined,
+      damageCoefficientGroups,
+      evaluationFunction: createDamageGcdVectorEvaluator(
+        "RDM", 100, testStatIndexes, undefined, task.clanIndex, undefined, damageCoefficientGroups,
+      ),
+    });
+  });
+  const executor = await createParallelBaselineExecutor();
+  assert.ok(executor);
+  try {
+    const results = (await executor(options, { ...control, independentBaseline: true }))!;
+    for (const [index, request] of options.entries()) {
+      const direct = await findBestLoadoutExactMip(request, true);
+      assert.equal(direct?.selection[1], chosen);
+      assert.equal(results[index]?.selection[1], chosen);
+      assert.equal(results[index]?.damage, direct!.damage);
+    }
+    const missing = { ...options[0]!, gcdToSpeedRange: undefined };
+    await assert.rejects(findBestLoadoutExactMip(missing, true), /需要配置 gcdToSpeedRange/);
+    await assert.rejects(executor([missing], { ...control, independentBaseline: true }), /需要配置 gcdToSpeedRange/);
+  } finally {
+    await executor.dispose?.();
+  }
+});
 
 test.each([true, undefined] as const)("a real baseline worker preserves resistance allocations with independent scope %s", async (independentBaseline) => {
   const { createNodeBaselineWorker } = await vi.importActual<typeof import("../node/parallel-baseline-node-adapter.ts")>(

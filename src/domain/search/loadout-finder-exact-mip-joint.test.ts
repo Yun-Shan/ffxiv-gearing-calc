@@ -6,12 +6,14 @@ import { gameData } from "../data.ts";
 import {
   createDamageGcdVectorEvaluator,
   createIntegerDamageFactorEvaluator,
+  equippedSpeedRangeForGcd,
   type IntegerDamageFactors,
 } from "./equipped-effects.ts";
 import {
   findBestJointFactorMip,
   findBestLoadoutExactMip,
 } from "./loadout-finder-exact-mip.ts";
+import { findImprovingJointFactorMip } from "./exact-mip/joint-search.ts";
 import { candidateUpperBoundCannotImproveJointIncumbent } from "./joint-candidate-upper-bound.ts";
 import { buildRingPairEquipInfos } from "./ring-pairs.ts";
 import type {
@@ -557,6 +559,68 @@ const tradeoffRings = [
   equipment(7102, { 7: 500, 1: 500 }),
   equipment(7103, { 7: 0, 1: 1000 }),
 ];
+
+test.each([
+  { coefficientPartition: false, optimalStart: false },
+  { coefficientPartition: true, optimalStart: false },
+  { coefficientPartition: true, optimalStart: true },
+])("joint pricing in partition=$coefficientPartition, optimal start=$optimalStart", async (testCase) => {
+  const { coefficientPartition, optimalStart } = testCase;
+  const rings = [
+    equipment(7101, { 7: 988, 1: 1000 }),
+    equipment(7102, { 7: 1000, 1: 984 }),
+    equipment(7103, { 7: 982, 1: 982 }),
+    equipment(7104, { 7: 700, 1: 700 }),
+  ];
+  const a = equipment(7201, { 2: 500, 3: 500 }, { stat: "MDMG", damage: 150 });
+  const b = equipment(7202, { 2: 500, 3: 500 }, { stat: "PDMG", damage: 150 });
+  const jobs = [
+    makeJob("RDM", [a], rings, [], { gcdChoices: [2.50] }),
+    makeJob("SAM", [b], rings, [], { gcdChoices: [2.17] }),
+  ];
+  for (const job of jobs) job.options.gcdToSpeedRange = (gcd) => equippedSpeedRangeForGcd(job.job, jobLevel, gcd);
+  const expected = jointOracle(jobs, false, "dps")!;
+  const candidates = optimalStart ? expected.results : jobs.map((job) =>
+    enumerateJob(job).find(({ selection }) => selection[1]!.itemId === rings[2]!.itemId)!);
+  const incumbent = candidates.reduce((sum, candidate, index) =>
+    add(sum, normalizedScore(candidate.factors, soloBaseline(jobs[index]!, "dps"), "dps")),
+  { numerator: 0n, denominator: 1n });
+  assert.equal(compare(incumbent, expected.value), optimalStart ? 0 : -1);
+  const initialResults = candidates.map((candidate, index) => ({
+    selection: candidate.selection,
+    food: candidate.food,
+    damage: jobs[index]!.options.evaluationFunction(candidate.attributes)!.damage,
+    statistics: {} as ExactMipResult["statistics"],
+  }));
+  const progress: LinearMipProgress[] = [];
+  const lastProfile = process.env.FFXIV_PROFILE_TIMING;
+  process.env.FFXIV_PROFILE_TIMING = "1";
+  try {
+    const options: Parameters<typeof findBestJointFactorMip>[0] = {
+      jobs: jointJobArgs(jobs, "dps"),
+      commonSlots: ["ring"],
+      sharedFood: false,
+      equipmentIdentity: ({ itemId }) => String(itemId),
+      foodIdentity: ({ itemId }) => String(itemId),
+      objective: "dps",
+      initialResults,
+      maxSearchMs: 20_000,
+      onSolverProgress: (event) => progress.push(event),
+    };
+    const actual = coefficientPartition
+      ? await findImprovingJointFactorMip(options, {
+          certifiedRatioUpperBounds: jobs.map(() => ({ numerator: 1n, denominator: 1n })),
+        })
+      : await findBestJointFactorMip(options);
+    assertJointMatchesEnumeration(actual, expected, jobs, false, "dps");
+    const priceEvents = progress.filter(({ message }) => message?.includes('"jointPriceCuts"'));
+    assert.ok(priceEvents.length);
+    assert.equal(priceEvents.some(({ message }) => /"jointPriceCuts":[1-9]/.test(message ?? "")), coefficientPartition);
+  } finally {
+    if (lastProfile === undefined) delete process.env.FFXIV_PROFILE_TIMING;
+    else process.env.FFXIV_PROFILE_TIMING = lastProfile;
+  }
+});
 
 function tradeoffJobs(foods: readonly FoodInfo[] = []): FixtureJob[] {
   const rdmWeapon = equipment(7201, {}, { stat: "MDMG", damage: 160 });
@@ -1330,6 +1394,40 @@ test("direct joint factor MIP selects one shared food identity and matches enume
 
   assertJointMatchesEnumeration(actual, expected, jobs, true, "dps");
   assert.ok(actual.results[0]!.food);
+});
+
+test("a validated partition cutoff proves non-improvement without claiming physical infeasibility", async () => {
+  const jobs = tradeoffJobs();
+  const expected = jointOracle(jobs, false, "dps");
+  assert.ok(expected);
+  const args = jointJobArgs(jobs, "dps").map((job, index) => ({
+    ...job,
+    options: {
+      ...job.options,
+      slots: job.options.slots.map((slot, slotIndex) =>
+        slotIndex === 1 ? [expected.results[index]!.selection[slotIndex]!] : slot),
+    },
+  }));
+  const options = {
+    jobs: args,
+    commonSlots: ["ring"],
+    sharedFood: false,
+    equipmentIdentity: (item: EquipInfo) => String(item.itemId),
+    foodIdentity: (item: FoodInfo) => String(item.itemId),
+    objective: "dps" as const,
+  };
+  const caps = args.map((job, index) => normalizedScore(expected.results[index]!.factors, job.baseline, "dps"));
+  assert.ok(caps.some(({ numerator, denominator }) => numerator < denominator));
+  assert.ok(await findBestJointFactorMip(options));
+  assert.equal(await findImprovingJointFactorMip(options, {
+    improvementThreshold: expected.value,
+    certifiedRatioUpperBounds: caps,
+  }), undefined);
+  const solution = await findImprovingJointFactorMip(options, {
+    improvementThreshold: { ...expected.value, numerator: expected.value.numerator - 1n },
+    certifiedRatioUpperBounds: caps,
+  });
+  assert.ok(solution);
 });
 
 test("direct joint factor MIP reports infeasible when jobs have no common food identity", async () => {

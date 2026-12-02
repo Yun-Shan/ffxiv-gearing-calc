@@ -36,10 +36,8 @@ function searchRangeDraftFromConfig(config: OptimizationConfig): SearchRangeDraf
   };
 }
 
-/** 联合职业条件只保留 gcd/food/tank；搜索范围统一放在共享条件。 */
 function jointJobConditionFromConfig(config: OptimizationConfig): JointJobConditionDraft {
-  const condition = jobConditionDraftFromConfig(config);
-  return { gcd: condition.gcd, food: condition.food, tank: condition.tank };
+  return jointJobConditionFromDraft(jobConditionDraftFromConfig(config));
 }
 
 export function createJointWorkbenchDraft(jobs: readonly JobId[]): JointWorkbenchDraft {
@@ -126,6 +124,7 @@ export function jointJobConditionFromDraft(
 ): JointJobConditionDraft {
   return {
     gcd: condition.gcd,
+    ...(condition.jobCoefficientGroups?.length ? { jobCoefficientGroups: condition.jobCoefficientGroups } : {}),
     food: condition.food,
     tank: condition.tank,
   };

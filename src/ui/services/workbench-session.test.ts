@@ -126,6 +126,20 @@ describe("workbench refresh session", () => {
     }
   });
 
+  it("restores independent joint coefficients and preserves preset provenance in the draft", () => {
+    const draft = createJointWorkbenchDraft(["PLD", "WAR"]);
+    draft.conditions.PLD.jobCoefficientGroups = [{ gcdChoices: [2.5, 2.48], critical: 0, directHit: 0.6789 }];
+    draft.conditions.WAR.jobCoefficientGroups = [{
+      gcdChoices: [2.5], critical: 1.1234, directHit: 0.9876,
+      preset: { level: 100, gcd: 2.5 },
+    }, { gcdChoices: [2.45], critical: 1, directHit: 1 }];
+    const session: WorkbenchSession = { mode: "joint", phase: "conditions", draft };
+    expect(writeWorkbenchSession(session)).toBeUndefined();
+    expect(readWorkbenchSession()).toEqual({ session });
+    draft.conditions.WAR.jobCoefficientGroups[0]!.preset!.level = 100.5;
+    expect(sessionError(session)).toBeTruthy();
+  });
+
   it("retains hidden committed joint foods, empty tiers, missing tank values and forced materia", () => {
     const draft = createJointWorkbenchDraft(["PLD", "WAR"]);
     draft.conditions = {

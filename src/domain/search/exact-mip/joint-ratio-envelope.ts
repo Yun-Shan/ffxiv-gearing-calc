@@ -23,6 +23,7 @@ export function assembleJointRatioEnvelope(
     | "factorClassUpperBoundsByJobAndGroup"
     | "compareExactRatios"
   >,
+  certifiedRatioUpperBounds?: readonly ExactRatio[],
 ) {
   const { rows, bounds, generals, prefix } = model;
   const {
@@ -52,7 +53,8 @@ export function assembleJointRatioEnvelope(
     jobIndex++
   ) {
     const name = ratioUpperBoundVariables[jobIndex]!;
-    bounds.push({ name, min: 0, max: Number(ratioUpperBoundScale) });
+    const upper = certifiedRatioUpperBounds?.[jobIndex];
+    bounds.push({ name, min: 0, max: upper === undefined ? Number(ratioUpperBoundScale) : ratioUpperCoefficient(upper) });
     generals.push(name);
     const groups = preparedJobs[jobIndex]!.prepared.groups.filter(
       (group) => group.name !== "gcd" || options.objective === "dps",

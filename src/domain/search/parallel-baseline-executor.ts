@@ -7,6 +7,7 @@ import { hasCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-
 import type { EquipInfo, ParamInfo } from "./types.ts";
 import type { Stat } from "../types.ts";
 import { createBrowserBaselineWorker } from "./parallel-baseline-browser-adapter.ts";
+import type { GcdSpeedRange } from "./search-types.ts";
 
 export type BaselineExecutionControl = {
   independentBaseline?: true;
@@ -58,11 +59,17 @@ export type SerializedBaselineOptions = {
   jobLevel: number;
   /** 族群基础属性索引。 */
   clanIndex: number;
+  damageCoefficients?: ExactMipOptions["damageCoefficients"];
+  damageCoefficientGroups?: ExactMipOptions["damageCoefficientGroups"];
+  damageFactorScale?: ExactMipOptions["damageFactorScale"];
   attributeIds: readonly number[];
   statIndexes: readonly (readonly [Stat, number])[];
   slots: SerializedEquipmentColumns;
   foods: SerializedFoodColumns;
   constraints?: ExactMipOptions["constraints"];
+  /** A null sidechannel preserves an absent callback. An undefined tier is infeasible. */
+  gcdSpeedRanges?: readonly (readonly [number, GcdSpeedRange | undefined])[] | null;
+  toughnessMinimumContribution?: number | null;
   speedAttributeId?: number;
   toughnessAttributeId?: number;
   objective: ExactMipOptions["objective"];
@@ -195,6 +202,16 @@ function serializedOptions(
   remainingMs: number,
   independentBaseline?: true,
 ): SerializedBaselineOptions {
+  const { constraints, gcdToSpeedRange, toughnessPercentToMinimum } = options;
+  const requestedGcds = new Set(constraints?.gcdChoices);
+  if (constraints?.gcd !== undefined) requestedGcds.add(constraints.gcd);
+  const gcdSpeedRanges = requestedGcds.size === 0 ? undefined : gcdToSpeedRange === undefined ? null :
+    [...requestedGcds].map((gcd) => {
+      const range = gcdToSpeedRange.call(options, gcd);
+      return [gcd, range === undefined ? undefined : { min: range.min, max: range.max }] as const;
+    });
+  const toughnessMinimumContribution = constraints?.toughnessMinPercent === undefined ? undefined :
+    toughnessPercentToMinimum === undefined ? null : toughnessPercentToMinimum.call(options, constraints.toughnessMinPercent);
   const attributeIds = [...options.attributeIds];
   const materiaPreparation = prepareMateriaFamilies(options);
   const relevantAttributes = new Set(attributeIds);
@@ -295,6 +312,9 @@ function serializedOptions(
     job: options.job,
     jobLevel: options.jobLevel,
     clanIndex: options.clanIndex,
+    damageCoefficients: options.damageCoefficients,
+    damageCoefficientGroups: options.damageCoefficientGroups,
+    damageFactorScale: options.damageFactorScale,
     attributeIds,
     statIndexes: [...options.statIndexes],
     slots: {
@@ -317,7 +337,9 @@ function serializedOptions(
       multipliers: foodMultipliers,
       maxValues: foodMaxValues,
     },
-    ...(options.constraints === undefined ? {} : { constraints: options.constraints }),
+    ...(constraints === undefined ? {} : { constraints }),
+    gcdSpeedRanges,
+    toughnessMinimumContribution,
     ...(options.speedAttributeId === undefined ? {} : { speedAttributeId: options.speedAttributeId }),
     ...(options.toughnessAttributeId === undefined ? {} : { toughnessAttributeId: options.toughnessAttributeId }),
     objective: options.objective,
@@ -392,7 +414,19 @@ function restoreResult(
     throw new Error(`基线工作线程返回了无效食物索引：${result.foodIndex}`);
   }
   const { selectionIndexes: _selectionIndexes, foodIndex: _foodIndex, resistanceAllocations: _allocations, ...fields } = result;
-  return { ...fields, selection, food };
+  let damage = fields.damage;
+  if (!hasCanonicalEvaluatorCandidateUpperBound(task)) {
+    // Worker models use the standard evaluator. The caller may retain a
+    // different displayed value, including zero, for the selected loadout.
+    const attributes = getAttributeVector(
+      selection, food, task.attributeIds, task.equipmentAttributeExtractor, task.statIndexes,
+    );
+    const evaluation = task.evaluationFunction(attributes);
+    if (evaluation === undefined || !Number.isFinite(evaluation.damage) || !Number.isFinite(evaluation.gcd))
+      throw new Error("基线工作线程返回的配装无法计算伤害或 GCD");
+    damage = evaluation.damage;
+  }
+  return { ...fields, selection, food, damage };
 }
 
 async function runWithWorkers(

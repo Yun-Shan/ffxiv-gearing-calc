@@ -1,0 +1,139 @@
+@use "@/styles/tokens" as tokens;
+@use "@/ui/components/form-controls/control";
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.trigger {
+  @include control.control;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.positioner {
+  z-index: 1000;
+}
+
+.popup {
+  @include control.popup;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 430px;
+  max-width: var(--available-width);
+  max-height: min(36rem, var(--available-height));
+  overflow: hidden;
+  padding: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.description,
+.error,
+.note {
+  margin: 0;
+  font-size: 0.813rem;
+}
+
+.description {
+  color: tokens.$color-text-secondary;
+}
+
+.error {
+  color: var(--danger, #a63131);
+}
+
+.note {
+  color: tokens.$color-status-warning;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+
+.addGroup,
+.groupGcd,
+.preset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.addGroup button,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.groups {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px;
+  margin-inline: -2px;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid #e0e7e4;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.groupGcd {
+  justify-content: space-between;
+}
+
+.groupGcd > :first-child {
+  flex: 1;
+}
+
+.preset {
+  color: tokens.$color-text-secondary;
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancel,
+.confirm,
+.remove {
+  @include control.control;
+  width: auto;
+  cursor: pointer;
+}
+
+.confirm:not(:disabled) {
+  background: #087e80;
+  border-color: #087e80;
+  color: white;
+}

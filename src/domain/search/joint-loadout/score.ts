@@ -57,21 +57,25 @@ export function factorsForResult(context: JobContext, result: ExactMipResult): I
   return factors;
 }
 
+export function normalizedJobValue(
+  context: JobContext,
+  result: ExactMipResult,
+  objective: "damage" | "dps",
+): Rational {
+  const factors = factorsForResult(context, result);
+  const product = integerDamageProduct(factors);
+  return objective === "dps"
+    ? rational(product * BigInt(context.optimumGcd), BigInt(factors.gcdCentiseconds) * context.optimumProduct)
+    : rational(product, context.optimumProduct);
+}
+
 export function createExactScorer(contexts: readonly JobContext[], objective: "damage" | "dps") {
   const exactScore = (results: readonly ExactMipResult[]): Rational => {
     let total = rational(0n, 1n);
     for (let index = 0; index < contexts.length; index++) {
       const context = contexts[index]!;
       if (!context.active) continue;
-      const factors = factorsForResult(context, results[index]!);
-      const product = integerDamageProduct(factors);
-      const normalized = objective === "dps"
-        ? rational(
-            product * BigInt(context.optimumGcd),
-            BigInt(factors.gcdCentiseconds) * context.optimumProduct,
-          )
-        : rational(product, context.optimumProduct);
-      total = addRational(total, normalized);
+      total = addRational(total, normalizedJobValue(context, results[index]!, objective));
     }
     return total;
   };

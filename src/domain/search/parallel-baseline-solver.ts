@@ -1,4 +1,4 @@
-import { equippedEffects, equippedSpeedRangeForGcd, equippedToughnessForMitigationPercent } from "./equipped-effects.ts";
+import { createDamageGcdVectorEvaluator, equippedSpeedRangeForGcd, equippedToughnessForMitigationPercent } from "./equipped-effects.ts";
 import { findBestLoadoutExactMip } from "./loadout-finder-exact-mip.ts";
 import type { ExactMipOptions } from "./loadout-finder-exact-mip.ts";
 import type { HighsCallbackTrace, LinearMipProgress } from "./linear-mip.ts";
@@ -6,7 +6,7 @@ import type {
   SerializedBaselineOptions,
   SerializedBaselineResult,
 } from "./parallel-baseline-executor.ts";
-import type { Stats } from "../types.ts";
+import { snapshotDamageCoefficientGroups, snapshotDamageCoefficients } from "../damage-coefficients.ts";
 import type { EquipInfo, FoodInfo, ParamInfo } from "./types.ts";
 import { markCanonicalEvaluatorCandidateUpperBound } from "./exact-mip-candidate-upper-bound.ts";
 import { assertUniqueFoodAttributes } from "./food-parameters.ts";
@@ -134,13 +134,20 @@ export async function solveSerializedBaseline(
 ): Promise<SerializedBaselineResult | undefined> {
   const statIndexes = new Map(request.statIndexes);
   const clanIndex = request.clanIndex;
+  const damageCoefficients = snapshotDamageCoefficients(request.damageCoefficients);
+  const damageCoefficientGroups = snapshotDamageCoefficientGroups(request.damageCoefficientGroups);
   const slots = decodeEquipmentColumns(request.slots);
   const foods = decodeFoodColumns(request.foods);
+  const gcdSpeedRanges = request.gcdSpeedRanges == null ? undefined : new Map(request.gcdSpeedRanges);
+  const toughnessMinimumContribution = request.toughnessMinimumContribution;
   const exactOptions: ExactMipOptions = {
     strategies: request.strategies,
     job: request.job,
     jobLevel: request.jobLevel,
     clanIndex,
+    damageCoefficients,
+    damageCoefficientGroups,
+    damageFactorScale: request.damageFactorScale,
     attributeIds: request.attributeIds,
     statIndexes,
     slots,
@@ -149,17 +156,16 @@ export async function solveSerializedBaseline(
     ...(request.constraints === undefined ? {} : { constraints: request.constraints }),
     ...(request.speedAttributeId === undefined ? {} : { speedAttributeId: request.speedAttributeId }),
     ...(request.toughnessAttributeId === undefined ? {} : { toughnessAttributeId: request.toughnessAttributeId }),
-    gcdToSpeedRange: (gcd) => equippedSpeedRangeForGcd(request.job, request.jobLevel, gcd, clanIndex),
-    ...(request.toughnessAttributeId === undefined ? {} : {
-      toughnessPercentToMinimum: (percent) =>
+    gcdToSpeedRange: request.gcdSpeedRanges === null ? undefined : gcdSpeedRanges === undefined
+      ? (gcd) => equippedSpeedRangeForGcd(request.job, request.jobLevel, gcd, clanIndex)
+      : (gcd) => gcdSpeedRanges.get(gcd),
+    toughnessPercentToMinimum: toughnessMinimumContribution !== undefined
+      ? toughnessMinimumContribution === null ? undefined : () => toughnessMinimumContribution
+      : request.toughnessAttributeId === undefined ? undefined : (percent) =>
         equippedToughnessForMitigationPercent(request.job, request.jobLevel, percent, clanIndex),
-    }),
-    evaluationFunction: (attributes) => {
-      const contributions: Stats = {};
-      for (const [stat, index] of statIndexes) contributions[stat] = attributes[index] ?? 0;
-      const effects = equippedEffects(request.job, request.jobLevel, contributions, clanIndex);
-      return effects === undefined ? undefined : { damage: effects.damage, gcd: effects.gcd };
-    },
+    evaluationFunction: createDamageGcdVectorEvaluator(
+      request.job, request.jobLevel, statIndexes, undefined, clanIndex, damageCoefficients, damageCoefficientGroups,
+    ),
     objective: request.objective,
     ...(request.candidateItemLevelRanges === undefined
       ? {}

@@ -1,4 +1,5 @@
-import { jobSchemas, type JobId } from "@/domain";
+import { jobSchemas, type DamageCoefficientGroup, type DamageCoefficients, type JobId } from "@/domain";
+import { damageCoefficientsForGcd } from "@/domain/damage-coefficients";
 import type { CoreMetricEntry } from "@/ui/components/results/core-metric-bar/CoreMetricBar";
 import { gearSlotLabels } from "@/ui/services/labels";
 import type {
@@ -7,7 +8,8 @@ import type {
   GearTableRow,
 } from "@/ui/components/results/gear-table/types";
 import { buildGearTableGearItem } from "@/ui/components/results/gear-table/result-gear-table-rows";
-import type { ComparisonEntry } from "./types";
+import { damageCoefficientsEqual } from "@/ui/features/job-condition/job-coefficients";
+import type { ComparisonEntry, GearsetResultSnapshot } from "./types";
 
 export const MAX_COMPARISON_ENTRIES = 4;
 
@@ -87,6 +89,28 @@ export async function approveComparisonJobChange(
   return entries.length === 0 || confirm();
 }
 
+export function scoredDamageCoefficients(snapshot: GearsetResultSnapshot): DamageCoefficients | undefined {
+  return damageCoefficientsForGcd(snapshot.damageCoefficientGroups, snapshot.effects.gcd);
+}
+
+function adjustedCoefficientsByGcd(groups: readonly DamageCoefficientGroup[] | undefined): Map<number, DamageCoefficients> {
+  const mapping = new Map<number, DamageCoefficients>();
+  for (const group of groups ?? []) {
+    if (damageCoefficientsEqual(group, undefined)) continue;
+    for (const gcd of group.gcdChoices) mapping.set(gcd, group);
+  }
+  return mapping;
+}
+
+export function canCompareDamage(snapshot: GearsetResultSnapshot, baseline: GearsetResultSnapshot): boolean {
+  if (damageCoefficientsEqual(scoredDamageCoefficients(snapshot), scoredDamageCoefficients(baseline))) return true;
+  const mapping = adjustedCoefficientsByGcd(snapshot.damageCoefficientGroups);
+  const baselineMapping = adjustedCoefficientsByGcd(baseline.damageCoefficientGroups);
+  return mapping.size === baselineMapping.size && [...mapping].every(([gcd, coefficients]) =>
+    damageCoefficientsEqual(coefficients, baselineMapping.get(gcd)),
+  );
+}
+
 export function buildComparisonMetricEntries(
   entries: readonly ComparisonEntry[],
 ): CoreMetricEntry[] {
@@ -107,20 +131,22 @@ export function buildComparisonMetricEntries(
     return {
       ...base,
       deltas: {
-        damagePerPotency: {
-          absolute: snapshot.damagePerPotency - baseline.damagePerPotency,
-          percent:
-            ((snapshot.damagePerPotency - baseline.damagePerPotency) /
-              baseline.damagePerPotency) *
-            100,
-        },
-        damagePerSecond: {
-          absolute: snapshot.damagePerSecond - baseline.damagePerSecond,
-          percent:
-            ((snapshot.damagePerSecond - baseline.damagePerSecond) /
-              baseline.damagePerSecond) *
-            100,
-        },
+        ...(canCompareDamage(snapshot, baseline) ? {
+          damagePerPotency: {
+            absolute: snapshot.damagePerPotency - baseline.damagePerPotency,
+            percent:
+              ((snapshot.damagePerPotency - baseline.damagePerPotency) /
+                baseline.damagePerPotency) *
+              100,
+          },
+          damagePerSecond: {
+            absolute: snapshot.damagePerSecond - baseline.damagePerSecond,
+            percent:
+              ((snapshot.damagePerSecond - baseline.damagePerSecond) /
+                baseline.damagePerSecond) *
+              100,
+          },
+        } : {}),
         gcd: snapshot.effects.gcd - baseline.effects.gcd,
         tenacityMitigationPp:
           (snapshot.effects.tenMitigation - baseline.effects.tenMitigation) *
