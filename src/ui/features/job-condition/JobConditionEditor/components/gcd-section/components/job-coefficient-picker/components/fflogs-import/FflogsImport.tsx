@@ -19,7 +19,6 @@ import { TextInput } from "@/ui/components/form-controls/text-input/TextInput";
 import {
   authorizeFflogs,
   clearFflogsAuthorization,
-  fflogsCallbackUrl,
   readFflogsAuthorization,
   storeFflogsAuthorization,
 } from "@/ui/services/fflogs-auth";
@@ -41,8 +40,7 @@ interface Selection {
 type Analysis = ReturnType<typeof analyzeFflogsTimeline>;
 type RequestKind = "authorization" | "report" | "analysis";
 
-const requestLabels: Record<RequestKind, string> = {
-  authorization: "正在等待 FFLogs 授权…",
+const requestLabels = {
   report: "正在读取 FFLogs 报告…",
   analysis: "正在读取时间轴并计算系数…",
 };
@@ -67,7 +65,6 @@ const levelSources = {
 const emptyReference: Record<(typeof statKeys)[number], number | null> = {
   criticalHit: null, directHit: null, determination: null,
 };
-const configuredClientId = import.meta.env.VITE_FFLOGS_CLIENT_ID?.trim();
 
 function fightsForJob(report: FflogsReport, jobId: JobId) {
   const actors = new Set(report.actors.filter((actor) => actor.jobId === jobId).map(({ id }) => id));
@@ -159,7 +156,6 @@ export function FflogsImport(props: FflogsImportProps) {
 
 function FflogsImportFields({ jobId, level, availableGcds, onApply }: FflogsImportProps) {
   const [authorization, setAuthorization] = useState(readFflogsAuthorization);
-  const [clientId, setClientId] = useState("");
   const [reportInput, setReportInput] = useState("");
   const [selection, setSelection] = useState<Selection>();
   const [timeline, setTimeline] = useState<FflogsTimeline>();
@@ -256,7 +252,7 @@ function FflogsImportFields({ jobId, level, availableGcds, onApply }: FflogsImpo
 
   function connect() {
     void run("authorization", async (signal) => {
-      const value = await authorizeFflogs(configuredClientId || clientId, signal);
+      const value = await authorizeFflogs(signal);
       signal.throwIfAborted();
       storeFflogsAuthorization(value);
       setAuthorization(value);
@@ -332,51 +328,38 @@ function FflogsImportFields({ jobId, level, availableGcds, onApply }: FflogsImpo
   return (
     <div className={styles.fields} onKeyDown={preventParentSubmit}>
       {authorization ? (
-        <div className={styles.row}>
-          <span>已授权 FFLogs</span>
-          <button type="button" className={styles.button} disabled={busy} onClick={disconnect}>清除授权</button>
-        </div>
+        <>
+          <div className={styles.row}>
+            <span>已授权 FFLogs</span>
+            <button type="button" className={styles.button} disabled={busy} onClick={disconnect}>清除授权</button>
+          </div>
+          <div className={styles.reportRow}>
+            <TextInput
+              label="FFLogs 报告"
+              layout="inline"
+              placeholder="报告链接或编号"
+              value={reportInput}
+              disabled={busy}
+              autoComplete="off"
+              onChange={(event) => {
+                setReportInput(event.currentTarget.value);
+                changeSelection(undefined);
+              }}
+              onKeyDown={onReportKeyDown}
+            />
+            <button type="button" className={styles.button} disabled={busy || !reportInput.trim()} onClick={loadReport}>
+              读取报告
+            </button>
+          </div>
+        </>
       ) : (
-        <>
-          {!configuredClientId && (
-            <>
-              <TextInput
-                label="FFLogs 公开客户端 ID"
-                value={clientId}
-                disabled={busy}
-                autoComplete="off"
-                onChange={(event) => setClientId(event.currentTarget.value)}
-              />
-              <p className={styles.note}>在 FFLogs 注册公开客户端时，使用此回跳地址。</p>
-              <code className={styles.callback}>{fflogsCallbackUrl()}</code>
-            </>
-          )}
-          <button
-            type="button"
-            className={styles.button}
-            disabled={busy || (!configuredClientId && !clientId.trim())}
-            onClick={connect}
-          >授权 FFLogs</button>
-        </>
-      )}
-      {authorization && (
-        <>
-          <TextInput
-            label="FFLogs 报告"
-            placeholder="报告链接或编号"
-            value={reportInput}
-            disabled={busy}
-            autoComplete="off"
-            onChange={(event) => {
-              setReportInput(event.currentTarget.value);
-              changeSelection(undefined);
-            }}
-            onKeyDown={onReportKeyDown}
-          />
-          <button type="button" className={styles.button} disabled={busy || !reportInput.trim()} onClick={loadReport}>
-            读取报告
-          </button>
-        </>
+        <button
+          type="button"
+          className={styles.button}
+          onClick={pending === "authorization" ? cancelRequest : connect}
+        >
+          {pending === "authorization" ? "取消授权" : "授权 FFLogs"}
+        </button>
       )}
       {selection && (
         <>
@@ -424,7 +407,7 @@ function FflogsImportFields({ jobId, level, availableGcds, onApply }: FflogsImpo
           <button type="button" className={styles.button} disabled={busy || !canReadTimeline} onClick={analyze}>分析职业系数</button>
         </>
       )}
-      {pending && (
+      {pending && pending !== "authorization" && (
         <div className={styles.row}>
           <span role="status">{requestLabels[pending]}</span>
           <button type="button" className={styles.button} onClick={cancelRequest}>取消请求</button>

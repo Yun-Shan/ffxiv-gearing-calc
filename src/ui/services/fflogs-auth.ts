@@ -2,6 +2,7 @@ import { applicationBase } from "./application-base";
 
 const authorizeEndpoint = "https://www.fflogs.com/oauth/authorize";
 const tokenEndpoint = "https://www.fflogs.com/oauth/token";
+const clientId = "01a23480-8a2c-71e4-9cb1-e687f2f09b7e";
 const tokenPattern = /^[A-Za-z0-9._~+/\-]+=*$/;
 const channelPrefix = "ffxiv-gearing-calc:fflogs-callback:";
 
@@ -101,9 +102,7 @@ function waitForCode(popup: Window, authorizationUrl: URL, state: string, signal
 }
 
 /** Call directly from the user's button event so browsers allow the popup. */
-export async function authorizeFflogs(clientIdInput: string, signal: AbortSignal): Promise<FflogsAuthorization> {
-  const clientId = clientIdInput.trim();
-  if (!/^[A-Za-z0-9._-]{1,256}$/.test(clientId)) throw new Error("请输入有效的 FFLogs 公开客户端 ID。");
+export async function authorizeFflogs(signal: AbortSignal): Promise<FflogsAuthorization> {
   if (!globalThis.crypto?.subtle || typeof BroadcastChannel === "undefined") {
     throw new Error("请在支持安全授权的浏览器中，通过 HTTPS 打开配装器。");
   }
@@ -162,7 +161,7 @@ export async function authorizeFflogs(clientIdInput: string, signal: AbortSignal
     };
     if (!validAuthorization(authorization) ||
         (typeof payload?.token_type !== "string" || payload.token_type.toLowerCase() !== "bearer")) {
-      throw new Error("FFLogs 未返回有效的访问令牌。请核对客户端 ID 和回跳地址后重试。");
+      throw new Error("FFLogs 未返回有效的访问令牌，请重新授权。");
     }
     return authorization;
   } finally {

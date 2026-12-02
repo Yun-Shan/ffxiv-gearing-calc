@@ -144,6 +144,10 @@ describe("FFLogs import form", () => {
     await click("从 FFLogs 导入");
     await click("清除授权");
     expect(window.localStorage.length).toBe(0);
+    const panel = document.getElementById(button("从 FFLogs 导入").getAttribute("aria-controls")!)!;
+    expect(panel.textContent).toBe("授权 FFLogs");
+    expect(panel.querySelector("input")).toBeNull();
+    expect(button("授权 FFLogs").disabled).toBe(false);
   });
 
   it("makes an estimate visible and requires an explicit choice when no feasible GCD matches it", async () => {

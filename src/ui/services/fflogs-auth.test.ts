@@ -64,13 +64,13 @@ describe("FFLogs browser authorization", () => {
     fetchStub.mockResolvedValue(new Response(JSON.stringify({
       access_token: "mock.access-token", expires_in: 3600, token_type: "Bearer", refresh_token: "unused-mock-value",
     })));
-    const result = authorizeFflogs(" public-client-id ", new AbortController().signal);
+    const result = authorizeFflogs(new AbortController().signal);
     expect(window.open).toHaveBeenCalledOnce();
     const { state, authorizationUrl, callback } = await started();
     expect(popup.opener).toBeNull();
     expect(`${authorizationUrl.origin}${authorizationUrl.pathname}`).toBe("https://www.fflogs.com/oauth/authorize");
     expect(Object.fromEntries(authorizationUrl.searchParams)).toMatchObject({
-      client_id: "public-client-id", redirect_uri: callbackUrl, response_type: "code", code_challenge_method: "S256",
+      client_id: "01a23480-8a2c-71e4-9cb1-e687f2f09b7e", redirect_uri: callbackUrl, response_type: "code", code_challenge_method: "S256",
     });
     const complete = { type: "fflogs-callback", state, code: "mock-code" };
     callback.send({ ...complete, state: "another-state" });
@@ -86,7 +86,7 @@ describe("FFLogs browser authorization", () => {
     expect(options).toMatchObject({ method: "POST", credentials: "omit", redirect: "error" });
     expect(body).toStrictEqual({
       grant_type: "authorization_code", code: "mock-code", code_verifier: expect.stringMatching(/^[a-f0-9]{96}$/),
-      client_id: "public-client-id", redirect_uri: callbackUrl,
+      client_id: "01a23480-8a2c-71e4-9cb1-e687f2f09b7e", redirect_uri: callbackUrl,
     });
     expect(authorizationUrl.searchParams.get("code_challenge"))
       .toBe(createHash("sha256").update(body.code_verifier as string).digest("base64url"));
@@ -106,8 +106,8 @@ describe("FFLogs browser authorization", () => {
 
   it("cleans up when a popup is blocked or consent is denied", async () => {
     vi.mocked(window.open).mockReturnValueOnce(null);
-    await expect(authorizeFflogs("test-client-id", new AbortController().signal)).rejects.toThrow("拦截");
-    const rejection = expect(authorizeFflogs("test-client-id", new AbortController().signal)).rejects.toThrow("未授予");
+    await expect(authorizeFflogs(new AbortController().signal)).rejects.toThrow("拦截");
+    const rejection = expect(authorizeFflogs(new AbortController().signal)).rejects.toThrow("未授予");
     const { callback, state } = await started();
     callback.send({ type: "fflogs-callback", state, denied: true });
     await rejection;
@@ -118,7 +118,7 @@ describe("FFLogs browser authorization", () => {
 
   it("discards a callback received after cancellation", async () => {
     const controller = new AbortController();
-    const rejection = expect(authorizeFflogs("test-client-id", controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+    const rejection = expect(authorizeFflogs(controller.signal)).rejects.toMatchObject({ name: "AbortError" });
     const { callback, state } = await started();
     controller.abort();
     callback.send({ type: "fflogs-callback", state, code: "late-mock-code" });

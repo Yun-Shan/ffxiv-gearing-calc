@@ -66,6 +66,18 @@
   flex-basis: 100%;
 }
 
+.reportRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    width: 100%;
+    field-sizing: fixed;
+  }
+}
+
 .error,
 .note {
   margin: 0;
@@ -76,13 +88,8 @@
 }
 
 .note,
-.details,
-.callback {
+.details {
   color: tokens.$color-text-secondary;
-}
-
-.callback {
-  overflow-wrap: anywhere;
 }
 
 .result {
