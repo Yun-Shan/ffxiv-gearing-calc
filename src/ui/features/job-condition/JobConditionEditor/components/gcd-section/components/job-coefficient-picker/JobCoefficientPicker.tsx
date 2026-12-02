@@ -230,6 +230,9 @@ export function JobCoefficientPicker() {
                         未选择任何 GCD 档位，请先在 GCD 条件中选择。
                       </p>
                     )}
+                    <p className={styles.note}>
+                      FFLogs 分析职业系数目前是实验性功能，从 FFLogs 中推断出来的职业系数不一定合适。
+                    </p>
                     {level !== undefined && (
                       <FflogsImport jobId={jobId} level={level} availableGcds={remainingGcds} onApply={addGroup} />
                     )}
