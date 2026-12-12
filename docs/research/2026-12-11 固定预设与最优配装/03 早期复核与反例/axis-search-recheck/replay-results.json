@@ -1,0 +1,428 @@
+{
+  "base_A": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "173624136227551419/6250000000000",
+    "approx": 27779.861796408226,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 3042,
+      "DHT": 1122,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61698815599166
+  },
+  "base_B": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "173623762530865431/6250000000000",
+    "approx": 27779.80200493847,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 2988,
+      "DHT": 1176,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61694634003712
+  },
+  "tech_only_A": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 12,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "1323638387553436077/50000000000000",
+    "approx": 26472.76775106872,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 3042,
+      "DHT": 1122,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61698815599166
+  },
+  "tech_only_B": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 12,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "1323647091777471273/50000000000000",
+    "approx": 26472.941835549427,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 2988,
+      "DHT": 1176,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61694634003712
+  },
+  "clan4_A": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "1388472518866117373/50000000000000",
+    "approx": 27769.450377322348,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6468,
+      "CRT": 3605,
+      "DET": 3042,
+      "DHT": 1122,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7510,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61698815599166
+  },
+  "clan4_B": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "694242279169646601/25000000000000",
+    "approx": 27769.691166785866,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6468,
+      "CRT": 3605,
+      "DET": 2988,
+      "DHT": 1176,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7510,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61694634003712
+  },
+  "SKS624": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "55293370176117321/2000000000000",
+    "approx": 27646.68508805866,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3611,
+      "DET": 2837,
+      "DHT": 1230,
+      "SKS": 624,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.471482572811055
+  },
+  "SKS684": {
+    "duration": 125,
+    "rows": 107,
+    "scored": 100,
+    "groups": 26,
+    "weighted_keys": 21,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "276544599521203829/10000000000000",
+    "approx": 27654.45995212038,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3611,
+      "DET": 2837,
+      "DHT": 1230,
+      "SKS": 684,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.471482572811055
+  },
+  "long_A": {
+    "duration": 900,
+    "rows": 750,
+    "scored": 710,
+    "groups": 29,
+    "weighted_keys": 22,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "4932664730078647453/180000000000000",
+    "approx": 27403.692944881375,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 3042,
+      "DHT": 1122,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61698815599166
+  },
+  "long_B": {
+    "duration": 900,
+    "rows": 750,
+    "scored": 710,
+    "groups": 29,
+    "weighted_keys": 22,
+    "max_hit_error": 2.9103830456733704e-11,
+    "dps": "2192285321308223307/80000000000000",
+    "approx": 27403.566516352792,
+    "stats": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6471,
+      "CRT": 3605,
+      "DET": 2988,
+      "DHT": 1176,
+      "SKS": 622,
+      "TEN": 676,
+      "VIT": 7511,
+      "DLY": 3360
+    },
+    "fixedDefaultSTR": 6471,
+    "fixedDefaultPerSecond": 32.61694634003712
+  },
+  "first_divergence": {
+    "row_zero_based": 97,
+    "short": [
+      "Onslaught",
+      114.21999999999996
+    ],
+    "long": [
+      "Auto Attack",
+      114.24
+    ]
+  },
+  "first_125_of_900": {
+    "exact": "167694834591655099/6250000000000",
+    "approx": 26831.173534664817,
+    "difference_from_125": -948.6882617434112
+  },
+  "long_search": {
+    "duration": 900,
+    "minItemLevel": 750,
+    "maxItemLevel": 795,
+    "top2_bounds": {
+      "lower": "2192285321308223307/80000000000000",
+      "rangeStripes": 31,
+      "projectedBeforeLastBound": 15856,
+      "peakLayer": 13145,
+      "perStripeCounts": [
+        42,
+        309,
+        152,
+        20,
+        19,
+        80,
+        195,
+        53,
+        171,
+        1782,
+        4231,
+        3266,
+        181,
+        64,
+        650,
+        1511,
+        1963,
+        411,
+        7,
+        53,
+        48,
+        32,
+        3,
+        63,
+        19,
+        199,
+        84,
+        15,
+        45,
+        148,
+        40
+      ],
+      "highestRejectedTerminalDps": "263054048484413905624267/9600000000000000000",
+      "shortlisted": [
+        {
+          "food": 49240,
+          "raw": [
+            158,
+            6471,
+            3514,
+            2891,
+            1122,
+            676,
+            622
+          ],
+          "panel": {
+            "PDMG": 158,
+            "STR": 6471,
+            "CRT": 3605,
+            "DET": 3042,
+            "DHT": 1122,
+            "TEN": 676,
+            "SKS": 622
+          },
+          "upper": "6166737590680428896754156497/225000000000000000000000",
+          "exact": "4932664730078647453/180000000000000"
+        },
+        {
+          "food": 49240,
+          "raw": [
+            158,
+            6471,
+            3514,
+            2837,
+            1176,
+            676,
+            622
+          ],
+          "panel": {
+            "PDMG": 158,
+            "STR": 6471,
+            "CRT": 3605,
+            "DET": 2988,
+            "DHT": 1176,
+            "TEN": 676,
+            "SKS": 622
+          },
+          "upper": "85648136318607572572677499/3125000000000000000000",
+          "exact": "2192285321308223307/80000000000000"
+        }
+      ]
+    },
+    "bestPanelGearWitnesses": {
+      "labeled": 372,
+      "unlabeled": 186
+    },
+    "seconds_prices_through_reconstruction": 3.475210957999934,
+    "projection": {
+      "peak": 7266,
+      "terminal": 13325,
+      "transitions": 3014898,
+      "shortlisted-projections": 2
+    },
+    "HiGHS": {
+      "selection": {
+        "earrings": 265,
+        "necklace": 258,
+        "bracelet": 265,
+        "ring": 268,
+        "ring2": 255,
+        "head": 346,
+        "hands": 346,
+        "feet": 336,
+        "legs": 361,
+        "weapon": 363,
+        "body": 399
+      },
+      "foodId": 49240,
+      "total": "4932664730078647453/200000000000",
+      "dps": "4932664730078647453/180000000000000",
+      "seconds": 0.12578996399997777,
+      "stages": [
+        {
+          "block": 0,
+          "width": 3,
+          "elapsed": 0.06278016399983244,
+          "nodes": 1,
+          "gap": 0.0,
+          "status": 0,
+          "primal": -0.0,
+          "dual": -0.0
+        },
+        {
+          "block": 37,
+          "width": 3,
+          "elapsed": 0.08385857700000088,
+          "nodes": 1,
+          "gap": 0.0,
+          "status": 0,
+          "primal": 37.0,
+          "dual": 37.0
+        },
+        {
+          "block": 224885,
+          "width": 3,
+          "elapsed": 0.10478800599980787,
+          "nodes": 1,
+          "gap": 0.0,
+          "status": 0,
+          "primal": 224885.0,
+          "dual": 224885.0
+        },
+        {
+          "block": 56388,
+          "width": 3,
+          "elapsed": 0.12515740200001346,
+          "nodes": 1,
+          "gap": 0.0,
+          "status": 0,
+          "primal": 56388.0,
+          "dual": 56388.0
+        }
+      ],
+      "variables": 3613,
+      "constraints": 94,
+      "baseKeys": 2,
+      "critKeys": 1,
+      "fullReplayCount": 0
+    }
+  }
+}

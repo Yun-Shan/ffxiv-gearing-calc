@@ -1,0 +1,65 @@
+{
+  "example": {
+    "food": 49239,
+    "slot_indices": [
+      265,
+      255,
+      255,
+      255,
+      265,
+      343,
+      343,
+      333,
+      358,
+      360,
+      399
+    ],
+    "unfed": 582,
+    "fed": 640,
+    "unfed_ms": 2482,
+    "fed_ms": 2475,
+    "unfed_min_ms": 2480
+  },
+  "tests": [
+    {
+      "opening_sks": 622,
+      "gap_ms": 2469,
+      "meal_removed": false,
+      "verdict": "rejected",
+      "lower_ms": 2470,
+      "projected_ms": 2477
+    },
+    {
+      "opening_sks": 622,
+      "gap_ms": 2470,
+      "meal_removed": false,
+      "verdict": "unknown",
+      "lower_ms": 2470,
+      "projected_ms": 2477
+    },
+    {
+      "opening_sks": 622,
+      "gap_ms": 2477,
+      "meal_removed": false,
+      "verdict": "conditional-complete-WAR-recast-pass",
+      "lower_ms": 2470,
+      "projected_ms": 2477
+    },
+    {
+      "opening_sks": 640,
+      "gap_ms": 2476,
+      "meal_removed": true,
+      "verdict": "conditional-complete-WAR-recast-pass",
+      "lower_ms": 2470,
+      "projected_ms": 2475
+    },
+    {
+      "opening_sks": 582,
+      "gap_ms": 2476,
+      "meal_removed": false,
+      "verdict": "rejected",
+      "lower_ms": 2480,
+      "projected_ms": 2482
+    }
+  ]
+}

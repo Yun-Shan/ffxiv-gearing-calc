@@ -1,0 +1,40 @@
+[
+  {
+    "stats": {
+      "PDMG": 0,
+      "MDMG": 155,
+      "MND": 6209,
+      "CRT": 3010,
+      "DET": 2840,
+      "DHT": 582,
+      "SPS": 828,
+      "PIE": 1571,
+      "VIT": 6446,
+      "DLY": 3120
+    },
+    "gcd": 2.45,
+    "warnings": [],
+    "selected": "Delay dot to 6s",
+    "checked_rows": 65,
+    "max_abs_error": 0.0
+  },
+  {
+    "stats": {
+      "PDMG": 0,
+      "MDMG": 155,
+      "MND": 6209,
+      "CRT": 2686,
+      "DET": 2786,
+      "DHT": 960,
+      "SPS": 828,
+      "PIE": 1571,
+      "VIT": 6446,
+      "DLY": 3120
+    },
+    "gcd": 2.45,
+    "warnings": [],
+    "selected": "Delay dot to 6s",
+    "checked_rows": 65,
+    "max_abs_error": 6e-12
+  }
+]

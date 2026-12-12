@@ -1,0 +1,5 @@
+# 归档保留原始换行，复现脚本按文件内容校验 SHA-256。
+* -text whitespace=cr-at-eol
+# 这两种归档脚本的原文含末尾空行，保留第二轮 sha256.txt 和上界目录的校验值。
+food-test.mjs whitespace=cr-at-eol,-blank-at-eof
+blm-exact.mjs whitespace=cr-at-eol,-blank-at-eof

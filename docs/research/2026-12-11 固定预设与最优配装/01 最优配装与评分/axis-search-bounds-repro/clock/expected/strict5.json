@@ -1,0 +1,2136 @@
+{
+  "timeUnit": "us except baseMs and gcd in seconds",
+  "scope": "Fixed start and application delay after snapshot. Level 100, no haste. Retain instant-cast choice. Static arithmetic only. No Shell runtime, new proc, full resource validation or long axis. Values inside full speed ranges need not all be reachable.",
+  "jobs": [
+    {
+      "jobId": "BRD",
+      "clock": "Shell-ms reconstructed",
+      "gcd": 2.48,
+      "stat": "SKS",
+      "food": 49240,
+      "integerSpeedRange": [
+        527,
+        612
+      ],
+      "panels": [
+        {
+          "speed": 528,
+          "stats": {
+            "PDMG": 155,
+            "MDMG": 0,
+            "DEX": 6209,
+            "CRT": 2568,
+            "DET": 1752,
+            "DHT": 3127,
+            "SKS": 528,
+            "VIT": 7079,
+            "DLY": 3040
+          },
+          "gears": [
+            {
+              "id": 49508,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "SKS",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49541,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49542,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 50870,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49544,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49545,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49563,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49568,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49573,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49578,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51184,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "speed": 582,
+          "stats": {
+            "PDMG": 155,
+            "MDMG": 0,
+            "DEX": 6209,
+            "CRT": 2568,
+            "DET": 1752,
+            "DHT": 3127,
+            "SKS": 582,
+            "VIT": 7079,
+            "DLY": 3040
+          },
+          "gears": [
+            {
+              "id": 49508,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "SKS",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49541,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49542,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 50870,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49544,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49545,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49563,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49568,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49573,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49578,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51184,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": 16495,
+          "name": "Burst Shot",
+          "start": 0,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": 0,
+              "land": 1470000,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": 0,
+              "land": 1470000,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            0
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        },
+        {
+          "id": 16495,
+          "name": "Burst Shot",
+          "start": 2483333,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": 2483333,
+              "land": 3953333,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": 2483333,
+              "land": 3953333,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            2483333
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        },
+        {
+          "id": 16495,
+          "name": "Burst Shot",
+          "start": 4966667,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": 4966667,
+              "land": 6436667,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": 4966667,
+              "land": 6436667,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            4966667
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        }
+      ],
+      "autoCount": 0,
+      "autoMulti": null
+    },
+    {
+      "jobId": "DNC",
+      "clock": "XIVGear-centisecond",
+      "gcd": 2.48,
+      "stat": "SKS",
+      "food": 49240,
+      "integerSpeedRange": [
+        527,
+        612
+      ],
+      "panels": [
+        {
+          "speed": 528,
+          "stats": {
+            "PDMG": 155,
+            "MDMG": 0,
+            "DEX": 6209,
+            "CRT": 2568,
+            "DET": 1752,
+            "DHT": 3127,
+            "SKS": 528,
+            "VIT": 7079,
+            "DLY": 3120
+          },
+          "gears": [
+            {
+              "id": 49520,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "SKS",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49541,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49542,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 50870,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49544,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49545,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49563,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49568,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49573,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49578,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51184,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "speed": 582,
+          "stats": {
+            "PDMG": 155,
+            "MDMG": 0,
+            "DEX": 6209,
+            "CRT": 2568,
+            "DET": 1752,
+            "DHT": 3127,
+            "SKS": 582,
+            "VIT": 7079,
+            "DLY": 3120
+          },
+          "gears": [
+            {
+              "id": 49520,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "SKS",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49541,
+              "materias": [
+                [
+                  "SKS",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49542,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 50870,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49544,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49545,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49563,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49568,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49573,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49578,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51184,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": 15989,
+          "name": "Cascade",
+          "start": -600000,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": -600000,
+              "land": 0,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": -600000,
+              "land": 0,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            -600000
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        },
+        {
+          "id": 15990,
+          "name": "Fountain",
+          "start": 1880000,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": 1880000,
+              "land": 2480000,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": 1880000,
+              "land": 2480000,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            1880000
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        },
+        {
+          "id": 15989,
+          "name": "Cascade",
+          "start": 4360000,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 528,
+              "cast": 0,
+              "snapshot": 4360000,
+              "land": 4960000,
+              "xivCast": 0
+            },
+            {
+              "speed": 582,
+              "cast": 0,
+              "snapshot": 4360000,
+              "land": 4960000,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            4360000
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        }
+      ],
+      "autoCount": 3,
+      "autoMulti": [
+        1.005,
+        1.007
+      ]
+    },
+    {
+      "jobId": "PCT",
+      "clock": "XIVGear-centisecond",
+      "gcd": 2.37,
+      "stat": "SPS",
+      "food": 49240,
+      "integerSpeedRange": [
+        1468,
+        1553
+      ],
+      "panels": [
+        {
+          "speed": 1492,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2172,
+            "SPS": 1492,
+            "VIT": 6446,
+            "DLY": 2960
+          },
+          "gears": [
+            {
+              "id": 49524,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "speed": 1546,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2118,
+            "SPS": 1546,
+            "VIT": 6446,
+            "DLY": 2960
+          },
+          "gears": [
+            {
+              "id": 49524,
+              "materias": [
+                [
+                  "SPS",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": 34650,
+          "name": "Fire in Red",
+          "start": -1520000,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1420000,
+              "snapshot": -600000,
+              "land": 0,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1420000,
+              "snapshot": -600000,
+              "land": 0,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            -600000
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        },
+        {
+          "id": 34651,
+          "name": "Aero in Green",
+          "start": 850000,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1420000,
+              "snapshot": 1770000,
+              "land": 2370000,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1420000,
+              "snapshot": 1770000,
+              "land": 2370000,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            1770000
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        },
+        {
+          "id": 34652,
+          "name": "Water in Blue",
+          "start": 3220000,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1420000,
+              "snapshot": 4140000,
+              "land": 4740000,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1420000,
+              "snapshot": 4140000,
+              "land": 4740000,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            4140000
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        }
+      ],
+      "autoCount": 0,
+      "autoMulti": null
+    },
+    {
+      "jobId": "SMN",
+      "clock": "Shell-ms reconstructed",
+      "gcd": 2.37,
+      "stat": "SPS",
+      "food": 49240,
+      "integerSpeedRange": [
+        1468,
+        1553
+      ],
+      "panels": [
+        {
+          "speed": 1492,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2172,
+            "SPS": 1492,
+            "VIT": 6446,
+            "DLY": 3120
+          },
+          "gears": [
+            {
+              "id": 49511,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "speed": 1546,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2118,
+            "SPS": 1546,
+            "VIT": 6446,
+            "DLY": 3120
+          },
+          "gears": [
+            {
+              "id": 49511,
+              "materias": [
+                [
+                  "SPS",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": 3579,
+          "name": "Ruin III",
+          "start": 0,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1425000,
+              "snapshot": 925000,
+              "land": 1725000,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1422000,
+              "snapshot": 922000,
+              "land": 1722000,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": -3000,
+          "allSpeedSnapshots": [
+            926000,
+            925000,
+            923000,
+            922000
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        },
+        {
+          "id": 3579,
+          "name": "Ruin III",
+          "start": 2383333,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1425000,
+              "snapshot": 3308333,
+              "land": 4108333,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1422000,
+              "snapshot": 3305333,
+              "land": 4105333,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": -3000,
+          "allSpeedSnapshots": [
+            3309333,
+            3308333,
+            3306333,
+            3305333
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        },
+        {
+          "id": 3579,
+          "name": "Ruin III",
+          "start": 4766667,
+          "baseMs": 1500,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1425000,
+              "snapshot": 5691667,
+              "land": 6491667,
+              "xivCast": 1420000
+            },
+            {
+              "speed": 1546,
+              "cast": 1422000,
+              "snapshot": 5688667,
+              "land": 6488667,
+              "xivCast": 1420000
+            }
+          ],
+          "shift": -3000,
+          "allSpeedSnapshots": [
+            5692667,
+            5691667,
+            5689667,
+            5688667
+          ],
+          "allSpeedXivCast": [
+            1420000
+          ]
+        }
+      ],
+      "autoCount": 0,
+      "autoMulti": null
+    },
+    {
+      "jobId": "RDM",
+      "clock": "Shell-ms reconstructed",
+      "gcd": 2.37,
+      "stat": "SPS",
+      "food": 49240,
+      "integerSpeedRange": [
+        1468,
+        1553
+      ],
+      "panels": [
+        {
+          "speed": 1492,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2172,
+            "SPS": 1492,
+            "VIT": 6446,
+            "DLY": 3440
+          },
+          "gears": [
+            {
+              "id": 49518,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "speed": 1546,
+          "stats": {
+            "PDMG": 0,
+            "MDMG": 155,
+            "INT": 6213,
+            "CRT": 2137,
+            "DET": 2407,
+            "DHT": 2118,
+            "SPS": 1546,
+            "VIT": 6446,
+            "DLY": 3440
+          },
+          "gears": [
+            {
+              "id": 49518,
+              "materias": [
+                [
+                  "SPS",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49556,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49557,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49558,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49559,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49560,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49565,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49570,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49575,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 49580,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            },
+            {
+              "id": 51186,
+              "materias": [
+                [
+                  "DHT",
+                  12
+                ],
+                [
+                  "DHT",
+                  12
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": 37004,
+          "name": "Jolt III",
+          "start": 0,
+          "baseMs": 2000,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1900000,
+              "snapshot": 1400000,
+              "land": 2200000,
+              "xivCast": 1900000
+            },
+            {
+              "speed": 1546,
+              "cast": 1896000,
+              "snapshot": 1396000,
+              "land": 2196000,
+              "xivCast": 1890000
+            }
+          ],
+          "shift": -4000,
+          "allSpeedSnapshots": [
+            1402000,
+            1400000,
+            1398000,
+            1396000
+          ],
+          "allSpeedXivCast": [
+            1900000,
+            1890000
+          ]
+        },
+        {
+          "id": 25855,
+          "name": "Verthunder III",
+          "start": 2383333,
+          "baseMs": 0,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 0,
+              "snapshot": 2383333,
+              "land": 3143333,
+              "xivCast": 0
+            },
+            {
+              "speed": 1546,
+              "cast": 0,
+              "snapshot": 2383333,
+              "land": 3143333,
+              "xivCast": 0
+            }
+          ],
+          "shift": 0,
+          "allSpeedSnapshots": [
+            2383333
+          ],
+          "allSpeedXivCast": [
+            0
+          ]
+        },
+        {
+          "id": 37004,
+          "name": "Jolt III",
+          "start": 4766667,
+          "baseMs": 2000,
+          "states": [
+            {
+              "speed": 1492,
+              "cast": 1900000,
+              "snapshot": 6166667,
+              "land": 6966667,
+              "xivCast": 1900000
+            },
+            {
+              "speed": 1546,
+              "cast": 1896000,
+              "snapshot": 6162667,
+              "land": 6962667,
+              "xivCast": 1890000
+            }
+          ],
+          "shift": -4000,
+          "allSpeedSnapshots": [
+            6168667,
+            6166667,
+            6164667,
+            6162667
+          ],
+          "allSpeedXivCast": [
+            1900000,
+            1890000
+          ]
+        }
+      ],
+      "autoCount": 0,
+      "autoMulti": null
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "legacyComparison": {
+    "jobs": 20,
+    "legacyGroups": 541,
+    "events": 1850,
+    "W": 212,
+    "candidates": 56
+  },
+  "direct": {
+    "jobs": 21,
+    "blocks": 73,
+    "events": 1998,
+    "W": 223,
+    "candidates": 58
+  },
+  "totalDamageLCM": 8000000000000,
+  "normalizedEventMultipliers": {
+    "DRG": 50,
+    "NIN": 20,
+    "RPR": 21
+  },
+  "war420": {
+    "variables": 5962,
+    "initialRows": 2285,
+    "baseKeys": 525,
+    "critKeys": 36,
+    "widths": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "blocks": [
+      0,
+      42,
+      45723,
+      80496
+    ],
+    "foodId": 49240,
+    "dps": "173624136227551419/6250000000000"
+  }
+}

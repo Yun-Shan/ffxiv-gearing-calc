@@ -1,0 +1,1020 @@
+{
+  "provenance": {
+    "commit": "8a350538b02a4d4377ecccaf83c34bca56716ff6",
+    "binarySha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+    "gameDataVersion": "2026.10.06.0000.0000",
+    "gameDataSource": {
+      "repository": "https://github.com/Asvel/ffxiv-gearing.git",
+      "commit": "8d75ef89c317401727066a28025fb4d860a92f20",
+      "importedAt": "2026-10-26T06:29:05.251Z"
+    }
+  },
+  "food": {
+    "cfg": {
+      "clanIndex": 0,
+      "maximizeTenacity": false,
+      "foodId": 0,
+      "jobId": "WAR",
+      "minItemLevel": 750,
+      "maxItemLevel": 795,
+      "objective": "damage",
+      "gcdChoices": [
+        2.47
+      ],
+      "forcedGear": {
+        "earrings": {
+          "id": 49715,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "necklace": {
+          "id": 49643,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "bracelet": {
+          "id": 46543,
+          "melds": [
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "ring": {
+          "id": 49653,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "ring2": {
+          "id": 49730,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "head": {
+          "id": 49680,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "hands": {
+          "id": 49682,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "feet": {
+          "id": 49607,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "legs": {
+          "id": 49683,
+          "melds": [
+            {
+              "stat": "DET",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "weapon": {
+          "id": 51002,
+          "customStats": {
+            "CRT": 447,
+            "DET": 447,
+            "SKS": 0,
+            "TEN": 108
+          }
+        },
+        "body": {
+          "id": 49604,
+          "melds": [
+            {
+              "stat": "DET",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        }
+      },
+      "minTenacity": 740
+    },
+    "before": {
+      "PDMG": 158,
+      "MDMG": 0,
+      "STR": 6395,
+      "CRT": 3496,
+      "DET": 3027,
+      "DHT": 1014,
+      "SKS": 582,
+      "TEN": 676,
+      "VIT": 7115,
+      "DLY": 3360
+    },
+    "counts": [
+      {
+        "size": 420,
+        "inTier": 40,
+        "maxTen": 742,
+        "possible": [
+          44086
+        ]
+      },
+      {
+        "size": 251,
+        "inTier": 32,
+        "maxTen": 676,
+        "possible": []
+      },
+      {
+        "size": 111,
+        "inTier": 30,
+        "maxTen": 676,
+        "possible": []
+      },
+      {
+        "size": 17,
+        "inTier": 3,
+        "maxTen": 676,
+        "possible": []
+      }
+    ],
+    "productionFood": [
+      {
+        "foodId": 0,
+        "feasibleGcds": [
+          2.48
+        ],
+        "returned": null
+      },
+      {
+        "foodId": 44086,
+        "feasibleGcds": [
+          2.47
+        ],
+        "returned": 44086,
+        "stats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6395,
+          "CRT": 3496,
+          "DET": 3027,
+          "DHT": 1014,
+          "SKS": 640,
+          "TEN": 742,
+          "VIT": 7279,
+          "DLY": 3360
+        },
+        "food": {
+          "id": 44086,
+          "icon": 24407,
+          "name": "奶油热巧克力",
+          "level": 670,
+          "stats": {
+            "VIT": 164,
+            "SKS": 110,
+            "TEN": 66
+          },
+          "statRates": {
+            "SKS": 10,
+            "VIT": 10,
+            "TEN": 10
+          },
+          "best": true,
+          "actualStats": {
+            "VIT": 164,
+            "SKS": 58,
+            "TEN": 66
+          },
+          "utilization": 84
+        }
+      }
+    ]
+  },
+  "delay": {
+    "cfg": {
+      "clanIndex": 0,
+      "maximizeTenacity": false,
+      "foodId": 44086,
+      "jobId": "WAR",
+      "minItemLevel": 180,
+      "maxItemLevel": 795,
+      "objective": "damage",
+      "gcdChoices": [
+        2.46
+      ],
+      "forcedGear": {
+        "earrings": {
+          "id": 49715,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "necklace": {
+          "id": 49643,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "bracelet": {
+          "id": 46543,
+          "melds": [
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "ring": {
+          "id": 49653,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "SKS",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "ring2": {
+          "id": 49730,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "head": {
+          "id": 49680,
+          "melds": [
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "hands": {
+          "id": 49682,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "feet": {
+          "id": 49607,
+          "melds": [
+            {
+              "stat": "CRT",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "legs": {
+          "id": 49683,
+          "melds": [
+            {
+              "stat": "DET",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        },
+        "body": {
+          "id": 49604,
+          "melds": [
+            {
+              "stat": "DET",
+              "grade": 12,
+              "value": 54
+            },
+            {
+              "stat": "DHT",
+              "grade": 12,
+              "value": 54
+            }
+          ]
+        }
+      },
+      "excludedGearIds": [
+        11664,
+        15572,
+        15586,
+        15600,
+        24322,
+        25040,
+        11436,
+        10288,
+        13599,
+        13239,
+        11512,
+        11767,
+        13225,
+        14018,
+        14314,
+        14872,
+        15183,
+        15305,
+        14390,
+        15225,
+        14576,
+        16629,
+        16154,
+        16176,
+        18035,
+        15239,
+        16253,
+        18113,
+        17449,
+        18191,
+        15253,
+        16329,
+        18269,
+        18347,
+        16052,
+        16467,
+        18425,
+        18503,
+        13881,
+        18581,
+        18659,
+        18737,
+        17819,
+        30070,
+        30813,
+        30829,
+        30845,
+        33599,
+        37319,
+        18815,
+        19127,
+        18971,
+        19773,
+        19205,
+        20945,
+        21944,
+        19283,
+        21960,
+        19361,
+        20961,
+        21976,
+        21697,
+        21479,
+        21992,
+        21323,
+        22927,
+        23233,
+        22854,
+        22943,
+        22979,
+        21401,
+        22959,
+        21495,
+        22870,
+        24041,
+        23770,
+        24057,
+        23552,
+        24073,
+        25630,
+        23396,
+        24645,
+        24912,
+        25710,
+        24474,
+        24661,
+        25790,
+        23474,
+        24677,
+        25870,
+        25950,
+        23568,
+        24693,
+        24709,
+        26030,
+        26110,
+        26190,
+        26270,
+        26350,
+        25220,
+        33889,
+        38543,
+        39551,
+        41602,
+        44978,
+        25390,
+        26430,
+        27598,
+        25470,
+        28383,
+        28273,
+        25550,
+        26937,
+        28291,
+        29406,
+        29004,
+        30230,
+        29181,
+        30510,
+        30599,
+        29261,
+        30769,
+        30787,
+        29039,
+        31815,
+        32653,
+        32260,
+        32671,
+        34082,
+        32420,
+        33361,
+        34157,
+        33484,
+        34232,
+        32500,
+        34307,
+        34382,
+        32278,
+        33464,
+        34457,
+        34532,
+        34607,
+        34682,
+        34044,
+        48175,
+        34852,
+        34927,
+        35022,
+        35097,
+        36720,
+        36925,
+        35172,
+        35247,
+        36945,
+        37744,
+        37858,
+        38402,
+        37933,
+        39014,
+        39186,
+        39126,
+        39206,
+        38008,
+        39146,
+        38083,
+        39166,
+        39632,
+        39922,
+        39942,
+        41838,
+        40017,
+        40822,
+        41915,
+        41035,
+        41992,
+        40092,
+        42069,
+        42146,
+        40167,
+        40934,
+        41681,
+        42223,
+        42300,
+        42377,
+        42454,
+        42571,
+        42698,
+        42775,
+        42872,
+        42949,
+        44746,
+        44698,
+        43026,
+        43103,
+        44723,
+        46012,
+        46456,
+        47074,
+        47871,
+        46478,
+        46897,
+        47030,
+        46986,
+        47052,
+        46555,
+        47008,
+        47314,
+        46632,
+        49251,
+        49484,
+        50034,
+        49506,
+        51112,
+        50895,
+        49583,
+        50980,
+        49660,
+        51002,
+        52301
+      ]
+    },
+    "ids": [
+      17606,
+      25024
+    ],
+    "runs": [
+      {
+        "candidateDominance": "off",
+        "counts": [
+          55,
+          55
+        ],
+        "selection": [
+          {
+            "locked": null,
+            "selected": 17606,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3440
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          },
+          {
+            "locked": 17606,
+            "selected": 17606,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3440
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          },
+          {
+            "locked": 25024,
+            "selected": 25024,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3360
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          }
+        ]
+      },
+      {
+        "candidateDominance": "on",
+        "counts": [
+          55,
+          0
+        ],
+        "selection": [
+          {
+            "locked": null,
+            "selected": 17606,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3440
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          },
+          {
+            "locked": 17606,
+            "selected": 17606,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3440
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          },
+          {
+            "locked": 25024,
+            "selected": 25024,
+            "melds": [
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "CRT",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              },
+              {
+                "stat": "TEN",
+                "value": 6,
+                "grade": 5
+              }
+            ],
+            "stats": {
+              "PDMG": 70,
+              "MDMG": 0,
+              "STR": 5618,
+              "CRT": 3061,
+              "DET": 2659,
+              "DHT": 1014,
+              "SKS": 700,
+              "TEN": 644,
+              "VIT": 6403,
+              "DLY": 3360
+            },
+            "score": 37.525493522852486,
+            "integerFactors": {
+              "weaponDamage": 116,
+              "mainStat": 2456,
+              "determination": 1111,
+              "tenacity": 1009,
+              "critical": 1141600,
+              "directHit": 4117,
+              "traitMultiplier": 1,
+              "gcdCentiseconds": 246
+            },
+            "product": "1501019740914099788800"
+          }
+        ]
+      }
+    ]
+  }
+}

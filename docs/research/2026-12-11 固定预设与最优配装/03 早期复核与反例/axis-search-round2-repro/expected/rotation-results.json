@@ -1,0 +1,2418 @@
+[
+  {
+    "job": "WHM",
+    "seconds": 125,
+    "note": "n counts DHT XII replaced by SPS XII, SPS=828+54n, DHT=1608-54n",
+    "samples": 20,
+    "templates": 19,
+    "pairs": 380,
+    "hits": 35353,
+    "max_hit_error": 3e-11,
+    "microsecond_rounding_changes": [],
+    "native_seed": "Normal DoT",
+    "native_suboptimal_n": [],
+    "n_best_for_each_best_seed_template": {
+      "Delay dot to 2s": [
+        11
+      ],
+      "Normal DoT": [
+        17
+      ]
+    },
+    "n_winner_locked": 17,
+    "n_winner_joint": 17,
+    "n_winner_joint_warning_free": 17,
+    "warning_free_n": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "warnings": {},
+    "witness": {},
+    "by_set": [
+      {
+        "n": 0,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21158.93783511123,
+        "native_rescored": 21158.93783511123,
+        "joint_dps": 21158.93783511123
+      },
+      {
+        "n": 1,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21110.034643475712,
+        "native_rescored": 21110.034643475712,
+        "joint_dps": 21110.034643475712
+      },
+      {
+        "n": 2,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21063.742117419475,
+        "native_rescored": 21063.742117419475,
+        "joint_dps": 21063.742117419475
+      },
+      {
+        "n": 3,
+        "native": "Delay dot to 2s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Delay dot to 4s",
+          "Delay dot to 6s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21243.974501013265,
+        "native_rescored": 21243.974501013265,
+        "joint_dps": 21243.974501013265
+      },
+      {
+        "n": 4,
+        "native": "Delay dot to 4s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Delay dot to 4s",
+          "Delay dot to 6s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21201.839976622658,
+        "native_rescored": 21201.839976622658,
+        "joint_dps": 21201.839976622658
+      },
+      {
+        "n": 5,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Delay dot to 4s",
+          "Delay dot to 6s",
+          "Normal DoT",
+          "Redot at 26s",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21152.04898935843,
+        "native_rescored": 21152.04898935843,
+        "joint_dps": 21152.04898935843
+      },
+      {
+        "n": 6,
+        "native": "Delay dot to 2s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Delay dot to 4s",
+          "Delay dot to 6s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21104.77710757572,
+        "native_rescored": 21104.77710757572,
+        "joint_dps": 21104.77710757572
+      },
+      {
+        "n": 7,
+        "native": "Delay dot to 2s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Delay dot to 4s",
+          "Delay dot to 6s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21059.98039237248,
+        "native_rescored": 21059.98039237248,
+        "joint_dps": 21059.98039237248
+      },
+      {
+        "n": 8,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21088.971560818118,
+        "native_rescored": 21088.971560818118,
+        "joint_dps": 21088.971560818118
+      },
+      {
+        "n": 9,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21038.99141699495,
+        "native_rescored": 21038.99141699495,
+        "joint_dps": 21038.99141699495
+      },
+      {
+        "n": 10,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 20996.65440228979,
+        "native_rescored": 20996.65440228979,
+        "joint_dps": 20996.65440228979
+      },
+      {
+        "n": 11,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21245.62848026647,
+        "native_rescored": 21245.62848026647,
+        "joint_dps": 21245.62848026647
+      },
+      {
+        "n": 12,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21197.32441393822,
+        "native_rescored": 21197.32441393822,
+        "joint_dps": 21197.32441393822
+      },
+      {
+        "n": 13,
+        "native": "Delay dot to 2s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21151.57077274624,
+        "native_rescored": 21151.57077274624,
+        "joint_dps": 21151.57077274624
+      },
+      {
+        "n": 14,
+        "native": "Delay dot to 2s",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21103.18499712775,
+        "native_rescored": 21103.18499712775,
+        "joint_dps": 21103.18499712775
+      },
+      {
+        "n": 15,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21052.19885918478,
+        "native_rescored": 21052.19885918478,
+        "joint_dps": 21052.19885918478
+      },
+      {
+        "n": 16,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21009.62704226208,
+        "native_rescored": 21009.62704226208,
+        "joint_dps": 21009.62704226208
+      },
+      {
+        "n": 17,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21255.486614300567,
+        "native_rescored": 21255.486614300567,
+        "joint_dps": 21255.486614300567
+      },
+      {
+        "n": 18,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21203.592587142193,
+        "native_rescored": 21203.592587142193,
+        "joint_dps": 21203.592587142193
+      },
+      {
+        "n": 19,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 21159.442961137152,
+        "native_rescored": 21159.442961137152,
+        "joint_dps": 21159.442961137152
+      }
+    ]
+  },
+  {
+    "job": "SCH",
+    "seconds": 125,
+    "note": "n counts DHT XII replaced by SPS XII, SPS=828+54n, DHT=1608-54n",
+    "samples": 20,
+    "templates": 19,
+    "pairs": 380,
+    "hits": 37278,
+    "max_hit_error": 1e-11,
+    "microsecond_rounding_changes": [],
+    "native_seed": "Delay dot to 6s",
+    "native_suboptimal_n": [],
+    "n_best_for_each_best_seed_template": {
+      "Delay dot to 6s": [
+        0
+      ],
+      "Delay dot to 8s": [
+        0
+      ]
+    },
+    "n_winner_locked": 0,
+    "n_winner_joint": 8,
+    "n_winner_joint_warning_free": 8,
+    "warning_free_n": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      19
+    ],
+    "warnings": {
+      "1": [
+        "[02:04.440] Ability Chain Strategem was used, but it is not ready for another 0.440s"
+      ],
+      "2": [
+        "[02:04.440] Ability Chain Strategem was used, but it is not ready for another 0.440s"
+      ],
+      "9": [
+        "[02:04.280] Ability Chain Strategem was used, but it is not ready for another 0.500s"
+      ],
+      "10": [
+        "[02:04.280] Ability Chain Strategem was used, but it is not ready for another 0.500s"
+      ],
+      "16": [
+        "[02:04.550] Ability Chain Strategem was used, but it is not ready for another 0.150s"
+      ],
+      "17": [
+        "[02:04.020] Ability Chain Strategem was used, but it is not ready for another 0.660s"
+      ],
+      "18": [
+        "[02:04.020] Ability Chain Strategem was used, but it is not ready for another 0.660s"
+      ]
+    },
+    "witness": {
+      "0": {
+        "stats": {
+          "PDMG": 0,
+          "MDMG": 155,
+          "MND": 6209,
+          "CRT": 2686,
+          "DET": 2138,
+          "DHT": 1608,
+          "SPS": 828,
+          "PIE": 1571,
+          "VIT": 6446,
+          "DLY": 3120
+        },
+        "gears": [
+          {
+            "id": 49512,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49551,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49552,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 50880,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49554,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49555,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49564,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49569,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49574,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49579,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 51185,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          }
+        ],
+        "gcd": 2.45,
+        "rotations": {
+          "Delay dot to 6s": {
+            "source_time": 126.15000000000008,
+            "source_dps": 17531.912635675315,
+            "exact": "356499026455957/20000000000",
+            "dps": 17824.95132279785,
+            "counts": {
+              "Broil IV direct crit+0": 41,
+              "Broil IV direct crit+1/10": 7,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+1/10": 10,
+              "Biolysis dot crit+0": 29,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.95000000000009
+          },
+          "Delay dot to 8s": {
+            "source_time": 126.15000000000008,
+            "source_dps": 17531.912635675315,
+            "exact": "356499026455957/20000000000",
+            "dps": 17824.95132279785,
+            "counts": {
+              "Broil IV direct crit+0": 41,
+              "Broil IV direct crit+1/10": 7,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+1/10": 10,
+              "Biolysis dot crit+0": 29,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.95000000000009
+          },
+          "Redot at 28s": {
+            "source_time": 126.15000000000008,
+            "source_dps": 17508.040289815224,
+            "exact": "356017187027117/20000000000",
+            "dps": 17800.85935135585,
+            "counts": {
+              "Broil IV direct crit+0": 40,
+              "Broil IV direct crit+1/10": 8,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+0": 39,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.95000000000009
+          }
+        }
+      },
+      "8": {
+        "stats": {
+          "PDMG": 0,
+          "MDMG": 155,
+          "MND": 6209,
+          "CRT": 2686,
+          "DET": 2138,
+          "DHT": 1176,
+          "SPS": 1260,
+          "PIE": 1571,
+          "VIT": 6446,
+          "DLY": 3120
+        },
+        "gears": [
+          {
+            "id": 49512,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49551,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49552,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 50880,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49554,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49555,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49564,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49569,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49574,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49579,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 51185,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          }
+        ],
+        "gcd": 2.4,
+        "rotations": {
+          "Redot at 28s": {
+            "source_time": 126.00000000000011,
+            "source_dps": 17588.341301645552,
+            "exact": "2232581931106443/125000000000",
+            "dps": 17860.655448851543,
+            "counts": {
+              "Broil IV direct crit+0": 41,
+              "Broil IV direct crit+1/10": 8,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+0": 40,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.80000000000013
+          },
+          "Delay dot to 6s": {
+            "source_time": 126.00000000000011,
+            "source_dps": 17461.72982585327,
+            "exact": "443325777031323/25000000000",
+            "dps": 17733.03108125292,
+            "counts": {
+              "Broil IV direct crit+0": 42,
+              "Broil IV direct crit+1/10": 7,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+1/10": 10,
+              "Biolysis dot crit+0": 28,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.80000000000013
+          },
+          "Delay dot to 8s": {
+            "source_time": 126.00000000000011,
+            "source_dps": 17461.72982585327,
+            "exact": "443325777031323/25000000000",
+            "dps": 17733.03108125292,
+            "counts": {
+              "Broil IV direct crit+0": 42,
+              "Broil IV direct crit+1/10": 7,
+              "Energy Drain direct crit+1/10": 6,
+              "Biolysis dot crit+1/10": 10,
+              "Biolysis dot crit+0": 28,
+              "Baneful Impaction dot crit+1/10": 5
+            },
+            "last_direct_land": 124.80000000000013
+          }
+        }
+      }
+    },
+    "by_set": [
+      {
+        "n": 0,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17824.95132279785,
+        "native_rescored": 17824.95132279785,
+        "joint_dps": 17824.95132279785
+      },
+      {
+        "n": 1,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17785.92432951629,
+        "native_rescored": 17785.92432951629,
+        "joint_dps": 17785.92432951629
+      },
+      {
+        "n": 2,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17750.113021099954,
+        "native_rescored": 17750.113021099954,
+        "joint_dps": 17750.113021099954
+      },
+      {
+        "n": 3,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17711.00178724822,
+        "native_rescored": 17711.00178724822,
+        "joint_dps": 17711.00178724822
+      },
+      {
+        "n": 4,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17679.306640255552,
+        "native_rescored": 17679.306640255552,
+        "joint_dps": 17679.306640255552
+      },
+      {
+        "n": 5,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17640.112887325497,
+        "native_rescored": 17640.112887325497,
+        "joint_dps": 17640.112887325497
+      },
+      {
+        "n": 6,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17604.10161181218,
+        "native_rescored": 17604.10161181218,
+        "joint_dps": 17604.10161181218
+      },
+      {
+        "n": 7,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 17569.04694690496,
+        "native_rescored": 17569.04694690496,
+        "joint_dps": 17569.04694690496
+      },
+      {
+        "n": 8,
+        "native": "Redot at 28s",
+        "best_templates": [
+          "Redot at 28s"
+        ],
+        "locked_dps": 17733.03108125292,
+        "native_rescored": 17860.655448851543,
+        "joint_dps": 17860.655448851543
+      },
+      {
+        "n": 9,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 17692.99177562231,
+        "native_rescored": 17820.49982041201,
+        "joint_dps": 17820.49982041201
+      },
+      {
+        "n": 10,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 17660.315999028287,
+        "native_rescored": 17787.834315926208,
+        "joint_dps": 17787.834315926208
+      },
+      {
+        "n": 11,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 17620.19588779543,
+        "native_rescored": 17747.59531632228,
+        "joint_dps": 17747.59531632228
+      },
+      {
+        "n": 12,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17583.145239938873,
+        "native_rescored": 17710.520990956295,
+        "joint_dps": 17710.520990956295
+      },
+      {
+        "n": 13,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17547.226628325378,
+        "native_rescored": 17674.511947268096,
+        "joint_dps": 17674.511947268096
+      },
+      {
+        "n": 14,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 17510.07928653163,
+        "native_rescored": 17637.33786941241,
+        "joint_dps": 17637.33786941241
+      },
+      {
+        "n": 15,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 17469.79587843983,
+        "native_rescored": 17596.930388166445,
+        "joint_dps": 17596.930388166445
+      },
+      {
+        "n": 16,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17721.176137626622,
+        "native_rescored": 17848.339317728,
+        "joint_dps": 17848.339317728
+      },
+      {
+        "n": 17,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17683.108761862615,
+        "native_rescored": 17810.24037660861,
+        "joint_dps": 17810.24037660861
+      },
+      {
+        "n": 18,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17641.881987824665,
+        "native_rescored": 17768.88545134648,
+        "joint_dps": 17768.88545134648
+      },
+      {
+        "n": 19,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 17608.082689266048,
+        "native_rescored": 17735.08294982592,
+        "joint_dps": 17735.08294982592
+      }
+    ]
+  },
+  {
+    "job": "AST",
+    "seconds": 125,
+    "note": "n counts DHT XII replaced by SPS XII, SPS=828+54n, DHT=1608-54n",
+    "samples": 20,
+    "templates": 19,
+    "pairs": 380,
+    "hits": 34998,
+    "max_hit_error": 2e-11,
+    "microsecond_rounding_changes": [],
+    "native_seed": "Delay dot to 6s",
+    "native_suboptimal_n": [],
+    "n_best_for_each_best_seed_template": {
+      "Delay dot to 6s": [
+        0
+      ],
+      "Delay dot to 8s": [
+        0
+      ]
+    },
+    "n_winner_locked": 0,
+    "n_winner_joint": 0,
+    "n_winner_joint_warning_free": 3,
+    "warning_free_n": [
+      3,
+      4,
+      5,
+      11,
+      12,
+      13,
+      19
+    ],
+    "warnings": {
+      "0": [
+        "[02:05.550] Ability Divination was used, but it is not ready for another 0.830s"
+      ],
+      "1": [
+        "[02:05.040] Ability Divination was used, but it is not ready for another 1.320s"
+      ],
+      "2": [
+        "[02:05.040] Ability Divination was used, but it is not ready for another 1.320s"
+      ],
+      "6": [
+        "[02:05.920] Ability Divination was used, but it is not ready for another 0.370s"
+      ],
+      "7": [
+        "[02:05.920] Ability Divination was used, but it is not ready for another 0.370s"
+      ],
+      "8": [
+        "[02:05.400] Ability Divination was used, but it is not ready for another 0.860s"
+      ],
+      "9": [
+        "[02:04.880] Ability Divination was used, but it is not ready for another 1.360s"
+      ],
+      "10": [
+        "[02:04.880] Ability Divination was used, but it is not ready for another 1.360s"
+      ],
+      "14": [
+        "[02:05.680] Ability Divination was used, but it is not ready for another 0.490s"
+      ],
+      "15": [
+        "[02:05.680] Ability Divination was used, but it is not ready for another 0.490s"
+      ],
+      "16": [
+        "[02:05.150] Ability Divination was used, but it is not ready for another 0.990s"
+      ],
+      "17": [
+        "[02:05.460] Ability Divination was used, but it is not ready for another 0.660s"
+      ],
+      "18": [
+        "[02:05.460] Ability Divination was used, but it is not ready for another 0.660s"
+      ]
+    },
+    "witness": {},
+    "by_set": [
+      {
+        "n": 0,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 16049.186735298332,
+        "native_rescored": 16049.186735298332,
+        "joint_dps": 16049.186735298332
+      },
+      {
+        "n": 1,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 16012.371097762407,
+        "native_rescored": 16012.371097762407,
+        "joint_dps": 16012.371097762407
+      },
+      {
+        "n": 2,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15977.772190265803,
+        "native_rescored": 15977.772190265803,
+        "joint_dps": 15977.772190265803
+      },
+      {
+        "n": 3,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15940.899963670774,
+        "native_rescored": 15940.899963670774,
+        "joint_dps": 15940.899963670774
+      },
+      {
+        "n": 4,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15910.399910437734,
+        "native_rescored": 15910.399910437734,
+        "joint_dps": 15910.399910437734
+      },
+      {
+        "n": 5,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15873.471272178773,
+        "native_rescored": 15873.471272178773,
+        "joint_dps": 15873.471272178773
+      },
+      {
+        "n": 6,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15838.736479982255,
+        "native_rescored": 15838.736479982255,
+        "joint_dps": 15838.736479982255
+      },
+      {
+        "n": 7,
+        "native": "Delay dot to 6s",
+        "best_templates": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ],
+        "locked_dps": 15805.550663881471,
+        "native_rescored": 15805.550663881471,
+        "joint_dps": 15805.550663881471
+      },
+      {
+        "n": 8,
+        "native": "Redot at 28s",
+        "best_templates": [
+          "Redot at 28s"
+        ],
+        "locked_dps": 15940.729129882611,
+        "native_rescored": 16042.07712990274,
+        "joint_dps": 16042.07712990274
+      },
+      {
+        "n": 9,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 15903.117319083238,
+        "native_rescored": 16004.365306887315,
+        "joint_dps": 16004.365306887315
+      },
+      {
+        "n": 10,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 15871.466480090688,
+        "native_rescored": 15972.71573429917,
+        "joint_dps": 15972.71573429917
+      },
+      {
+        "n": 11,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT",
+          "Redot at 28s"
+        ],
+        "locked_dps": 15833.800633199566,
+        "native_rescored": 15934.947915333747,
+        "joint_dps": 15934.947915333747
+      },
+      {
+        "n": 12,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 15798.595027951382,
+        "native_rescored": 15899.729569573443,
+        "joint_dps": 15899.729569573443
+      },
+      {
+        "n": 13,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 15764.721879035085,
+        "native_rescored": 15865.777085147218,
+        "joint_dps": 15865.777085147218
+      },
+      {
+        "n": 14,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15729.09539747548,
+        "native_rescored": 15830.122598131555,
+        "joint_dps": 15830.122598131555
+      },
+      {
+        "n": 15,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15691.319403414933,
+        "native_rescored": 15792.24063702165,
+        "joint_dps": 15792.24063702165
+      },
+      {
+        "n": 16,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15887.480397185562,
+        "native_rescored": 15988.408786178754,
+        "joint_dps": 15988.408786178754
+      },
+      {
+        "n": 17,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15851.13571829077,
+        "native_rescored": 15952.032401615528,
+        "joint_dps": 15952.032401615528
+      },
+      {
+        "n": 18,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15812.658126782424,
+        "native_rescored": 15913.445744913903,
+        "joint_dps": 15913.445744913903
+      },
+      {
+        "n": 19,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Delay dot to 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 15780.509203366655,
+        "native_rescored": 15881.300339387697,
+        "joint_dps": 15881.300339387697
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 125,
+    "note": "n counts DHT XII replaced by SPS XII, SPS=828+54n, DHT=1608-54n",
+    "samples": 20,
+    "templates": 11,
+    "pairs": 220,
+    "hits": 19698,
+    "max_hit_error": 2e-11,
+    "microsecond_rounding_changes": [],
+    "native_seed": "Normal DoT",
+    "native_suboptimal_n": [],
+    "n_best_for_each_best_seed_template": {
+      "DoT clip 2s": [
+        1
+      ],
+      "Normal DoT": [
+        9
+      ]
+    },
+    "n_winner_locked": 9,
+    "n_winner_joint": 1,
+    "n_winner_joint_warning_free": 1,
+    "warning_free_n": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "warnings": {},
+    "witness": {
+      "1": {
+        "stats": {
+          "PDMG": 0,
+          "MDMG": 155,
+          "MND": 6209,
+          "CRT": 2686,
+          "DET": 2138,
+          "DHT": 1554,
+          "SPS": 882,
+          "PIE": 1571,
+          "VIT": 6446,
+          "DLY": 2800
+        },
+        "gears": [
+          {
+            "id": 49522,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49551,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49552,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 50880,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49554,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49555,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49564,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49569,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49574,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49579,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 51185,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          }
+        ],
+        "gcd": 2.44,
+        "rotations": {
+          "DoT clip 2s": {
+            "source_time": 125.55999999999993,
+            "source_dps": 21415.743161314585,
+            "exact": "10503752778651/488281250",
+            "dps": 21511.68569067725,
+            "counts": {
+              "Dosis III direct crit+0": 44,
+              "Phlegma III direct crit+0": 4,
+              "Psyche direct crit+0": 2,
+              "Eukrasian Dosis III dot crit+0": 40
+            },
+            "last_direct_land": 124.67999999999994
+          },
+          "Normal DoT": {
+            "source_time": 125.55999999999992,
+            "source_dps": 21335.720364196524,
+            "exact": "10464504097377/488281250",
+            "dps": 21431.304391428097,
+            "counts": {
+              "Dosis III direct crit+0": 44,
+              "Phlegma III direct crit+0": 4,
+              "Psyche direct crit+0": 2,
+              "Eukrasian Dosis III dot crit+0": 39
+            },
+            "last_direct_land": 124.67999999999992
+          }
+        }
+      },
+      "9": {
+        "stats": {
+          "PDMG": 0,
+          "MDMG": 155,
+          "MND": 6209,
+          "CRT": 2686,
+          "DET": 2138,
+          "DHT": 1122,
+          "SPS": 1314,
+          "PIE": 1571,
+          "VIT": 6446,
+          "DLY": 2800
+        },
+        "gears": [
+          {
+            "id": 49522,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49551,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49552,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 50880,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49554,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "SPS",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49555,
+            "materias": [
+              [
+                "SPS",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49564,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49569,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49574,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49579,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 51185,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          }
+        ],
+        "gcd": 2.39,
+        "rotations": {
+          "Normal DoT": {
+            "source_time": 125.58000000000003,
+            "source_dps": 21362.667507172024,
+            "exact": "214617902844053/10000000000",
+            "dps": 21461.7902844053,
+            "counts": {
+              "Dosis III direct crit+0": 45,
+              "Phlegma III direct crit+0": 4,
+              "Psyche direct crit+0": 2,
+              "Eukrasian Dosis III dot crit+0": 40
+            },
+            "last_direct_land": 124.72000000000003
+          },
+          "DoT clip 2s": {
+            "source_time": 125.58000000000003,
+            "source_dps": 21362.667507172024,
+            "exact": "214617902844053/10000000000",
+            "dps": 21461.7902844053,
+            "counts": {
+              "Dosis III direct crit+0": 45,
+              "Phlegma III direct crit+0": 4,
+              "Psyche direct crit+0": 2,
+              "Eukrasian Dosis III dot crit+0": 40
+            },
+            "last_direct_land": 124.72000000000003
+          }
+        }
+      }
+    },
+    "by_set": [
+      {
+        "n": 0,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21227.06423255649,
+        "native_rescored": 21227.06423255649,
+        "joint_dps": 21227.06423255649
+      },
+      {
+        "n": 1,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21431.304391428097,
+        "native_rescored": 21511.68569067725,
+        "joint_dps": 21511.68569067725
+      },
+      {
+        "n": 2,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21384.694229465404,
+        "native_rescored": 21465.102113351775,
+        "joint_dps": 21465.102113351775
+      },
+      {
+        "n": 3,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21335.099541603497,
+        "native_rescored": 21415.457483821985,
+        "joint_dps": 21415.457483821985
+      },
+      {
+        "n": 4,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21373.506393204225,
+        "native_rescored": 21373.506393204225,
+        "joint_dps": 21373.506393204225
+      },
+      {
+        "n": 5,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21323.789372110274,
+        "native_rescored": 21323.789372110274,
+        "joint_dps": 21323.789372110274
+      },
+      {
+        "n": 6,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21196.6652520132,
+        "native_rescored": 21277.02768286704,
+        "joint_dps": 21277.02768286704
+      },
+      {
+        "n": 7,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21152.01157286464,
+        "native_rescored": 21232.33968940032,
+        "joint_dps": 21232.33968940032
+      },
+      {
+        "n": 8,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21105.141533697995,
+        "native_rescored": 21185.48957135285,
+        "joint_dps": 21185.48957135285
+      },
+      {
+        "n": 9,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21461.7902844053,
+        "native_rescored": 21461.7902844053,
+        "joint_dps": 21461.7902844053
+      },
+      {
+        "n": 10,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21419.1712069008,
+        "native_rescored": 21419.1712069008,
+        "joint_dps": 21419.1712069008
+      },
+      {
+        "n": 11,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21368.36548790873,
+        "native_rescored": 21368.36548790873,
+        "joint_dps": 21368.36548790873
+      },
+      {
+        "n": 12,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21240.190581411527,
+        "native_rescored": 21320.46922888514,
+        "joint_dps": 21320.46922888514
+      },
+      {
+        "n": 13,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21194.543552028674,
+        "native_rescored": 21274.78264844288,
+        "joint_dps": 21274.78264844288
+      },
+      {
+        "n": 14,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21146.18876680875,
+        "native_rescored": 21226.43197108585,
+        "joint_dps": 21226.43197108585
+      },
+      {
+        "n": 15,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 2s"
+        ],
+        "locked_dps": 21095.296706541456,
+        "native_rescored": 21175.4789603469,
+        "joint_dps": 21175.4789603469
+      },
+      {
+        "n": 16,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21132.6045413104,
+        "native_rescored": 21132.6045413104,
+        "joint_dps": 21132.6045413104
+      },
+      {
+        "n": 17,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21404.312385909685,
+        "native_rescored": 21404.312385909685,
+        "joint_dps": 21404.312385909685
+      },
+      {
+        "n": 18,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21352.376576813254,
+        "native_rescored": 21352.376576813254,
+        "joint_dps": 21352.376576813254
+      },
+      {
+        "n": 19,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21308.220096903937,
+        "native_rescored": 21308.220096903937,
+        "joint_dps": 21308.220096903937
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 135,
+    "note": "n counts DHT XII replaced by SPS XII, SPS=828+54n, DHT=1608-54n",
+    "samples": 20,
+    "templates": 11,
+    "pairs": 220,
+    "hits": 21548,
+    "max_hit_error": 2e-11,
+    "microsecond_rounding_changes": [],
+    "native_seed": "DoT clip 8s",
+    "native_suboptimal_n": [
+      0,
+      4,
+      5,
+      11,
+      16
+    ],
+    "n_best_for_each_best_seed_template": {
+      "DoT clip 2s": [
+        0
+      ],
+      "Normal DoT": [
+        0
+      ]
+    },
+    "n_winner_locked": 1,
+    "n_winner_joint": 0,
+    "n_winner_joint_warning_free": 0,
+    "warning_free_n": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "warnings": {},
+    "witness": {
+      "0": {
+        "stats": {
+          "PDMG": 0,
+          "MDMG": 155,
+          "MND": 6209,
+          "CRT": 2686,
+          "DET": 2138,
+          "DHT": 1608,
+          "SPS": 828,
+          "PIE": 1571,
+          "VIT": 6446,
+          "DLY": 2800
+        },
+        "gears": [
+          {
+            "id": 49522,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49551,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49552,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 50880,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49554,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49555,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49564,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49569,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49574,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 49579,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          },
+          {
+            "id": 51185,
+            "materias": [
+              [
+                "DHT",
+                12
+              ],
+              [
+                "DHT",
+                12
+              ]
+            ]
+          }
+        ],
+        "gcd": 2.45,
+        "rotations": {
+          "DoT clip 8s": {
+            "source_time": 135.88000000000005,
+            "source_dps": 21935.722189311622,
+            "exact": "781012896426301/36000000000",
+            "dps": 21694.80267850836,
+            "counts": {
+              "Dosis III direct crit+0": 45,
+              "Phlegma III direct crit+0": 5,
+              "Psyche direct crit+0": 3,
+              "Eukrasian Dosis III dot crit+0": 44
+            },
+            "last_direct_land": 135.00000000000006
+          },
+          "Normal DoT": {
+            "source_time": 135.83000000000004,
+            "source_dps": 21881.25947330743,
+            "exact": "264189464378609/12000000000",
+            "dps": 22015.788698217417,
+            "counts": {
+              "Dosis III direct crit+0": 47,
+              "Phlegma III direct crit+0": 5,
+              "Psyche direct crit+0": 3,
+              "Eukrasian Dosis III dot crit+0": 40
+            },
+            "last_direct_land": 134.95000000000005
+          }
+        }
+      }
+    },
+    "by_set": [
+      {
+        "n": 0,
+        "native": "DoT clip 8s",
+        "best_templates": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ],
+        "locked_dps": 21694.80267850836,
+        "native_rescored": 21694.80267850836,
+        "joint_dps": 22015.788698217417
+      },
+      {
+        "n": 1,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21953.63776672,
+        "native_rescored": 21953.63776672,
+        "joint_dps": 21953.63776672
+      },
+      {
+        "n": 2,
+        "native": "DoT clip 10s",
+        "best_templates": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21906.078021372316,
+        "native_rescored": 21906.078021372316,
+        "joint_dps": 21906.078021372316
+      },
+      {
+        "n": 3,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21855.400537668378,
+        "native_rescored": 21855.400537668378,
+        "joint_dps": 21855.400537668378
+      },
+      {
+        "n": 4,
+        "native": "DoT clip 8s",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21812.56938483591,
+        "native_rescored": 21812.56938483591,
+        "joint_dps": 21821.115478429216
+      },
+      {
+        "n": 5,
+        "native": "DoT clip 14s",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21761.818168983293,
+        "native_rescored": 21761.818168983293,
+        "joint_dps": 21769.75220402993
+      },
+      {
+        "n": 6,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21714.077013349,
+        "native_rescored": 21714.077013349,
+        "joint_dps": 21714.077013349
+      },
+      {
+        "n": 7,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21668.458274281482,
+        "native_rescored": 21668.458274281482,
+        "joint_dps": 21668.458274281482
+      },
+      {
+        "n": 8,
+        "native": "DoT clip 20s",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21923.779624926316,
+        "native_rescored": 21923.779624926316,
+        "joint_dps": 21923.779624926316
+      },
+      {
+        "n": 9,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21871.69605180902,
+        "native_rescored": 21876.699298237214,
+        "joint_dps": 21876.699298237214
+      },
+      {
+        "n": 10,
+        "native": "Normal DoT",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21828.257608381333,
+        "native_rescored": 21832.3926479744,
+        "joint_dps": 21832.3926479744
+      },
+      {
+        "n": 11,
+        "native": "DoT clip 12s",
+        "best_templates": [
+          "Normal DoT"
+        ],
+        "locked_dps": 21776.47790661937,
+        "native_rescored": 21776.47790661937,
+        "joint_dps": 21780.02131996575
+      },
+      {
+        "n": 12,
+        "native": "DoT clip 6s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 18s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 6s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21727.661543714188,
+        "native_rescored": 21727.661543714188,
+        "joint_dps": 21727.661543714188
+      },
+      {
+        "n": 13,
+        "native": "DoT clip 14s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 18s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 6s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21681.098791738787,
+        "native_rescored": 21681.098791738787,
+        "joint_dps": 21681.098791738787
+      },
+      {
+        "n": 14,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 18s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 6s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21631.81959534584,
+        "native_rescored": 21631.81959534584,
+        "joint_dps": 21631.81959534584
+      },
+      {
+        "n": 15,
+        "native": "DoT clip 6s",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 18s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 6s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21579.889874212055,
+        "native_rescored": 21579.889874212055,
+        "joint_dps": 21579.889874212055
+      },
+      {
+        "n": 16,
+        "native": "Normal DoT",
+        "best_templates": [
+          "DoT clip 14s",
+          "DoT clip 18s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21833.133287739733,
+        "native_rescored": 21832.990004473304,
+        "joint_dps": 21833.133287739733
+      },
+      {
+        "n": 17,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21783.283876292244,
+        "native_rescored": 21783.283876292244,
+        "joint_dps": 21783.283876292244
+      },
+      {
+        "n": 18,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21730.433529892354,
+        "native_rescored": 21730.433529892354,
+        "joint_dps": 21730.433529892354
+      },
+      {
+        "n": 19,
+        "native": "DoT clip 2s",
+        "best_templates": [
+          "DoT clip 12s",
+          "DoT clip 14s",
+          "DoT clip 16s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 4s",
+          "DoT clip 8s"
+        ],
+        "locked_dps": 21685.502280064,
+        "native_rescored": 21685.502280064,
+        "joint_dps": 21685.502280064
+      }
+    ]
+  }
+]

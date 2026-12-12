@@ -1,0 +1,644 @@
+[
+  {
+    "job": "SAM",
+    "gcd_cs": 207,
+    "seconds": 125,
+    "label": "2.07 GCD Rotation",
+    "cases": [
+      {
+        "speed": 1378,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "auto_snapshot_us": 120708000,
+          "multiplier": 1.13,
+          "buffs": [
+            "Fugetsu",
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "auto_snapshot_us": 120708000,
+          "multiplier": 1.13,
+          "buffs": [
+            "Fugetsu",
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      },
+      {
+        "speed": 1382,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "auto_snapshot_us": 120708000,
+          "multiplier": 1.13,
+          "buffs": [
+            "Fugetsu",
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "auto_snapshot_us": 120708000,
+          "multiplier": 1.13,
+          "buffs": [
+            "Fugetsu",
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      },
+      {
+        "speed": 1407,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120680000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      },
+      {
+        "speed": 1432,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120680000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      },
+      {
+        "speed": 1436,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120680000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      },
+      {
+        "speed": 1461,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120680000
+        },
+        "fixed": {
+          "total_nonauto_starts": 83,
+          "in_combat_starts": 81,
+          "landed_direct_incl_auto": 130,
+          "landed_auto": 52,
+          "ticks": {
+            "Higanbana": 37
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "auto_snapshot_us": 120618000,
+          "multiplier": 1,
+          "buffs": [
+            "Fuka"
+          ],
+          "jinpu_land_us": 120700000
+        }
+      }
+    ]
+  },
+  {
+    "job": "SAM",
+    "gcd_cs": 213,
+    "seconds": 180,
+    "label": "2.14 GCD Rotation",
+    "cases": [
+      {
+        "speed": 788,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 186,
+          "landed_auto": 74,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "last_auto_land_us": 180076000
+        },
+        "fixed": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 186,
+          "landed_auto": 74,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "last_auto_land_us": 180076000
+        }
+      },
+      {
+        "speed": 842,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 187,
+          "landed_auto": 75,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "last_auto_land_us": 179936000
+        },
+        "fixed": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 187,
+          "landed_auto": 75,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "last_auto_land_us": 179936000
+        }
+      },
+      {
+        "speed": 867,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 187,
+          "landed_auto": 75,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "last_auto_land_us": 179936000
+        },
+        "fixed": {
+          "total_nonauto_starts": 118,
+          "in_combat_starts": 116,
+          "landed_direct_incl_auto": 187,
+          "landed_auto": 75,
+          "ticks": {
+            "Higanbana": 54
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "last_auto_land_us": 179936000
+        }
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "gcd_cs": 236,
+    "seconds": 125,
+    "label": "DoT clip 6s",
+    "cases": [
+      {
+        "speed": 1572,
+        "food": 27873,
+        "raw": {
+          "total_nonauto_starts": 56,
+          "in_combat_starts": 55,
+          "landed_direct_incl_auto": 51,
+          "landed_auto": 0,
+          "ticks": {
+            "Eukrasian Dosis III": 38
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "first_start_us": -1520000,
+          "second_start_us": 840000,
+          "dot_land_us": [
+            2440000,
+            28540000,
+            57000000,
+            87820000
+          ]
+        },
+        "fixed": {
+          "total_nonauto_starts": 56,
+          "in_combat_starts": 55,
+          "landed_direct_incl_auto": 51,
+          "landed_auto": 0,
+          "ticks": {
+            "Eukrasian Dosis III": 38
+          },
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "first_start_us": -1520000,
+          "second_start_us": 840000,
+          "dot_land_us": [
+            2440000,
+            28540000,
+            57000000,
+            87820000
+          ]
+        }
+      },
+      {
+        "speed": 1629,
+        "food": 49244,
+        "raw": {
+          "total_nonauto_starts": 56,
+          "in_combat_starts": 55,
+          "landed_direct_incl_auto": 51,
+          "landed_auto": 0,
+          "ticks": {
+            "Eukrasian Dosis III": 39
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "first_start_us": -1510000,
+          "second_start_us": 850000,
+          "dot_land_us": [
+            2450000,
+            28550000,
+            57010000,
+            87830000
+          ]
+        },
+        "fixed": {
+          "total_nonauto_starts": 56,
+          "in_combat_starts": 55,
+          "landed_direct_incl_auto": 51,
+          "landed_auto": 0,
+          "ticks": {
+            "Eukrasian Dosis III": 39
+          },
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "first_start_us": -1510000,
+          "second_start_us": 850000,
+          "dot_land_us": [
+            2450000,
+            28550000,
+            57010000,
+            87830000
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "job": "VPR",
+    "gcd_cs": 204,
+    "seconds": 180,
+    "label": "Unnamed #1",
+    "cases": [
+      {
+        "speed": 1223,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 154,
+          "in_combat_starts": 153,
+          "landed_direct_incl_auto": 230,
+          "landed_auto": 79,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Uncoiled Fury",
+          "land_us": 180290000,
+          "uncoiled_twinfang_start_us": 180290000,
+          "uncoiled_twinfang_land_us": 180890000
+        },
+        "fixed": {
+          "total_nonauto_starts": 154,
+          "in_combat_starts": 153,
+          "landed_direct_incl_auto": 230,
+          "landed_auto": 79,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Uncoiled Fury",
+          "land_us": 180290000,
+          "uncoiled_twinfang_start_us": 180290000,
+          "uncoiled_twinfang_land_us": 180890000
+        }
+      },
+      {
+        "speed": 1277,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 155,
+          "in_combat_starts": 154,
+          "landed_direct_incl_auto": 231,
+          "landed_auto": 79,
+          "ticks": {},
+          "same_starts": false,
+          "same_order": false,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "skill": "Uncoiled Fury",
+          "land_us": 179960000,
+          "uncoiled_twinfang_start_us": 179960000,
+          "uncoiled_twinfang_land_us": 180560000
+        },
+        "fixed": {
+          "total_nonauto_starts": 154,
+          "in_combat_starts": 153,
+          "landed_direct_incl_auto": 230,
+          "landed_auto": 79,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Uncoiled Fury",
+          "land_us": 180290000,
+          "uncoiled_twinfang_start_us": 180290000,
+          "uncoiled_twinfang_land_us": 180890000
+        }
+      }
+    ]
+  },
+  {
+    "job": "VPR",
+    "gcd_cs": 208,
+    "seconds": 180,
+    "label": "Unnamed #1",
+    "cases": [
+      {
+        "speed": 791,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 150,
+          "in_combat_starts": 149,
+          "landed_direct_incl_auto": 227,
+          "landed_auto": 80,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Twinblood Bite",
+          "land_us": 180230000
+        },
+        "fixed": {
+          "total_nonauto_starts": 150,
+          "in_combat_starts": 149,
+          "landed_direct_incl_auto": 227,
+          "landed_auto": 80,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Twinblood Bite",
+          "land_us": 180230000
+        }
+      },
+      {
+        "speed": 845,
+        "food": 49240,
+        "raw": {
+          "total_nonauto_starts": 150,
+          "in_combat_starts": 149,
+          "landed_direct_incl_auto": 228,
+          "landed_auto": 80,
+          "ticks": {},
+          "same_starts": false,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": false,
+          "warnings": [],
+          "skill": "Twinblood Bite",
+          "land_us": 179980000
+        },
+        "fixed": {
+          "total_nonauto_starts": 150,
+          "in_combat_starts": 149,
+          "landed_direct_incl_auto": 227,
+          "landed_auto": 80,
+          "ticks": {},
+          "same_starts": true,
+          "same_order": true,
+          "input_output_match": true,
+          "same_signature": true,
+          "warnings": [],
+          "skill": "Twinblood Bite",
+          "land_us": 180230000
+        }
+      }
+    ]
+  }
+]

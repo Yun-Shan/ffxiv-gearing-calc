@@ -1,0 +1,2637 @@
+[
+  {
+    "jobId": "GNB",
+    "g": 250,
+    "pool": "control",
+    "skip": [
+      {
+        "warnings": [
+          "[GNB Sim][02:57.980] Attempted to use Gnashing Fang when you only have 0 carts"
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 250,
+    "pool": "real",
+    "skip": [
+      {
+        "warnings": [
+          "[GNB Sim][02:57.980] Attempted to use Gnashing Fang when you only have 0 carts"
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 249,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 442,
+        "calls": 113,
+        "fail": []
+      },
+      {
+        "from": 463,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 442,
+            "error": "Cooldown not ready: Double Down, time 69.12, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 69120000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 69120000,
+              "start": 69120000,
+              "ready": 69180000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 485,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 442,
+            "error": "Cooldown not ready: Double Down, time 69.06, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 69060000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 69060000,
+              "start": 69060000,
+              "ready": 69180000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 463,
+            "error": "Cooldown not ready: Double Down, time 69.06, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 69060000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 69060000,
+              "start": 69060000,
+              "ready": 69120000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 506,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 442,
+            "error": "Cooldown not ready: Double Down, time 69.00000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68910000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68910000,
+              "start": 69000000,
+              "ready": 69180000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 463,
+            "error": "Cooldown not ready: Double Down, time 69.00000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68910000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68910000,
+              "start": 69000000,
+              "ready": 69120000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 485,
+            "error": "Cooldown not ready: Double Down, time 69.00000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68910000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68910000,
+              "start": 69000000,
+              "ready": 69060000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 249,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 474,
+        "calls": 113,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 248,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 527,
+        "calls": 113,
+        "fail": []
+      },
+      {
+        "from": 549,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Double Down, time 68.84, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68840000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68840000,
+              "start": 68840000,
+              "ready": 68900000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 570,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Double Down, time 68.78, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68780000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68780000,
+              "start": 68780000,
+              "ready": 68900000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 549,
+            "error": "Cooldown not ready: Double Down, time 68.78, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68780000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68780000,
+              "start": 68780000,
+              "ready": 68840000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 592,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Double Down, time 68.72, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68720000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68720000,
+              "start": 68720000,
+              "ready": 68900000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 549,
+            "error": "Cooldown not ready: Double Down, time 68.72, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68720000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68720000,
+              "start": 68720000,
+              "ready": 68840000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 570,
+            "error": "Cooldown not ready: Double Down, time 68.72, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68720000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68720000,
+              "start": 68720000,
+              "ready": 68780000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 248,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 528,
+        "calls": 113,
+        "fail": []
+      },
+      {
+        "from": 582,
+        "calls": 113,
+        "fail": [
+          {
+            "to": 528,
+            "error": "Cooldown not ready: Double Down, time 68.78, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68780000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68780000,
+              "start": 68780000,
+              "ready": 68900000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 247,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 613,
+        "calls": 114,
+        "fail": []
+      },
+      {
+        "from": 634,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Double Down, time 68.56, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68560000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68560000,
+              "start": 68560000,
+              "ready": 68620000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 656,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Double Down, time 68.5, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68500000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68500000,
+              "start": 68500000,
+              "ready": 68620000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 634,
+            "error": "Cooldown not ready: Double Down, time 68.5, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68500000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68500000,
+              "start": 68500000,
+              "ready": 68560000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 677,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Double Down, time 68.44, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68440000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68440000,
+              "start": 68440000,
+              "ready": 68620000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 634,
+            "error": "Cooldown not ready: Double Down, time 68.44, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68440000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68440000,
+              "start": 68440000,
+              "ready": 68560000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 656,
+            "error": "Cooldown not ready: Double Down, time 68.44, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68440000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68440000,
+              "start": 68440000,
+              "ready": 68500000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 247,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 636,
+        "calls": 114,
+        "fail": []
+      },
+      {
+        "from": 690,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 636,
+            "error": "Cooldown not ready: Double Down, time 68.44, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68440000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68440000,
+              "start": 68440000,
+              "ready": 68560000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 246,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 698,
+        "calls": 114,
+        "fail": []
+      },
+      {
+        "from": 720,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 698,
+            "error": "Cooldown not ready: Double Down, time 68.28, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68280000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68280000,
+              "start": 68280000,
+              "ready": 68340000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 741,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 698,
+            "error": "Cooldown not ready: Double Down, time 68.22, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68220000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68220000,
+              "start": 68220000,
+              "ready": 68340000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 720,
+            "error": "Cooldown not ready: Double Down, time 68.22, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68220000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68220000,
+              "start": 68220000,
+              "ready": 68280000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 763,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 698,
+            "error": "Cooldown not ready: Double Down, time 68.16000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67500000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67500000,
+              "start": 68160000,
+              "ready": 68340000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 720,
+            "error": "Cooldown not ready: Double Down, time 68.16000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67500000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67500000,
+              "start": 68160000,
+              "ready": 68280000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 741,
+            "error": "Cooldown not ready: Double Down, time 68.16000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67500000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67500000,
+              "start": 68160000,
+              "ready": 68220000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 246,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 744,
+        "calls": 114,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 245,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 784,
+        "calls": 114,
+        "fail": []
+      },
+      {
+        "from": 805,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 784,
+            "error": "Cooldown not ready: Double Down, time 68, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 68000000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 68000000,
+              "start": 68000000,
+              "ready": 68060000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 827,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 784,
+            "error": "Cooldown not ready: Double Down, time 67.94, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67940000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67940000,
+              "start": 67940000,
+              "ready": 68060000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 805,
+            "error": "Cooldown not ready: Double Down, time 67.94, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67940000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67940000,
+              "start": 67940000,
+              "ready": 68000000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 848,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 784,
+            "error": "Cooldown not ready: Double Down, time 67.88000000000004, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67230000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67230000,
+              "start": 67880000,
+              "ready": 68060000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 805,
+            "error": "Cooldown not ready: Double Down, time 67.88000000000004, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67230000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67230000,
+              "start": 67880000,
+              "ready": 68000000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 827,
+            "error": "Cooldown not ready: Double Down, time 67.88000000000004, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67230000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67230000,
+              "start": 67880000,
+              "ready": 67940000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 245,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 798,
+        "calls": 114,
+        "fail": []
+      },
+      {
+        "from": 852,
+        "calls": 114,
+        "fail": [
+          {
+            "to": 798,
+            "error": "Cooldown not ready: Double Down, time 67.88000000000004, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67230000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67230000,
+              "start": 67880000,
+              "ready": 68060000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 244,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 870,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 891,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 870,
+            "error": "Cooldown not ready: Double Down, time 67.72, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67720000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67720000,
+              "start": 67720000,
+              "ready": 67780000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 912,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 870,
+            "error": "Cooldown not ready: Double Down, time 67.66, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67660000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67660000,
+              "start": 67660000,
+              "ready": 67780000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 891,
+            "error": "Cooldown not ready: Double Down, time 67.66, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67660000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67660000,
+              "start": 67660000,
+              "ready": 67720000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 934,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 870,
+            "error": "Cooldown not ready: Double Down, time 67.6, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67600000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67600000,
+              "start": 67600000,
+              "ready": 67780000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 891,
+            "error": "Cooldown not ready: Double Down, time 67.6, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67600000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67600000,
+              "start": 67600000,
+              "ready": 67720000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 912,
+            "error": "Cooldown not ready: Double Down, time 67.6, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67600000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67600000,
+              "start": 67600000,
+              "ready": 67660000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 244,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 906,
+        "calls": 115,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 243,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 955,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 976,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 955,
+            "error": "Cooldown not ready: Double Down, time 67.44, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67440000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67440000,
+              "start": 67440000,
+              "ready": 67500000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 998,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 955,
+            "error": "Cooldown not ready: Double Down, time 67.38, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67380000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67380000,
+              "start": 67380000,
+              "ready": 67500000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 976,
+            "error": "Cooldown not ready: Double Down, time 67.38, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67380000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67380000,
+              "start": 67380000,
+              "ready": 67440000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1019,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 955,
+            "error": "Cooldown not ready: Double Down, time 67.32000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67300000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67300000,
+              "start": 67320000,
+              "ready": 67500000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 976,
+            "error": "Cooldown not ready: Double Down, time 67.32000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67300000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67300000,
+              "start": 67320000,
+              "ready": 67440000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 998,
+            "error": "Cooldown not ready: Double Down, time 67.32000000000001, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67300000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67300000,
+              "start": 67320000,
+              "ready": 67380000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 243,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 960,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 1014,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 960,
+            "error": "Cooldown not ready: Double Down, time 67.38, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67380000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67380000,
+              "start": 67380000,
+              "ready": 67500000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 242,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 1041,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 1062,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1041,
+            "error": "Cooldown not ready: Double Down, time 67.16, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67160000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67160000,
+              "start": 67160000,
+              "ready": 67220000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1083,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1041,
+            "error": "Cooldown not ready: Double Down, time 67.1, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67100000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67100000,
+              "start": 67100000,
+              "ready": 67220000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1062,
+            "error": "Cooldown not ready: Double Down, time 67.1, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67100000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67100000,
+              "start": 67100000,
+              "ready": 67160000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1105,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1041,
+            "error": "Cooldown not ready: Double Down, time 67.04000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67020000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67020000,
+              "start": 67040000,
+              "ready": 67220000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1062,
+            "error": "Cooldown not ready: Double Down, time 67.04000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67020000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67020000,
+              "start": 67040000,
+              "ready": 67160000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1083,
+            "error": "Cooldown not ready: Double Down, time 67.04000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67020000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67020000,
+              "start": 67040000,
+              "ready": 67100000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 242,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 1068,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 1122,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1068,
+            "error": "Cooldown not ready: Double Down, time 67.04000000000003, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 67020000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 67020000,
+              "start": 67040000,
+              "ready": 67160000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 241,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 1126,
+        "calls": 115,
+        "fail": []
+      },
+      {
+        "from": 1148,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1126,
+            "error": "Cooldown not ready: Double Down, time 66.88, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66880000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66880000,
+              "start": 66880000,
+              "ready": 66940000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1169,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1126,
+            "error": "Cooldown not ready: Double Down, time 66.82, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66820000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66820000,
+              "start": 66820000,
+              "ready": 66940000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1148,
+            "error": "Cooldown not ready: Double Down, time 66.82, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66820000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66820000,
+              "start": 66820000,
+              "ready": 66880000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1190,
+        "calls": 115,
+        "fail": [
+          {
+            "to": 1126,
+            "error": "Cooldown not ready: Double Down, time 66.76, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66760000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66760000,
+              "start": 66760000,
+              "ready": 66940000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1148,
+            "error": "Cooldown not ready: Double Down, time 66.76, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66760000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66760000,
+              "start": 66760000,
+              "ready": 66880000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1169,
+            "error": "Cooldown not ready: Double Down, time 66.76, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66760000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66760000,
+              "start": 66760000,
+              "ready": 66820000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 241,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1176,
+        "calls": 115,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 240,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 1212,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1233,
+        "calls": 117,
+        "fail": [
+          {
+            "to": 1212,
+            "error": "Cooldown not ready: Double Down, time 126.6, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 126600000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 126600000,
+              "start": 126600000,
+              "ready": 126660000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1254,
+        "calls": 117,
+        "fail": [
+          {
+            "to": 1212,
+            "error": "Cooldown not ready: Double Down, time 66.53999999999999, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66540000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66540000,
+              "start": 66540000,
+              "ready": 66660000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1233,
+            "error": "Cooldown not ready: Double Down, time 66.53999999999999, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66540000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66540000,
+              "start": 66540000,
+              "ready": 66600000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 1276,
+        "calls": 117,
+        "fail": [
+          {
+            "to": 1212,
+            "error": "Cooldown not ready: Double Down, time 66.48, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66480000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66480000,
+              "start": 66480000,
+              "ready": 66660000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1233,
+            "error": "Cooldown not ready: Double Down, time 66.48, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66480000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66480000,
+              "start": 66480000,
+              "ready": 66600000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 1254,
+            "error": "Cooldown not ready: Double Down, time 66.48, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66480000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66480000,
+              "start": 66480000,
+              "ready": 66540000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 240,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 1230,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1284,
+        "calls": 117,
+        "fail": [
+          {
+            "to": 1230,
+            "error": "Cooldown not ready: Double Down, time 66.48, in combat: true",
+            "at": {
+              "name": "Double Down",
+              "at": 66480000
+            },
+            "late": {
+              "name": "Double Down",
+              "at": 66480000,
+              "start": 66480000,
+              "ready": 66660000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 239,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1297,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1319,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1340,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1361,
+        "calls": 117,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 239,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1338,
+        "calls": 117,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 238,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1383,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1404,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1426,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1447,
+        "calls": 117,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 238,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1392,
+        "calls": 117,
+        "fail": []
+      },
+      {
+        "from": 1446,
+        "calls": 117,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 237,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1468,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1490,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1511,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1532,
+        "calls": 118,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 237,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1500,
+        "calls": 118,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 236,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1554,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1575,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1597,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1618,
+        "calls": 118,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "GNB",
+    "g": 236,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1554,
+        "calls": 118,
+        "fail": []
+      },
+      {
+        "from": 1608,
+        "calls": 118,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 248,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 527,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 549,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Air Anchor, time 163.32, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 163320000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 163320000,
+              "start": 163920000,
+              "ready": 163920000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 570,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Air Anchor, time 38.53999999999999, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38540000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38540000,
+              "start": 39140000,
+              "ready": 39200000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 549,
+            "error": "Cooldown not ready: Air Anchor, time 38.53999999999999, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38540000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38540000,
+              "start": 39140000,
+              "ready": 39160000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 592,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 527,
+            "error": "Cooldown not ready: Air Anchor, time 38.53999999999999, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38540000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38540000,
+              "start": 39140000,
+              "ready": 39200000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 549,
+            "error": "Cooldown not ready: Air Anchor, time 38.53999999999999, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38540000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38540000,
+              "start": 39140000,
+              "ready": 39160000
+            },
+            "warnings": [],
+            "first": null
+          },
+          {
+            "to": 570,
+            "error": "Cooldown not ready: Chainsaw, time 123.52000000000008, in combat: true",
+            "at": {
+              "name": "Chainsaw",
+              "at": 123520000
+            },
+            "late": {
+              "name": "Chainsaw",
+              "at": 123520000,
+              "start": 124120000,
+              "ready": 124180000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 248,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 604,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 247,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 613,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 634,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Air Anchor, time 38.41, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38410000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38410000,
+              "start": 39010000,
+              "ready": 39040000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 656,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Air Anchor, time 38.41, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38410000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38410000,
+              "start": 39010000,
+              "ready": 39040000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      },
+      {
+        "from": 677,
+        "calls": 143,
+        "fail": [
+          {
+            "to": 613,
+            "error": "Cooldown not ready: Air Anchor, time 38.41, in combat: true",
+            "at": {
+              "name": "Air Anchor",
+              "at": 38410000
+            },
+            "late": {
+              "name": "Air Anchor",
+              "at": 38410000,
+              "start": 39010000,
+              "ready": 39040000
+            },
+            "warnings": [],
+            "first": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 247,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 658,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 683,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 246,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 698,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 720,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 741,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 763,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 246,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 712,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 737,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 766,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 245,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 784,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 805,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 827,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 848,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 245,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 791,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 820,
+        "calls": 143,
+        "fail": []
+      },
+      {
+        "from": 845,
+        "calls": 143,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 244,
+    "pool": "control",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 870,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 891,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 912,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 934,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 244,
+    "pool": "real",
+    "nativeDiff": true,
+    "tests": [
+      {
+        "from": 874,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 899,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 928,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 953,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 243,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 955,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 976,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 998,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1019,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 243,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 982,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1007,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1036,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 242,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1041,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1062,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1083,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1105,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 242,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1061,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1090,
+        "calls": 144,
+        "fail": []
+      },
+      {
+        "from": 1115,
+        "calls": 144,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 241,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1126,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1148,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1169,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1190,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 241,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1144,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1169,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1198,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 240,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1212,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1233,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1254,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1276,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 240,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1223,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1252,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1277,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 239,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1297,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1319,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1340,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1361,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 239,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1306,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1331,
+        "calls": 145,
+        "fail": []
+      },
+      {
+        "from": 1360,
+        "calls": 145,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 238,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1383,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1404,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1426,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1447,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 238,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1385,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1414,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1439,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 237,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1468,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1490,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1511,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1532,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 237,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1468,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1493,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1522,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1547,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 236,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1554,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1575,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1597,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1618,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 236,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1576,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1601,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1630,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 235,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1639,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1661,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1682,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1704,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 235,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1655,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1684,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1709,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 234,
+    "pool": "control",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1725,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1746,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1768,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1789,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  },
+  {
+    "jobId": "MCH",
+    "g": 234,
+    "pool": "real",
+    "nativeDiff": false,
+    "tests": [
+      {
+        "from": 1738,
+        "calls": 146,
+        "fail": []
+      },
+      {
+        "from": 1763,
+        "calls": 146,
+        "fail": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,1592 @@
+[
+  {
+    "job": "SCH",
+    "seconds": 125,
+    "ticks": "phase0",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 19,
+    "pairs": 446386,
+    "cleanSpeeds": 24,
+    "profiles": {
+      "original": 741,
+      "distinct": 397,
+      "undominated": 184,
+      "kernels": 234
+    },
+    "seed": "Delay dot to 6s",
+    "locked": {
+      "template": "Delay dot to 6s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "55821043975917/3125000000",
+      "dps": 17862.73407229344,
+      "bestForSameStats": [
+        "Delay dot to 6s",
+        "Delay dot to 8s"
+      ]
+    },
+    "best": {
+      "template": "Redot at 28s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 690,
+        "SPS": 1260
+      },
+      "warningFreeSpeed": true,
+      "exact": "1118322123993039/62500000000",
+      "dps": 17893.153983888624,
+      "bestForSameStats": [
+        "Redot at 28s"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "Redot at 28s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 690,
+        "SPS": 1260
+      },
+      "warningFreeSpeed": true,
+      "exact": "1118322123993039/62500000000",
+      "dps": 17893.153983888624,
+      "bestForSameStats": [
+        "Redot at 28s"
+      ]
+    },
+    "suboptimalFixedPoints": [
+      {
+        "template": "Delay dot to 6s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1122,
+          "SPS": 828
+        },
+        "warningFreeSpeed": true,
+        "exact": "55821043975917/3125000000",
+        "dps": 17862.73407229344,
+        "bestForSameStats": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ]
+      },
+      {
+        "template": "Delay dot to 8s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1122,
+          "SPS": 828
+        },
+        "warningFreeSpeed": true,
+        "exact": "55821043975917/3125000000",
+        "dps": 17862.73407229344,
+        "bestForSameStats": [
+          "Delay dot to 6s",
+          "Delay dot to 8s"
+        ]
+      }
+    ],
+    "winnerGear": [
+      {
+        "id": 49512,
+        "materias": [
+          [
+            "SPS",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "SPS",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "SPS",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "SPS",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ],
+    "synthetic_ally": {
+      "snapshot_us": 25450000,
+      "base": 70000,
+      "critBuff": 0.1,
+      "critMultiplier": 1.6,
+      "DPS_pick": {
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 690,
+          "SPS": 1260
+        },
+        "strategy": "Redot at 28s",
+        "noWarning": true,
+        "personal": 17893.153983888624,
+        "chain_us": [
+          5400000,
+          125400000
+        ],
+        "credited": 0.0,
+        "rdps": 17893.153983888624
+      },
+      "rDPS_pick": {
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1122,
+          "SPS": 828
+        },
+        "strategy": "Delay dot to 8s",
+        "noWarning": true,
+        "personal": 17862.73407229344,
+        "chain_us": [
+          5500000,
+          125550000
+        ],
+        "credited": 33.6,
+        "rdps": 17896.33407229344
+      },
+      "winnerGear": [
+        {
+          "id": 49512,
+          "materias": [
+            [
+              "DHT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49551,
+          "materias": [
+            [
+              "DHT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49552,
+          "materias": [
+            [
+              "DHT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 50880,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49554,
+          "materias": [
+            [
+              "DHT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49555,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "CRT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49564,
+          "materias": [
+            [
+              "DHT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49569,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "DET",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49574,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "CRT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 49579,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        },
+        {
+          "id": 51185,
+          "materias": [
+            [
+              "CRT",
+              12
+            ],
+            [
+              "DHT",
+              12
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "job": "SCH",
+    "seconds": 125,
+    "ticks": "uniform",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 19,
+    "pairs": 446386,
+    "cleanSpeeds": 24,
+    "profiles": {
+      "original": 741,
+      "distinct": 482,
+      "undominated": 156,
+      "kernels": 234
+    },
+    "seed": "Delay dot to 6s",
+    "locked": {
+      "template": "Delay dot to 6s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "167258096136784081/9375000000000",
+      "dps": 17840.863587923635,
+      "bestForSameStats": [
+        "Delay dot to 4s"
+      ]
+    },
+    "best": {
+      "template": "Delay dot to 4s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "2795690696452511/156250000000",
+      "dps": 17892.42045729607,
+      "bestForSameStats": [
+        "Delay dot to 4s"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "Delay dot to 4s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "2795690696452511/156250000000",
+      "dps": 17892.42045729607,
+      "bestForSameStats": [
+        "Delay dot to 4s"
+      ]
+    },
+    "suboptimalFixedPoints": [],
+    "winnerGear": [
+      {
+        "id": 49512,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 125,
+    "ticks": "phase0",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 11,
+    "pairs": 258434,
+    "cleanSpeeds": 39,
+    "profiles": {
+      "original": 429,
+      "distinct": 240,
+      "undominated": 78,
+      "kernels": 117
+    },
+    "seed": "Normal DoT",
+    "locked": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 636,
+        "SPS": 1314
+      },
+      "warningFreeSpeed": true,
+      "exact": "41979925549523/1953125000",
+      "dps": 21493.721881355777,
+      "bestForSameStats": [
+        "DoT clip 2s",
+        "Normal DoT"
+      ]
+    },
+    "best": {
+      "template": "DoT clip 2s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "10524186879999/488281250",
+      "dps": 21553.534730237952,
+      "bestForSameStats": [
+        "DoT clip 2s"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "DoT clip 2s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "10524186879999/488281250",
+      "dps": 21553.534730237952,
+      "bestForSameStats": [
+        "DoT clip 2s"
+      ]
+    },
+    "suboptimalFixedPoints": [
+      {
+        "template": "Normal DoT",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 636,
+          "SPS": 1314
+        },
+        "warningFreeSpeed": true,
+        "exact": "41979925549523/1953125000",
+        "dps": 21493.721881355777,
+        "bestForSameStats": [
+          "DoT clip 2s",
+          "Normal DoT"
+        ]
+      }
+    ],
+    "winnerGear": [
+      {
+        "id": 49522,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 125,
+    "ticks": "uniform",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 11,
+    "pairs": 258434,
+    "cleanSpeeds": 39,
+    "profiles": {
+      "original": 429,
+      "distinct": 310,
+      "undominated": 78,
+      "kernels": 117
+    },
+    "seed": "Normal DoT",
+    "locked": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "1050688623726963/48828125000",
+      "dps": 21518.1030139282,
+      "bestForSameStats": [
+        "Normal DoT"
+      ]
+    },
+    "best": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "1050688623726963/48828125000",
+      "dps": 21518.1030139282,
+      "bestForSameStats": [
+        "Normal DoT"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "1050688623726963/48828125000",
+      "dps": 21518.1030139282,
+      "bestForSameStats": [
+        "Normal DoT"
+      ]
+    },
+    "suboptimalFixedPoints": [],
+    "winnerGear": [
+      {
+        "id": 49522,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "SPS",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 135,
+    "ticks": "phase0",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 11,
+    "pairs": 258434,
+    "cleanSpeeds": 39,
+    "profiles": {
+      "original": 429,
+      "distinct": 129,
+      "undominated": 78,
+      "kernels": 117
+    },
+    "seed": "DoT clip 8s",
+    "locked": {
+      "template": "DoT clip 8s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "773309381429/35156250",
+      "dps": 21996.35573842489,
+      "bestForSameStats": [
+        "DoT clip 10s",
+        "DoT clip 14s",
+        "DoT clip 20s",
+        "DoT clip 2s",
+        "DoT clip 8s"
+      ]
+    },
+    "best": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "62029816939259/2812500000",
+      "dps": 22055.046022847644,
+      "bestForSameStats": [
+        "DoT clip 2s",
+        "Normal DoT"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "62029816939259/2812500000",
+      "dps": 22055.046022847644,
+      "bestForSameStats": [
+        "DoT clip 2s",
+        "Normal DoT"
+      ]
+    },
+    "suboptimalFixedPoints": [
+      {
+        "template": "DoT clip 8s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1068,
+          "SPS": 882
+        },
+        "warningFreeSpeed": true,
+        "exact": "773309381429/35156250",
+        "dps": 21996.35573842489,
+        "bestForSameStats": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ]
+      },
+      {
+        "template": "DoT clip 10s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1068,
+          "SPS": 882
+        },
+        "warningFreeSpeed": true,
+        "exact": "773309381429/35156250",
+        "dps": 21996.35573842489,
+        "bestForSameStats": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ]
+      },
+      {
+        "template": "DoT clip 14s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1068,
+          "SPS": 882
+        },
+        "warningFreeSpeed": true,
+        "exact": "773309381429/35156250",
+        "dps": 21996.35573842489,
+        "bestForSameStats": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ]
+      },
+      {
+        "template": "DoT clip 20s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1068,
+          "SPS": 882
+        },
+        "warningFreeSpeed": true,
+        "exact": "773309381429/35156250",
+        "dps": 21996.35573842489,
+        "bestForSameStats": [
+          "DoT clip 10s",
+          "DoT clip 14s",
+          "DoT clip 20s",
+          "DoT clip 2s",
+          "DoT clip 8s"
+        ]
+      }
+    ],
+    "winnerGear": [
+      {
+        "id": 49522,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "job": "SGE",
+    "seconds": 135,
+    "ticks": "uniform",
+    "physical": 1007769600,
+    "panels": 23494,
+    "speeds": 39,
+    "templates": 11,
+    "pairs": 258434,
+    "cleanSpeeds": 39,
+    "profiles": {
+      "original": 429,
+      "distinct": 161,
+      "undominated": 78,
+      "kernels": 117
+    },
+    "seed": "DoT clip 8s",
+    "locked": {
+      "template": "DoT clip 8s",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1068,
+        "SPS": 882
+      },
+      "warningFreeSpeed": true,
+      "exact": "772208431437131/35156250000",
+      "dps": 21965.03982754506,
+      "bestForSameStats": [
+        "DoT clip 10s"
+      ]
+    },
+    "best": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "22303038128208331/1012500000000",
+      "dps": 22027.691978477364,
+      "bestForSameStats": [
+        "Normal DoT"
+      ]
+    },
+    "bestOnWarningFreeSpeeds": {
+      "template": "Normal DoT",
+      "stats": {
+        "CRT": 3118,
+        "DET": 2192,
+        "DHT": 1122,
+        "SPS": 828
+      },
+      "warningFreeSpeed": true,
+      "exact": "22303038128208331/1012500000000",
+      "dps": 22027.691978477364,
+      "bestForSameStats": [
+        "Normal DoT"
+      ]
+    },
+    "suboptimalFixedPoints": [
+      {
+        "template": "DoT clip 10s",
+        "stats": {
+          "CRT": 3118,
+          "DET": 2192,
+          "DHT": 1068,
+          "SPS": 882
+        },
+        "warningFreeSpeed": true,
+        "exact": "1160645612614657/52734375000",
+        "dps": 22009.2797651372,
+        "bestForSameStats": [
+          "DoT clip 10s"
+        ]
+      }
+    ],
+    "winnerGear": [
+      {
+        "id": 49522,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49551,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49552,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 50880,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49554,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49555,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49564,
+        "materias": [
+          [
+            "DHT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49569,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DET",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49574,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "CRT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 49579,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      },
+      {
+        "id": 51185,
+        "materias": [
+          [
+            "CRT",
+            12
+          ],
+          [
+            "DHT",
+            12
+          ]
+        ]
+      }
+    ]
+  }
+]

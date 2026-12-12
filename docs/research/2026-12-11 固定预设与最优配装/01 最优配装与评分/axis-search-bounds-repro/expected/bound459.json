@@ -1,0 +1,61 @@
+{
+  "rows": 459,
+  "presets": 1,
+  "scope": "WAR 125s, 2.47s, stored 459 projection subset only, zero-based indices",
+  "groups": 6,
+  "terms": 21,
+  "ap_values": 1,
+  "results": [
+    {
+      "level": 0,
+      "upper_winner": 301,
+      "checked": [
+        301,
+        133
+      ],
+      "checked_count": 2,
+      "winners": [
+        301
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 4.599089802972302,
+      "max_gap_dps": 5.78807603230375,
+      "strict_pair_reversals": 1839,
+      "top_gap_dps": 0.0
+    },
+    {
+      "level": 1,
+      "upper_winner": 301,
+      "checked": [
+        301,
+        133
+      ],
+      "checked_count": 2,
+      "winners": [
+        301
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 3.4156841929684596,
+      "max_gap_dps": 4.604952154854997,
+      "strict_pair_reversals": 1838,
+      "top_gap_dps": 0.0
+    },
+    {
+      "level": 2,
+      "upper_winner": 133,
+      "checked": [
+        133,
+        301
+      ],
+      "checked_count": 2,
+      "winners": [
+        301
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 1.894584380701801,
+      "max_gap_dps": 2.69874382443216,
+      "strict_pair_reversals": 991,
+      "top_gap_dps": 0.05979146975808
+    }
+  ]
+}

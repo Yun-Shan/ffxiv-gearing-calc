@@ -1,0 +1,50 @@
+{
+  "120": {
+    "labels": 1063,
+    "one_panel": 113,
+    "one_real_q": 181,
+    "all_q_seen": 22,
+    "E": 22,
+    "E_missing_pull": 0,
+    "D_same": 1,
+    "D_timing": 2,
+    "D_buffList": 1,
+    "D_split": 10,
+    "job_gcd": 209,
+    "job_gcd_all_E": 22
+  },
+  "125": {
+    "labels": 1063,
+    "one_panel": 113,
+    "one_real_q": 181,
+    "all_q_seen": 22,
+    "E": 260,
+    "E_missing_pull": 0,
+    "AST_after_labels": 133,
+    "AST_after_runs": 931,
+    "AST_before_labels": 19,
+    "AST_before_runs": 152,
+    "D_split": 8,
+    "SCH_before_labels": 72,
+    "SCH_before_runs": 558,
+    "D_same": 8,
+    "D_timing": 1,
+    "job_gcd": 209,
+    "job_gcd_all_E": 44,
+    "AST_after_min_us": 125040000,
+    "AST_after_max_us": 125920000
+  },
+  "180": {
+    "labels": 1063,
+    "one_panel": 113,
+    "one_real_q": 181,
+    "all_q_seen": 22,
+    "E": 260,
+    "E_missing_pull": 0,
+    "D_split": 34,
+    "D_same": 2,
+    "D_timing": 3,
+    "job_gcd": 209,
+    "job_gcd_all_E": 28
+  }
+}

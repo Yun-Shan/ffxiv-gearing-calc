@@ -1,0 +1,4523 @@
+{
+  "digest": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+  "version": "2026.10.06.0000.0000",
+  "levelRange": [
+    1,
+    795
+  ],
+  "catalog": 18826,
+  "foods": 420,
+  "foodsWithSpeed": {
+    "SKS": {
+      "count": 63,
+      "maxSoloGainAt100": 42,
+      "examples": [
+        {
+          "id": 49239,
+          "name": "烤干酪辣味玉米片",
+          "cap": 91,
+          "rate": 10,
+          "gainAt100": 42
+        },
+        {
+          "id": 49246,
+          "name": "剑山芋沙拉",
+          "cap": 151,
+          "rate": 10,
+          "gainAt100": 42
+        },
+        {
+          "id": 46001,
+          "name": "珍珠奶茶",
+          "cap": 142,
+          "rate": 10,
+          "gainAt100": 42
+        }
+      ],
+      "foodOnlyByLevel": {
+        "50": {
+          "base": 341,
+          "div": 341,
+          "uniqueSpeed": 19,
+          "max": 375,
+          "uniqueQ": 11,
+          "foodsByQ": {
+            "0": 357,
+            "1": 5,
+            "2": 3,
+            "3": 4,
+            "4": 1,
+            "6": 1,
+            "8": 2,
+            "9": 4,
+            "10": 2,
+            "11": 1,
+            "12": 40
+          }
+        },
+        "60": {
+          "base": 354,
+          "div": 600,
+          "uniqueSpeed": 19,
+          "max": 389,
+          "uniqueQ": 8,
+          "foodsByQ": {
+            "0": 360,
+            "1": 8,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 5,
+            "6": 2,
+            "7": 40
+          }
+        },
+        "70": {
+          "base": 364,
+          "div": 900,
+          "uniqueSpeed": 19,
+          "max": 400,
+          "uniqueQ": 6,
+          "foodsByQ": {
+            "0": 364,
+            "1": 6,
+            "2": 1,
+            "3": 7,
+            "4": 2,
+            "5": 40
+          }
+        },
+        "80": {
+          "base": 380,
+          "div": 1300,
+          "uniqueSpeed": 21,
+          "max": 418,
+          "uniqueQ": 4,
+          "foodsByQ": {
+            "0": 368,
+            "1": 3,
+            "2": 8,
+            "3": 41
+          }
+        },
+        "90": {
+          "base": 400,
+          "div": 1900,
+          "uniqueSpeed": 21,
+          "max": 440,
+          "uniqueQ": 3,
+          "foodsByQ": {
+            "0": 370,
+            "1": 9,
+            "2": 41
+          }
+        },
+        "100": {
+          "base": 420,
+          "div": 2780,
+          "uniqueSpeed": 22,
+          "max": 462,
+          "uniqueQ": 2,
+          "foodsByQ": {
+            "0": 371,
+            "1": 49
+          }
+        }
+      }
+    },
+    "SPS": {
+      "count": 79,
+      "maxSoloGainAt100": 42,
+      "examples": [
+        {
+          "id": 49242,
+          "name": "梅干灵矿蛋糕",
+          "cap": 151,
+          "rate": 10,
+          "gainAt100": 42
+        },
+        {
+          "id": 49243,
+          "name": "犎牛奶汁焗菜",
+          "cap": 151,
+          "rate": 10,
+          "gainAt100": 42
+        },
+        {
+          "id": 49244,
+          "name": "新薯浓汤",
+          "cap": 91,
+          "rate": 10,
+          "gainAt100": 42
+        }
+      ],
+      "foodOnlyByLevel": {
+        "50": {
+          "base": 341,
+          "div": 341,
+          "uniqueSpeed": 19,
+          "max": 375,
+          "uniqueQ": 12,
+          "foodsByQ": {
+            "0": 341,
+            "1": 5,
+            "3": 3,
+            "4": 2,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 3,
+            "10": 2,
+            "11": 1,
+            "12": 59
+          }
+        },
+        "60": {
+          "base": 354,
+          "div": 600,
+          "uniqueSpeed": 20,
+          "max": 389,
+          "uniqueQ": 8,
+          "foodsByQ": {
+            "0": 343,
+            "1": 6,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 4,
+            "6": 3,
+            "7": 58
+          }
+        },
+        "70": {
+          "base": 364,
+          "div": 900,
+          "uniqueSpeed": 20,
+          "max": 400,
+          "uniqueQ": 6,
+          "foodsByQ": {
+            "0": 346,
+            "1": 5,
+            "2": 3,
+            "3": 5,
+            "4": 5,
+            "5": 56
+          }
+        },
+        "80": {
+          "base": 380,
+          "div": 1300,
+          "uniqueSpeed": 22,
+          "max": 418,
+          "uniqueQ": 4,
+          "foodsByQ": {
+            "0": 349,
+            "1": 5,
+            "2": 6,
+            "3": 60
+          }
+        },
+        "90": {
+          "base": 400,
+          "div": 1900,
+          "uniqueSpeed": 23,
+          "max": 440,
+          "uniqueQ": 3,
+          "foodsByQ": {
+            "0": 352,
+            "1": 8,
+            "2": 60
+          }
+        },
+        "100": {
+          "base": 420,
+          "div": 2780,
+          "uniqueSpeed": 24,
+          "max": 462,
+          "uniqueQ": 2,
+          "foodsByQ": {
+            "0": 354,
+            "1": 66
+          }
+        }
+      }
+    }
+  },
+  "jobs": {
+    "PLD": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3727,
+      "searchGear": 3727,
+      "rawBaseOther": {
+        "count": 196,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "offhand",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 196,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "offhand",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 PLD 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 5
+      },
+      "foodProjection": {
+        "ids": [
+          49658,
+          49679,
+          49603,
+          49604,
+          49605,
+          49606,
+          49607,
+          49638,
+          49643,
+          49648,
+          49653,
+          49730
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6449,
+          "CRT": 2928,
+          "DET": 2414,
+          "DHT": 420,
+          "SKS": 420,
+          "TEN": 1472,
+          "VIT": 7511,
+          "DLY": 2240
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 PLD 不能镶嵌 SPS 属性魔晶石"
+    },
+    "WAR": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3422,
+      "searchGear": 3422,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 WAR 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 5
+      },
+      "foodProjection": {
+        "ids": [
+          49660,
+          49603,
+          49604,
+          49605,
+          49606,
+          49607,
+          49638,
+          49643,
+          49648,
+          49653,
+          49730
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6471,
+          "CRT": 2928,
+          "DET": 2414,
+          "DHT": 420,
+          "SKS": 420,
+          "TEN": 1472,
+          "VIT": 7511,
+          "DLY": 3360
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 WAR 不能镶嵌 SPS 属性魔晶石"
+    },
+    "DRK": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3398,
+      "searchGear": 3398,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 DRK 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 5
+      },
+      "foodProjection": {
+        "ids": [
+          49668,
+          49603,
+          49604,
+          49605,
+          49606,
+          49607,
+          49638,
+          49643,
+          49648,
+          49653,
+          49730
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6471,
+          "CRT": 2928,
+          "DET": 2414,
+          "DHT": 420,
+          "SKS": 420,
+          "TEN": 1472,
+          "VIT": 7511,
+          "DLY": 2960
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 DRK 不能镶嵌 SPS 属性魔晶石"
+    },
+    "GNB": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3248,
+      "searchGear": 3248,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 GNB 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 5
+      },
+      "foodProjection": {
+        "ids": [
+          49673,
+          49603,
+          49604,
+          49605,
+          49606,
+          49607,
+          49638,
+          49643,
+          49648,
+          49653,
+          49730
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6449,
+          "CRT": 2928,
+          "DET": 2414,
+          "DHT": 420,
+          "SKS": 420,
+          "TEN": 1472,
+          "VIT": 7511,
+          "DLY": 2800
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 GNB 不能镶嵌 SPS 属性魔晶石"
+    },
+    "WHM": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3384,
+      "searchGear": 3384,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 WHM 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49663,
+          49628,
+          49629,
+          49630,
+          49631,
+          49632,
+          49641,
+          49646,
+          49651,
+          49656,
+          49733
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "MND": 6512,
+          "CRT": 2915,
+          "DET": 2215,
+          "DHT": 420,
+          "SPS": 568,
+          "PIE": 1556,
+          "VIT": 6795,
+          "DLY": 3440
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 WHM 不能镶嵌 SKS 属性魔晶石"
+    },
+    "SCH": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3376,
+      "searchGear": 3376,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 SCH 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49666,
+          49628,
+          49629,
+          49630,
+          49631,
+          49632,
+          49641,
+          49646,
+          49651,
+          49656,
+          49733
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "MND": 6512,
+          "CRT": 2915,
+          "DET": 2215,
+          "DHT": 420,
+          "SPS": 568,
+          "PIE": 1556,
+          "VIT": 6795,
+          "DLY": 3120
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 SCH 不能镶嵌 SKS 属性魔晶石"
+    },
+    "AST": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3352,
+      "searchGear": 3352,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 AST 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49670,
+          49628,
+          49629,
+          49630,
+          49631,
+          49632,
+          49641,
+          49646,
+          49651,
+          49656,
+          49733
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "MND": 6512,
+          "CRT": 2915,
+          "DET": 2215,
+          "DHT": 420,
+          "SPS": 568,
+          "PIE": 1556,
+          "VIT": 6795,
+          "DLY": 3200
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 AST 不能镶嵌 SKS 属性魔晶石"
+    },
+    "SGE": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3143,
+      "searchGear": 3143,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 SGE 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49676,
+          49628,
+          49629,
+          49630,
+          49631,
+          49632,
+          49641,
+          49646,
+          49651,
+          49656,
+          49733
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "MND": 6512,
+          "CRT": 2915,
+          "DET": 2215,
+          "DHT": 420,
+          "SPS": 568,
+          "PIE": 1556,
+          "VIT": 6795,
+          "DLY": 2800
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 SGE 不能镶嵌 SKS 属性魔晶石"
+    },
+    "MNK": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3386,
+      "searchGear": 3386,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 MNK 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49659,
+          49613,
+          49614,
+          49615,
+          49616,
+          49617,
+          49639,
+          49644,
+          49649,
+          49654,
+          49731
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6493,
+          "CRT": 2622,
+          "DET": 2313,
+          "DHT": 1503,
+          "SKS": 796,
+          "VIT": 7467,
+          "DLY": 2560
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 MNK 不能镶嵌 SPS 属性魔晶石"
+    },
+    "DRG": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3391,
+      "searchGear": 3391,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 DRG 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49661,
+          49608,
+          49609,
+          49610,
+          49611,
+          49612,
+          49639,
+          49644,
+          49649,
+          49654,
+          49731
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6515,
+          "CRT": 2729,
+          "DET": 2172,
+          "DHT": 1913,
+          "SKS": 420,
+          "VIT": 7489,
+          "DLY": 2800
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 DRG 不能镶嵌 SPS 属性魔晶石"
+    },
+    "NIN": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3380,
+      "searchGear": 3380,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 NIN 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49667,
+          49623,
+          49624,
+          49625,
+          49626,
+          49627,
+          49640,
+          49645,
+          49650,
+          49655,
+          49732
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "DEX": 6490,
+          "CRT": 2541,
+          "DET": 2061,
+          "DHT": 2212,
+          "SKS": 420,
+          "VIT": 7467,
+          "DLY": 2560
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 NIN 不能镶嵌 SPS 属性魔晶石"
+    },
+    "SAM": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3323,
+      "searchGear": 3323,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 SAM 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49671,
+          49613,
+          49614,
+          49615,
+          49616,
+          49617,
+          49639,
+          49644,
+          49649,
+          49654,
+          49731
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6501,
+          "CRT": 2622,
+          "DET": 2313,
+          "DHT": 1503,
+          "SKS": 796,
+          "VIT": 7467,
+          "DLY": 2640
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 SAM 不能镶嵌 SPS 属性魔晶石"
+    },
+    "RPR": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3156,
+      "searchGear": 3156,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 RPR 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49675,
+          49608,
+          49609,
+          49610,
+          49611,
+          49612,
+          49639,
+          49644,
+          49649,
+          49654,
+          49731
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "STR": 6515,
+          "CRT": 2729,
+          "DET": 2172,
+          "DHT": 1913,
+          "SKS": 420,
+          "VIT": 7489,
+          "DLY": 3200
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 RPR 不能镶嵌 SPS 属性魔晶石"
+    },
+    "VPR": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3097,
+      "searchGear": 3097,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 VPR 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49677,
+          49623,
+          49624,
+          49625,
+          49626,
+          49627,
+          49640,
+          49645,
+          49650,
+          49655,
+          49732
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "DEX": 6490,
+          "CRT": 2541,
+          "DET": 2061,
+          "DHT": 2212,
+          "SKS": 420,
+          "VIT": 7467,
+          "DLY": 2640
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 VPR 不能镶嵌 SPS 属性魔晶石"
+    },
+    "BRD": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3384,
+      "searchGear": 3384,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 BRD 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49662,
+          49618,
+          49619,
+          49620,
+          49621,
+          49622,
+          49640,
+          49645,
+          49650,
+          49655,
+          49732
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "DEX": 6512,
+          "CRT": 2407,
+          "DET": 2007,
+          "DHT": 2212,
+          "SKS": 608,
+          "VIT": 7467,
+          "DLY": 3040
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 BRD 不能镶嵌 SPS 属性魔晶石"
+    },
+    "MCH": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3359,
+      "searchGear": 3359,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 MCH 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49669,
+          49618,
+          49619,
+          49620,
+          49621,
+          49622,
+          49640,
+          49645,
+          49650,
+          49655,
+          49732
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "DEX": 6512,
+          "CRT": 2407,
+          "DET": 2007,
+          "DHT": 2212,
+          "SKS": 608,
+          "VIT": 7467,
+          "DLY": 2640
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 MCH 不能镶嵌 SPS 属性魔晶石"
+    },
+    "DNC": {
+      "main": "SKS",
+      "other": "SPS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3210,
+      "searchGear": 3210,
+      "rawBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16397,
+            "name": "改良型田园哲学者手镯",
+            "level": 270,
+            "slot": "bracelet",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16401,
+            "name": "改良型田园训导者指环",
+            "level": 270,
+            "slot": "ring",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 194,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16386,
+            "name": "改良型田园训导者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "MND": 47,
+              "VIT": 44,
+              "CRT": 32,
+              "SPS": 46
+            }
+          },
+          {
+            "id": 16525,
+            "name": "亚历山大咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 17519,
+            "name": "究极神兵原型咏咒耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DET": 46,
+              "SPS": 32
+            }
+          },
+          {
+            "id": 16392,
+            "name": "改良型田园哲学者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "INT": 47,
+              "VIT": 44,
+              "DHT": 46,
+              "SPS": 32
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 79,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 3,
+      "testForced": "职业 DNC 不能镶嵌 SPS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16386,
+        "stat": "SPS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49674,
+          49618,
+          49619,
+          49620,
+          49621,
+          49622,
+          49640,
+          49645,
+          49650,
+          49655,
+          49732
+        ],
+        "foodId": 49244,
+        "name": "新薯浓汤",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SPS": 91
+        },
+        "projectStats": {
+          "PDMG": 158,
+          "MDMG": 0,
+          "DEX": 6512,
+          "CRT": 2407,
+          "DET": 2007,
+          "DHT": 2212,
+          "SKS": 608,
+          "VIT": 7467,
+          "DLY": 3120
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 DNC 不能镶嵌 SPS 属性魔晶石"
+    },
+    "BLM": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3382,
+      "searchGear": 3382,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 BLM 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49664,
+          49633,
+          49634,
+          49635,
+          49636,
+          49637,
+          49642,
+          49647,
+          49652,
+          49657,
+          49734
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "INT": 6516,
+          "CRT": 2306,
+          "DET": 1704,
+          "DHT": 1395,
+          "SPS": 1829,
+          "VIT": 6795,
+          "DLY": 3280
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 BLM 不能镶嵌 SKS 属性魔晶石"
+    },
+    "SMN": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3375,
+      "searchGear": 3375,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 SMN 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49665,
+          49633,
+          49634,
+          49635,
+          49636,
+          49637,
+          49642,
+          49647,
+          49652,
+          49657,
+          49734
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "INT": 6516,
+          "CRT": 2172,
+          "DET": 1704,
+          "DHT": 1842,
+          "SPS": 1516,
+          "VIT": 6795,
+          "DLY": 3120
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 SMN 不能镶嵌 SKS 属性魔晶石"
+    },
+    "RDM": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3316,
+      "searchGear": 3316,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 RDM 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49672,
+          49633,
+          49634,
+          49635,
+          49636,
+          49637,
+          49642,
+          49647,
+          49652,
+          49657,
+          49734
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "INT": 6516,
+          "CRT": 2172,
+          "DET": 1704,
+          "DHT": 1842,
+          "SPS": 1516,
+          "VIT": 6795,
+          "DLY": 3440
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 RDM 不能镶嵌 SKS 属性魔晶石"
+    },
+    "PCT": {
+      "main": "SPS",
+      "other": "SKS",
+      "level": 100,
+      "statInSchema": false,
+      "base": null,
+      "rawGear": 3090,
+      "searchGear": 3090,
+      "rawBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16389,
+            "name": "改良型田园混斗者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16390,
+            "name": "改良型田园监督者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DET": 46,
+              "SKS": 32
+            }
+          }
+        ]
+      },
+      "searchBaseOther": {
+        "count": 263,
+        "maxItemLevel": 270,
+        "slots": [
+          "bracelet",
+          "earrings",
+          "necklace",
+          "ring"
+        ],
+        "examples": [
+          {
+            "id": 16385,
+            "name": "改良型田园监督者耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "DEX": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16522,
+            "name": "亚历山大强攻耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 17503,
+            "name": "究极神兵原型御敌耳坠",
+            "level": 270,
+            "slot": "earrings",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DHT": 32,
+              "SKS": 46
+            }
+          },
+          {
+            "id": 16388,
+            "name": "改良型田园管理者项环",
+            "level": 270,
+            "slot": "necklace",
+            "stats": {
+              "STR": 47,
+              "VIT": 49,
+              "DET": 32,
+              "SKS": 46
+            }
+          }
+        ]
+      },
+      "rawSpecialOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "activeSpecial": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "rawCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "searchCustomOther": {
+        "count": 0,
+        "maxItemLevel": null,
+        "slots": [],
+        "examples": []
+      },
+      "automaticOther": false,
+      "lockedOther": false,
+      "applies": false,
+      "rawOtherFood": 63,
+      "projectedOtherFood": 0,
+      "oldAutomaticOtherFood": 4,
+      "testForced": "职业 PCT 不能镶嵌 SKS 属性魔晶石",
+      "exampleOmittedFromSolver": {
+        "id": 16385,
+        "stat": "SKS",
+        "value": 46,
+        "candidateCount": 4
+      },
+      "foodProjection": {
+        "ids": [
+          49678,
+          49633,
+          49634,
+          49635,
+          49636,
+          49637,
+          49642,
+          49647,
+          49652,
+          49657,
+          49734
+        ],
+        "foodId": 49239,
+        "name": "烤干酪辣味玉米片",
+        "rawStats": {
+          "VIT": 297,
+          "CRT": 151,
+          "SKS": 91
+        },
+        "projectStats": {
+          "PDMG": 0,
+          "MDMG": 158,
+          "INT": 6516,
+          "CRT": 2172,
+          "DET": 1704,
+          "DHT": 1842,
+          "SPS": 1516,
+          "VIT": 6795,
+          "DLY": 2960
+        },
+        "projectGain": 0,
+        "beforeIfKept": 420,
+        "afterIfKept": 462
+      },
+      "fixedOtherTest": "职业 PCT 不能镶嵌 SKS 属性魔晶石"
+    }
+  }
+}

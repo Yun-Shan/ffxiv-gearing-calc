@@ -1,0 +1,62 @@
+{
+  "rows": 18918,
+  "presets": 1,
+  "scope": "WAR, 420 foods after certified price cuts, without terminal score cut, zero-based indices",
+  "groups": 6,
+  "terms": 21,
+  "ap_values": 2,
+  "results": [
+    {
+      "level": 0,
+      "upper_winner": 14463,
+      "checked": [
+        14463,
+        14120
+      ],
+      "checked_count": 2,
+      "winners": [
+        14463
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 4.606304557772539,
+      "max_gap_dps": 6.0862936371170395,
+      "strict_pair_reversals": 641065,
+      "top_gap_dps": 0.0
+    },
+    {
+      "level": 1,
+      "upper_winner": 14463,
+      "checked": [
+        14463,
+        14120
+      ],
+      "checked_count": 2,
+      "winners": [
+        14463
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 3.4264433569055477,
+      "max_gap_dps": 4.905487729681341,
+      "strict_pair_reversals": 641170,
+      "top_gap_dps": 0.0
+    },
+    {
+      "level": 2,
+      "upper_winner": 14120,
+      "checked": [
+        14120,
+        14463
+      ],
+      "checked_count": 2,
+      "winners": [
+        14463
+      ],
+      "best": "173624136227551419/6250000000000",
+      "mean_gap_dps": 1.9118734100086752,
+      "max_gap_dps": 2.81292479784848,
+      "strict_pair_reversals": 357064,
+      "top_gap_dps": 0.05979146975808
+    }
+  ],
+  "distinctPanels": 18890
+}

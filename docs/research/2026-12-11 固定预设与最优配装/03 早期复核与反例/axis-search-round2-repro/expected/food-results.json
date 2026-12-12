@@ -1,0 +1,6087 @@
+{
+  "summary": {
+    "catalog": 420,
+    "pareto": 111,
+    "auto": 17,
+    "feasibleGcds": [
+      2.41,
+      2.4,
+      2.39
+    ],
+    "catalogAt240": 53,
+    "paretoAt240": 40,
+    "autoAt240": 2,
+    "actionRows": 110,
+    "selectedRows": 103,
+    "biggestError": 5.820766091346741e-11,
+    "dpsDenominator": "500000000000000",
+    "best": 46002,
+    "bestDPS": 27182.35681088485,
+    "defaultBest": 27875,
+    "defaultDPS": 27024.947953067487,
+    "delta": 157.408857817362
+  },
+  "source": {
+    "commit": "8a350538b02a4d4377ecccaf83c34bca56716ff6",
+    "binarySha256": "1207891e70a28006357c32cb21bc0672e95899d14e2777eae1a80e61e81952ec",
+    "gameDataVersion": "2026.10.06.0000.0000",
+    "gameDataSource": {
+      "repository": "https://github.com/Asvel/ffxiv-gearing.git",
+      "commit": "8d75ef89c317401727066a28025fb4d860a92f20",
+      "importedAt": "2026-10-26T06:29:05.251Z"
+    }
+  },
+  "config": {
+    "clanIndex": 0,
+    "maximizeTenacity": false,
+    "foodId": 0,
+    "jobId": "WAR",
+    "minItemLevel": 750,
+    "maxItemLevel": 795,
+    "objective": "damage",
+    "gcdChoices": [
+      2.4
+    ],
+    "forcedGear": {
+      "earrings": {
+        "id": 49715,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "necklace": {
+        "id": 49643,
+        "melds": [
+          {
+            "stat": "CRT",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "bracelet": {
+        "id": 49725,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "ring": {
+        "id": 49653,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "ring2": {
+        "id": 49730,
+        "melds": [
+          {
+            "stat": "CRT",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "head": {
+        "id": 49680,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "hands": {
+        "id": 50855,
+        "melds": [
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "feet": {
+        "id": 49607,
+        "melds": [
+          {
+            "stat": "CRT",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "legs": {
+        "id": 49683,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "weapon": {
+        "id": 52301,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      },
+      "body": {
+        "id": 49604,
+        "melds": [
+          {
+            "stat": "DET",
+            "grade": 12,
+            "value": 54
+          },
+          {
+            "stat": "SKS",
+            "grade": 12,
+            "value": 54
+          }
+        ]
+      }
+    }
+  },
+  "slotOrder": [
+    "earrings",
+    "necklace",
+    "bracelet",
+    "ring",
+    "ring2",
+    "head",
+    "hands",
+    "feet",
+    "legs",
+    "weapon",
+    "body"
+  ],
+  "ids": [
+    267,
+    257,
+    269,
+    259,
+    267,
+    345,
+    270,
+    335,
+    362,
+    383,
+    402
+  ],
+  "before": {
+    "PDMG": 158,
+    "MDMG": 0,
+    "STR": 6446,
+    "CRT": 3535,
+    "DET": 2974,
+    "DHT": 420,
+    "SKS": 1209,
+    "TEN": 568,
+    "VIT": 7181,
+    "DLY": 3360
+  },
+  "duration": 125,
+  "buffs": [
+    "Devilment",
+    "Technical Finish"
+  ],
+  "results": [
+    {
+      "id": 46002,
+      "name": "甜马黛茶",
+      "itemLevel": 740,
+      "stats": {
+        "VIT": 246,
+        "CRT": 142,
+        "SKS": 85
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3677,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1294,
+        "TEN": 568,
+        "VIT": 7427,
+        "DLY": 3360
+      },
+      "numerator": "13591178405442425000",
+      "DPS": 27182.35681088485
+    },
+    {
+      "id": 44177,
+      "name": "图莱尤拉烤犎牛肉",
+      "itemLevel": 710,
+      "stats": {
+        "VIT": 203,
+        "CRT": 132,
+        "SKS": 79
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3667,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1288,
+        "TEN": 568,
+        "VIT": 7384,
+        "DLY": 3360
+      },
+      "numerator": "13581571143368122500",
+      "DPS": 27163.142286736245
+    },
+    {
+      "id": 38263,
+      "name": "落日胡萝卜丝",
+      "itemLevel": 610,
+      "stats": {
+        "VIT": 118,
+        "CRT": 97,
+        "SKS": 58
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3632,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1267,
+        "TEN": 568,
+        "VIT": 7299,
+        "DLY": 3360
+      },
+      "numerator": "13560977514250935500",
+      "DPS": 27121.955028501874
+    },
+    {
+      "id": 39871,
+      "name": "茄泥酱",
+      "itemLevel": 640,
+      "stats": {
+        "VIT": 143,
+        "CRT": 103,
+        "SKS": 62
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3638,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1271,
+        "TEN": 568,
+        "VIT": 7324,
+        "DLY": 3360
+      },
+      "numerator": "13560977514250935500",
+      "DPS": 27121.955028501874
+    },
+    {
+      "id": 36069,
+      "name": "南瓜香烩时蔬",
+      "itemLevel": 580,
+      "stats": {
+        "VIT": 93,
+        "CRT": 90,
+        "SKS": 54
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3625,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1263,
+        "TEN": 568,
+        "VIT": 7274,
+        "DLY": 3360
+      },
+      "numerator": "13551408312041975000",
+      "DPS": 27102.816624083953
+    },
+    {
+      "id": 31900,
+      "name": "奶油鸡肉宽面",
+      "itemLevel": 510,
+      "stats": {
+        "VIT": 74,
+        "CRT": 70,
+        "SKS": 43
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3605,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1252,
+        "TEN": 568,
+        "VIT": 7255,
+        "DLY": 3360
+      },
+      "numerator": "13537775506013500750",
+      "DPS": 27075.551012027005
+    },
+    {
+      "id": 27885,
+      "name": "新薯沙拉",
+      "itemLevel": 450,
+      "stats": {
+        "VIT": 62,
+        "CRT": 62,
+        "SKS": 37
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3597,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1246,
+        "TEN": 568,
+        "VIT": 7243,
+        "DLY": 3360
+      },
+      "numerator": "13528233639136793000",
+      "DPS": 27056.467278273583
+    },
+    {
+      "id": 29501,
+      "name": "香肠泡菜",
+      "itemLevel": 480,
+      "stats": {
+        "VIT": 68,
+        "CRT": 66,
+        "SKS": 40
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3601,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1249,
+        "TEN": 568,
+        "VIT": 7249,
+        "DLY": 3360
+      },
+      "numerator": "13528233639136793000",
+      "DPS": 27056.467278273583
+    },
+    {
+      "id": 19829,
+      "name": "味噌田乐",
+      "itemLevel": 288,
+      "stats": {
+        "VIT": 46,
+        "CRT": 44,
+        "SKS": 26
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3579,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1235,
+        "TEN": 568,
+        "VIT": 7227,
+        "DLY": 3360
+      },
+      "numerator": "13518704082299989250",
+      "DPS": 27037.40816459998
+    },
+    {
+      "id": 36049,
+      "name": "茄子镶桓娑鸟肉",
+      "itemLevel": 539,
+      "stats": {
+        "VIT": 81,
+        "SKS": 75,
+        "TEN": 45
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "TEN": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1284,
+        "TEN": 613,
+        "VIT": 7262,
+        "DLY": 3360
+      },
+      "numerator": "13516760922919232000",
+      "DPS": 27033.521845838462
+    },
+    {
+      "id": 27867,
+      "name": "烤力山羊",
+      "itemLevel": 409,
+      "stats": {
+        "VIT": 58,
+        "SKS": 53,
+        "TEN": 32
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "TEN": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1262,
+        "TEN": 600,
+        "VIT": 7239,
+        "DLY": 3360
+      },
+      "numerator": "13515553824284096000",
+      "DPS": 27031.10764856819
+    },
+    {
+      "id": 31899,
+      "name": "迷雾菠菜乳蛋饼",
+      "itemLevel": 510,
+      "stats": {
+        "VIT": 74,
+        "SKS": 70,
+        "DHT": 43
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 462,
+        "SKS": 1279,
+        "TEN": 568,
+        "VIT": 7255,
+        "DLY": 3360
+      },
+      "numerator": "13515232305497763200",
+      "DPS": 27030.46461099553
+    },
+    {
+      "id": 36063,
+      "name": "星外洋葱汤",
+      "itemLevel": 560,
+      "stats": {
+        "VIT": 85,
+        "SKS": 82,
+        "DHT": 50
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 462,
+        "SKS": 1291,
+        "TEN": 568,
+        "VIT": 7266,
+        "DLY": 3360
+      },
+      "numerator": "13515232305497763200",
+      "DPS": 27030.46461099553
+    },
+    {
+      "id": 19817,
+      "name": "牛肉串",
+      "itemLevel": 276,
+      "stats": {
+        "VIT": 45,
+        "SKS": 44,
+        "TEN": 26
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "TEN": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1253,
+        "TEN": 594,
+        "VIT": 7226,
+        "DLY": 3360
+      },
+      "numerator": "13514346725648960000",
+      "DPS": 27028.69345129792
+    },
+    {
+      "id": 23186,
+      "name": "纳夏煎饼",
+      "itemLevel": 340,
+      "stats": {
+        "VIT": 50,
+        "DHT": 47,
+        "SKS": 28
+      },
+      "statRates": {
+        "DHT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 462,
+        "SKS": 1237,
+        "TEN": 568,
+        "VIT": 7231,
+        "DLY": 3360
+      },
+      "numerator": "13512611741055466880",
+      "DPS": 27025.223482110934
+    },
+    {
+      "id": 21087,
+      "name": "王室鲑鱼排",
+      "itemLevel": 320,
+      "stats": {
+        "VIT": 48,
+        "SKS": 46,
+        "DET": 28
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3002,
+        "DHT": 420,
+        "SKS": 1255,
+        "TEN": 568,
+        "VIT": 7229,
+        "DLY": 3360
+      },
+      "numerator": "13512473976533744000",
+      "DPS": 27024.947953067487
+    },
+    {
+      "id": 22437,
+      "name": "煎绿韭葱",
+      "itemLevel": 340,
+      "stats": {
+        "VIT": 50,
+        "SKS": 47,
+        "DET": 28
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3002,
+        "DHT": 420,
+        "SKS": 1256,
+        "TEN": 568,
+        "VIT": 7231,
+        "DLY": 3360
+      },
+      "numerator": "13512473976533744000",
+      "DPS": 27024.947953067487
+    },
+    {
+      "id": 24275,
+      "name": "生姜沙拉",
+      "itemLevel": 370,
+      "stats": {
+        "VIT": 52,
+        "SKS": 48,
+        "DET": 29
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3003,
+        "DHT": 420,
+        "SKS": 1257,
+        "TEN": 568,
+        "VIT": 7233,
+        "DLY": 3360
+      },
+      "numerator": "13512473976533744000",
+      "DPS": 27024.947953067487
+    },
+    {
+      "id": 27875,
+      "name": "黄油煎迷雾菠菜",
+      "itemLevel": 415,
+      "stats": {
+        "VIT": 59,
+        "SKS": 55,
+        "DET": 34
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": true,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3008,
+        "DHT": 420,
+        "SKS": 1264,
+        "TEN": 568,
+        "VIT": 7240,
+        "DLY": 3360
+      },
+      "numerator": "13512473976533744000",
+      "DPS": 27024.947953067487
+    },
+    {
+      "id": 29498,
+      "name": "莫尔斯",
+      "itemLevel": 480,
+      "stats": {
+        "VIT": 68,
+        "SKS": 66,
+        "DHT": 40
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 460,
+        "SKS": 1275,
+        "TEN": 568,
+        "VIT": 7249,
+        "DLY": 3360
+      },
+      "numerator": "13512007491315306880",
+      "DPS": 27024.01498263061
+    },
+    {
+      "id": 16712,
+      "name": "嫩炒蛋",
+      "itemLevel": 250,
+      "stats": {
+        "VIT": 43,
+        "DET": 42,
+        "SKS": 25
+      },
+      "statRates": {
+        "DET": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3016,
+        "DHT": 420,
+        "SKS": 1234,
+        "TEN": 568,
+        "VIT": 7224,
+        "DLY": 3360
+      },
+      "numerator": "13511266877898608000",
+      "DPS": 27022.533755797216
+    },
+    {
+      "id": 19835,
+      "name": "鱼汁",
+      "itemLevel": 282,
+      "stats": {
+        "VIT": 45,
+        "DET": 44,
+        "SKS": 26
+      },
+      "statRates": {
+        "DET": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": true,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3018,
+        "DHT": 420,
+        "SKS": 1235,
+        "TEN": 568,
+        "VIT": 7226,
+        "DLY": 3360
+      },
+      "numerator": "13511266877898608000",
+      "DPS": 27022.533755797216
+    },
+    {
+      "id": 12854,
+      "name": "蘑菇沙拉",
+      "itemLevel": 150,
+      "stats": {
+        "VIT": 35,
+        "DET": 37,
+        "SKS": 22
+      },
+      "statRates": {
+        "DET": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3011,
+        "DHT": 420,
+        "SKS": 1231,
+        "TEN": 568,
+        "VIT": 7216,
+        "DLY": 3360
+      },
+      "numerator": "13509858596157616000",
+      "DPS": 27019.71719231523
+    },
+    {
+      "id": 13742,
+      "name": "清蒸风神鱼",
+      "itemLevel": 160,
+      "stats": {
+        "VIT": 36,
+        "CRT": 38,
+        "SKS": 23
+      },
+      "statRates": {
+        "CRT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3573,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1232,
+        "TEN": 568,
+        "VIT": 7217,
+        "DLY": 3360
+      },
+      "numerator": "13507977844988753500",
+      "DPS": 27015.95568997751
+    },
+    {
+      "id": 27884,
+      "name": "帝王鲑鱼排",
+      "itemLevel": 450,
+      "stats": {
+        "VIT": 62,
+        "SKS": 62,
+        "DHT": 37
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 457,
+        "SKS": 1271,
+        "TEN": 568,
+        "VIT": 7243,
+        "DLY": 3360
+      },
+      "numerator": "13506598985514146880",
+      "DPS": 27013.197971028294
+    },
+    {
+      "id": 27879,
+      "name": "力山羊肉蓝带肉排",
+      "itemLevel": 430,
+      "stats": {
+        "VIT": 59,
+        "SKS": 58,
+        "DHT": 35
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 455,
+        "SKS": 1267,
+        "TEN": 568,
+        "VIT": 7240,
+        "DLY": 3360
+      },
+      "numerator": "13504785244492927040",
+      "DPS": 27009.570488985853
+    },
+    {
+      "id": 12858,
+      "name": "魔蛇鸟肉丸",
+      "itemLevel": 145,
+      "stats": {
+        "VIT": 35,
+        "SKS": 37,
+        "CRT": 22
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "CRT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3557,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1246,
+        "TEN": 568,
+        "VIT": 7216,
+        "DLY": 3360
+      },
+      "numerator": "13499681898746093750",
+      "DPS": 26999.363797492188
+    },
+    {
+      "id": 14138,
+      "name": "洛夫坦山羊排",
+      "itemLevel": 210,
+      "stats": {
+        "VIT": 40,
+        "SKS": 40,
+        "CRT": 24
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "CRT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3559,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1249,
+        "TEN": 568,
+        "VIT": 7221,
+        "DLY": 3360
+      },
+      "numerator": "13499681898746093750",
+      "DPS": 26999.363797492188
+    },
+    {
+      "id": 19832,
+      "name": "根菜沙拉",
+      "itemLevel": 279,
+      "stats": {
+        "VIT": 45,
+        "SKS": 44,
+        "CRT": 26
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "CRT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3561,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1253,
+        "TEN": 568,
+        "VIT": 7226,
+        "DLY": 3360
+      },
+      "numerator": "13499681898746093750",
+      "DPS": 26999.363797492188
+    },
+    {
+      "id": 4642,
+      "name": "猫魅风味山珍烤串",
+      "itemLevel": 15,
+      "stats": {
+        "VIT": 3,
+        "SKS": 6,
+        "TEN": 3
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "TEN": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1215,
+        "TEN": 571,
+        "VIT": 7184,
+        "DLY": 3360
+      },
+      "numerator": "13499419848287808000",
+      "DPS": 26998.839696575615
+    },
+    {
+      "id": 4700,
+      "name": "玉米面包",
+      "itemLevel": 30,
+      "stats": {
+        "VIT": 7,
+        "TEN": 12,
+        "SKS": 6
+      },
+      "statRates": {
+        "TEN": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1215,
+        "TEN": 580,
+        "VIT": 7188,
+        "DLY": 3360
+      },
+      "numerator": "13499419848287808000",
+      "DPS": 26998.839696575615
+    },
+    {
+      "id": 4702,
+      "name": "骑士面包",
+      "itemLevel": 38,
+      "stats": {
+        "VIT": 10,
+        "TEN": 16,
+        "SKS": 8
+      },
+      "statRates": {
+        "TEN": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1217,
+        "TEN": 584,
+        "VIT": 7191,
+        "DLY": 3360
+      },
+      "numerator": "13499419848287808000",
+      "DPS": 26998.839696575615
+    },
+    {
+      "id": 7572,
+      "name": "香烤填鸭",
+      "itemLevel": 90,
+      "stats": {
+        "VIT": 23,
+        "SKS": 30,
+        "DET": 16
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2990,
+        "DHT": 420,
+        "SKS": 1239,
+        "TEN": 568,
+        "VIT": 7204,
+        "DLY": 3360
+      },
+      "numerator": "13499249475802408000",
+      "DPS": 26998.49895160482
+    },
+    {
+      "id": 12859,
+      "name": "皇家蒸蛋",
+      "itemLevel": 139,
+      "stats": {
+        "VIT": 34,
+        "SKS": 36,
+        "DET": 22
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2996,
+        "DHT": 420,
+        "SKS": 1245,
+        "TEN": 568,
+        "VIT": 7215,
+        "DLY": 3360
+      },
+      "numerator": "13499249475802408000",
+      "DPS": 26998.49895160482
+    },
+    {
+      "id": 12860,
+      "name": "俄刻阿尼斯炸肉排",
+      "itemLevel": 150,
+      "stats": {
+        "VIT": 35,
+        "SKS": 37,
+        "DET": 22
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2996,
+        "DHT": 420,
+        "SKS": 1246,
+        "TEN": 568,
+        "VIT": 7216,
+        "DLY": 3360
+      },
+      "numerator": "13499249475802408000",
+      "DPS": 26998.49895160482
+    },
+    {
+      "id": 16714,
+      "name": "蓝带肉排",
+      "itemLevel": 250,
+      "stats": {
+        "VIT": 43,
+        "SKS": 42,
+        "DET": 25
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2999,
+        "DHT": 420,
+        "SKS": 1251,
+        "TEN": 568,
+        "VIT": 7224,
+        "DLY": 3360
+      },
+      "numerator": "13499249475802408000",
+      "DPS": 26998.49895160482
+    },
+    {
+      "id": 19819,
+      "name": "长颈骆肉干",
+      "itemLevel": 288,
+      "stats": {
+        "VIT": 46,
+        "SKS": 44,
+        "DET": 26
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 3000,
+        "DHT": 420,
+        "SKS": 1253,
+        "TEN": 568,
+        "VIT": 7227,
+        "DLY": 3360
+      },
+      "numerator": "13499249475802408000",
+      "DPS": 26998.49895160482
+    },
+    {
+      "id": 6143,
+      "name": "盐烤求雨鱼",
+      "itemLevel": 40,
+      "stats": {
+        "VIT": 11,
+        "DHT": 17,
+        "SKS": 9
+      },
+      "statRates": {
+        "DHT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 437,
+        "SKS": 1218,
+        "TEN": 568,
+        "VIT": 7192,
+        "DLY": 3360
+      },
+      "numerator": "13491566320497112640",
+      "DPS": 26983.132640994227
+    },
+    {
+      "id": 4647,
+      "name": "水蜥肉排",
+      "itemLevel": 50,
+      "stats": {
+        "VIT": 15,
+        "SKS": 26,
+        "DHT": 13
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 433,
+        "SKS": 1235,
+        "TEN": 568,
+        "VIT": 7196,
+        "DLY": 3360
+      },
+      "numerator": "13490960874433990720",
+      "DPS": 26981.921748867982
+    },
+    {
+      "id": 4648,
+      "name": "葡萄酒煎豹肉",
+      "itemLevel": 70,
+      "stats": {
+        "VIT": 19,
+        "SKS": 27,
+        "DHT": 14
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 434,
+        "SKS": 1236,
+        "TEN": 568,
+        "VIT": 7200,
+        "DLY": 3360
+      },
+      "numerator": "13490960874433990720",
+      "DPS": 26981.921748867982
+    },
+    {
+      "id": 36036,
+      "name": "贤人面包",
+      "itemLevel": 520,
+      "stats": {
+        "VIT": 77,
+        "SKS": 72
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1281,
+        "TEN": 568,
+        "VIT": 7258,
+        "DLY": 3360
+      },
+      "numerator": "13489949370929160000",
+      "DPS": 26979.89874185832
+    },
+    {
+      "id": 27854,
+      "name": "紫胡萝卜果汁",
+      "itemLevel": 390,
+      "stats": {
+        "VIT": 54,
+        "SKS": 50
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1259,
+        "TEN": 568,
+        "VIT": 7235,
+        "DLY": 3360
+      },
+      "numerator": "13488541089188168000",
+      "DPS": 26977.082178376335
+    },
+    {
+      "id": 4645,
+      "name": "盗龙熏肉",
+      "itemLevel": 31,
+      "stats": {
+        "VIT": 8,
+        "SKS": 12,
+        "DHT": 6
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 426,
+        "SKS": 1221,
+        "TEN": 568,
+        "VIT": 7189,
+        "DLY": 3360
+      },
+      "numerator": "13487940034777634880",
+      "DPS": 26975.88006955527
+    },
+    {
+      "id": 4646,
+      "name": "牛肉干",
+      "itemLevel": 41,
+      "stats": {
+        "VIT": 11,
+        "SKS": 18,
+        "DHT": 9
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 429,
+        "SKS": 1227,
+        "TEN": 568,
+        "VIT": 7192,
+        "DLY": 3360
+      },
+      "numerator": "13487940034777634880",
+      "DPS": 26975.88006955527
+    },
+    {
+      "id": 4661,
+      "name": "盐烤鲤鱼",
+      "itemLevel": 15,
+      "stats": {
+        "VIT": 3,
+        "DHT": 6,
+        "SKS": 3
+      },
+      "statRates": {
+        "DHT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 426,
+        "SKS": 1212,
+        "TEN": 568,
+        "VIT": 7184,
+        "DLY": 3360
+      },
+      "numerator": "13487940034777634880",
+      "DPS": 26975.88006955527
+    },
+    {
+      "id": 6142,
+      "name": "盐烤暖水鳟",
+      "itemLevel": 20,
+      "stats": {
+        "VIT": 4,
+        "DHT": 7,
+        "SKS": 4
+      },
+      "statRates": {
+        "DHT": 10,
+        "VIT": 10,
+        "SKS": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 427,
+        "SKS": 1213,
+        "TEN": 568,
+        "VIT": 7185,
+        "DLY": 3360
+      },
+      "numerator": "13487940034777634880",
+      "DPS": 26975.88006955527
+    },
+    {
+      "id": 19809,
+      "name": "荞麦茶",
+      "itemLevel": 265,
+      "stats": {
+        "VIT": 44,
+        "SKS": 43
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1252,
+        "TEN": 568,
+        "VIT": 7225,
+        "DLY": 3360
+      },
+      "numerator": "13487333990553032000",
+      "DPS": 26974.667981106064
+    },
+    {
+      "id": 4639,
+      "name": "栗鼠肉排",
+      "itemLevel": 5,
+      "stats": {
+        "VIT": 1,
+        "SKS": 3,
+        "DHT": 1
+      },
+      "statRates": {
+        "SKS": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1212,
+        "TEN": 568,
+        "VIT": 7181,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    },
+    {
+      "id": 4640,
+      "name": "渡渡鸟烤肉",
+      "itemLevel": 11,
+      "stats": {
+        "VIT": 2,
+        "SKS": 5,
+        "DHT": 3
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DHT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 423,
+        "SKS": 1214,
+        "TEN": 568,
+        "VIT": 7183,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    },
+    {
+      "id": 4641,
+      "name": "鼹鼠肉糕",
+      "itemLevel": 12,
+      "stats": {
+        "VIT": 3,
+        "SKS": 5,
+        "CRT": 3
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "CRT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3538,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1214,
+        "TEN": 568,
+        "VIT": 7184,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    },
+    {
+      "id": 4643,
+      "name": "羚羊肉排",
+      "itemLevel": 20,
+      "stats": {
+        "VIT": 4,
+        "SKS": 7,
+        "CRT": 4
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "CRT": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3539,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1216,
+        "TEN": 568,
+        "VIT": 7185,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    },
+    {
+      "id": 4644,
+      "name": "山羊肉排",
+      "itemLevel": 27,
+      "stats": {
+        "VIT": 6,
+        "SKS": 10,
+        "DET": 5
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10,
+        "DET": 10
+      },
+      "pareto": true,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2979,
+        "DHT": 420,
+        "SKS": 1219,
+        "TEN": 568,
+        "VIT": 7187,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    },
+    {
+      "id": 4649,
+      "name": "烤全渡渡鸟",
+      "itemLevel": 24,
+      "stats": {
+        "VIT": 5,
+        "SKS": 9
+      },
+      "statRates": {
+        "SKS": 10,
+        "VIT": 10
+      },
+      "pareto": false,
+      "auto": false,
+      "after": {
+        "PDMG": 158,
+        "MDMG": 0,
+        "STR": 6446,
+        "CRT": 3535,
+        "DET": 2974,
+        "DHT": 420,
+        "SKS": 1218,
+        "TEN": 568,
+        "VIT": 7186,
+        "DLY": 3360
+      },
+      "numerator": "13486126891917896000",
+      "DPS": 26972.253783835793
+    }
+  ],
+  "excluded": [
+    {
+      "id": 4650,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4651,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4652,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4653,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4654,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4655,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4656,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4657,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4658,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4659,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4660,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4662,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4663,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4664,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4665,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4666,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4667,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4668,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4669,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4670,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4671,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4672,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4673,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4674,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4675,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4676,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4677,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4678,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4679,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4680,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4681,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4682,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4683,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4684,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4685,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4686,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4687,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4688,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4689,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4690,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4691,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4692,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4693,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4694,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4695,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4696,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4697,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4698,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4699,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4701,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4703,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4704,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4708,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4709,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4710,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4711,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4712,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4713,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4714,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4715,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4716,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4717,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4718,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4719,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4720,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4721,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4722,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4723,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4724,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4725,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4726,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4727,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4728,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4729,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4730,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4731,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4732,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4733,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4734,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4735,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4736,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4737,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4738,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4739,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4740,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4741,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4742,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4744,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4745,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4746,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4747,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4748,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4749,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4750,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4754,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4756,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 4757,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 6144,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 7570,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 7571,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 7573,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 7574,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 7575,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 9330,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 9331,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 9332,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 9333,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 9334,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12842,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12843,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12844,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12845,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12846,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12847,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12848,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12849,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12850,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12851,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12852,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12853,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12855,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12856,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12857,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12861,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12862,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12863,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12864,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12865,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12866,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12867,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12868,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12869,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 12870,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 13743,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14134,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14135,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14136,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14137,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14139,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14140,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 14141,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 15650,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 15651,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 16709,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 16710,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 16711,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 16713,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 16715,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19807,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19808,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19810,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19811,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19812,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19813,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19814,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19815,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19816,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19818,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19820,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19821,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19822,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19823,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19824,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19825,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19826,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19827,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19828,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19830,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19831,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19833,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19834,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19836,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19837,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19838,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 19839,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 21088,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22432,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22433,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22434,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22435,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22436,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 22445,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 23185,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 23187,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 23188,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24274,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24276,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24277,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24278,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24279,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 24280,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27853,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27855,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27856,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27857,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27858,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27859,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27860,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27861,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27862,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27863,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27864,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27865,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27866,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27868,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27869,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27870,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27871,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27872,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27873,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27874,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27876,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27877,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27878,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27880,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27881,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27882,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27883,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27886,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27887,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27888,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27889,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27890,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27891,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 27892,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 28720,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 28721,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29497,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29499,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29500,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29502,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29503,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29504,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29505,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 29506,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 30481,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 30482,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31898,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31901,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31902,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31903,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31904,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31905,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31906,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 31907,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36037,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36038,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36039,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36040,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36041,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36042,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36043,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36044,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36045,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36046,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36047,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36048,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36050,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36051,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36052,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36053,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36054,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36055,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36056,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36057,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36058,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36059,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36060,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36061,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36062,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36064,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36065,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36066,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36067,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36068,
+      "sks": 1299,
+      "gcd": 2.39
+    },
+    {
+      "id": 36070,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36071,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36072,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36073,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36074,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36075,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 36076,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 37282,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 37283,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38261,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38262,
+      "sks": 1306,
+      "gcd": 2.39
+    },
+    {
+      "id": 38264,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38265,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38266,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38267,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38268,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38269,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38270,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38929,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 38930,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39869,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39870,
+      "sks": 1312,
+      "gcd": 2.39
+    },
+    {
+      "id": 39872,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39873,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39874,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39875,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39876,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39877,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 39878,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44073,
+      "sks": 1314,
+      "gcd": 2.39
+    },
+    {
+      "id": 44074,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44076,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44077,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44078,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44079,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44081,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44082,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44083,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44084,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44085,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44086,
+      "sks": 1319,
+      "gcd": 2.39
+    },
+    {
+      "id": 44087,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44088,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44089,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44090,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44091,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44092,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44093,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44094,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44095,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44096,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44097,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44098,
+      "sks": 1329,
+      "gcd": 2.39
+    },
+    {
+      "id": 44099,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44100,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44101,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44102,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44103,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44104,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44105,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44175,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44176,
+      "sks": 1329,
+      "gcd": 2.39
+    },
+    {
+      "id": 44178,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44179,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44180,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44181,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44182,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44183,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44184,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44842,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 44843,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46000,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46001,
+      "sks": 1329,
+      "gcd": 2.39
+    },
+    {
+      "id": 46003,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46004,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46005,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46006,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46007,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46008,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46009,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46253,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 46254,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49239,
+      "sks": 1300,
+      "gcd": 2.39
+    },
+    {
+      "id": 49240,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49241,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49242,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49243,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49244,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49245,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49246,
+      "sks": 1329,
+      "gcd": 2.39
+    },
+    {
+      "id": 49247,
+      "sks": 1209,
+      "gcd": 2.41
+    },
+    {
+      "id": 49248,
+      "sks": 1209,
+      "gcd": 2.41
+    }
+  ],
+  "reference": [
+    {
+      "i": 0,
+      "id": 46,
+      "name": "Tomahawk",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": -0.6,
+      "snapshot": -0.6,
+      "land": 0,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 1,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 0,
+      "snapshot": 0,
+      "land": 0.6,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 2,
+      "id": 52,
+      "name": "Infuriate",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 0,
+      "snapshot": 0,
+      "land": 0.6,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 3,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 1.7999999999999998,
+      "snapshot": 1.7999999999999998,
+      "land": 2.4,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 4,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 3.36,
+      "snapshot": 3.36,
+      "land": 3.96,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 5,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 4.199999999999999,
+      "snapshot": 4.199999999999999,
+      "land": 4.799999999999999,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 6,
+      "id": 45,
+      "name": "Storm's Eye",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 6.6,
+      "snapshot": 6.6,
+      "land": 7.199999999999999,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 7,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 6.72,
+      "snapshot": 6.72,
+      "land": 7.319999999999999,
+      "buffs": [],
+      "milliDamageMultiplier": 1000,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 8,
+      "id": 7389,
+      "name": "Inner Release",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 7.199999999999999,
+      "snapshot": 7.199999999999999,
+      "land": 7.799999999999999,
+      "buffs": [
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 9,
+      "id": 16465,
+      "name": "Inner Chaos",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 9,
+      "snapshot": 9,
+      "land": 9.6,
+      "buffs": [
+        "Devilment",
+        "Nascent Chaos",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 10,
+      "id": 7387,
+      "name": "Upheaval",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 420,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 9.6,
+      "snapshot": 9.6,
+      "land": 10.2,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 11,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 10.08,
+      "snapshot": 10.08,
+      "land": 10.68,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 12,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 10.2,
+      "snapshot": 10.2,
+      "land": 10.799999999999999,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 13,
+      "id": 25753,
+      "name": "Primal Rend",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 720,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 11.4,
+      "snapshot": 11.4,
+      "land": 12,
+      "buffs": [
+        "Devilment",
+        "Primal Rend Ready",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 14,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 12,
+      "snapshot": 12,
+      "land": 12.6,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 15,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 13.44,
+      "snapshot": 13.44,
+      "land": 14.04,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 16,
+      "id": 36925,
+      "name": "Primal Ruination",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 800,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 13.8,
+      "snapshot": 13.8,
+      "land": 14.4,
+      "buffs": [
+        "Devilment",
+        "Primal Ruination Ready",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 17,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 14.4,
+      "snapshot": 14.4,
+      "land": 15,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 18,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 16.2,
+      "snapshot": 16.2,
+      "land": 16.8,
+      "buffs": [
+        "Devilment",
+        "Inner Release",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 19,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 16.8,
+      "snapshot": 16.8,
+      "land": 17.400000000000002,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 20,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 18.599999999999998,
+      "snapshot": 18.599999999999998,
+      "land": 19.2,
+      "buffs": [
+        "Devilment",
+        "Inner Release",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 21,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 20.16,
+      "snapshot": 20.16,
+      "land": 20.76,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 22,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 20.999999999999996,
+      "snapshot": 20.999999999999996,
+      "land": 21.599999999999998,
+      "buffs": [
+        "Devilment",
+        "Inner Release",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 23,
+      "id": 36924,
+      "name": "Primal Wrath",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 21.599999999999998,
+      "snapshot": 21.599999999999998,
+      "land": 22.2,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish",
+        "Wrathful"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 24,
+      "id": 52,
+      "name": "Infuriate",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 22.2,
+      "snapshot": 22.2,
+      "land": 22.8,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": false
+    },
+    {
+      "i": 25,
+      "id": 16465,
+      "name": "Inner Chaos",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 23.399999999999995,
+      "snapshot": 23.399999999999995,
+      "land": 23.999999999999996,
+      "buffs": [
+        "Devilment",
+        "Nascent Chaos",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 26,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 23.52,
+      "snapshot": 23.52,
+      "land": 24.12,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 27,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 25.799999999999994,
+      "snapshot": 25.799999999999994,
+      "land": 26.399999999999995,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 28,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 26.88,
+      "snapshot": 26.88,
+      "land": 27.48,
+      "buffs": [
+        "Devilment",
+        "Surging Tempest",
+        "Technical Finish"
+      ],
+      "milliDamageMultiplier": 1155,
+      "critBonusPermille": 200,
+      "directBonusPermille": 200,
+      "selected": true
+    },
+    {
+      "i": 29,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 28.199999999999992,
+      "snapshot": 28.199999999999992,
+      "land": 28.799999999999994,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 30,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 30.24,
+      "snapshot": 30.24,
+      "land": 30.84,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 31,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 30.59999999999999,
+      "snapshot": 30.59999999999999,
+      "land": 31.199999999999992,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 32,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 32.99999999999999,
+      "snapshot": 32.99999999999999,
+      "land": 33.599999999999994,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 33,
+      "id": 52,
+      "name": "Infuriate",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 33.599999999999994,
+      "snapshot": 33.599999999999994,
+      "land": 34.199999999999996,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 34,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 33.6,
+      "snapshot": 33.6,
+      "land": 34.2,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 35,
+      "id": 16465,
+      "name": "Inner Chaos",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 35.39999999999999,
+      "snapshot": 35.39999999999999,
+      "land": 35.99999999999999,
+      "buffs": [
+        "Nascent Chaos",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 36,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 36.96,
+      "snapshot": 36.96,
+      "land": 37.56,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 37,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 37.79999999999999,
+      "snapshot": 37.79999999999999,
+      "land": 38.39999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 38,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 40.19999999999999,
+      "snapshot": 40.19999999999999,
+      "land": 40.79999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 39,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 40.32,
+      "snapshot": 40.32,
+      "land": 40.92,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 40,
+      "id": 7387,
+      "name": "Upheaval",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 420,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 40.79999999999999,
+      "snapshot": 40.79999999999999,
+      "land": 41.39999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 41,
+      "id": 45,
+      "name": "Storm's Eye",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 42.59999999999999,
+      "snapshot": 42.59999999999999,
+      "land": 43.19999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 42,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 43.68,
+      "snapshot": 43.68,
+      "land": 44.28,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 43,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 44.999999999999986,
+      "snapshot": 44.999999999999986,
+      "land": 45.59999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 44,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 47.04,
+      "snapshot": 47.04,
+      "land": 47.64,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 45,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 47.399999999999984,
+      "snapshot": 47.399999999999984,
+      "land": 47.999999999999986,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 46,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 49.79999999999998,
+      "snapshot": 49.79999999999998,
+      "land": 50.399999999999984,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 47,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 50.4,
+      "snapshot": 50.4,
+      "land": 51,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 48,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 52.19999999999998,
+      "snapshot": 52.19999999999998,
+      "land": 52.79999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 49,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 53.76,
+      "snapshot": 53.76,
+      "land": 54.36,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 50,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 54.59999999999998,
+      "snapshot": 54.59999999999998,
+      "land": 55.19999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 51,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 56.99999999999998,
+      "snapshot": 56.99999999999998,
+      "land": 57.59999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 52,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 57.12,
+      "snapshot": 57.12,
+      "land": 57.72,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 53,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 59.39999999999998,
+      "snapshot": 59.39999999999998,
+      "land": 59.99999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 54,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 60.48,
+      "snapshot": 60.48,
+      "land": 61.08,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 55,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 61.799999999999976,
+      "snapshot": 61.799999999999976,
+      "land": 62.39999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 56,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 63.839999999999996,
+      "snapshot": 63.839999999999996,
+      "land": 64.44,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 57,
+      "id": 45,
+      "name": "Storm's Eye",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 64.19999999999997,
+      "snapshot": 64.19999999999997,
+      "land": 64.79999999999997,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 58,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 66.59999999999998,
+      "snapshot": 66.59999999999998,
+      "land": 67.19999999999997,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 59,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 67.2,
+      "snapshot": 67.2,
+      "land": 67.8,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 60,
+      "id": 7389,
+      "name": "Inner Release",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 67.2,
+      "snapshot": 67.2,
+      "land": 67.8,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 61,
+      "id": 25753,
+      "name": "Primal Rend",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 720,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 68.99999999999999,
+      "snapshot": 68.99999999999999,
+      "land": 69.59999999999998,
+      "buffs": [
+        "Primal Rend Ready",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 62,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 70.56,
+      "snapshot": 70.56,
+      "land": 71.16,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 63,
+      "id": 7387,
+      "name": "Upheaval",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 420,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 70.79999999999998,
+      "snapshot": 70.79999999999998,
+      "land": 71.39999999999998,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 64,
+      "id": 36925,
+      "name": "Primal Ruination",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 800,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 71.39999999999999,
+      "snapshot": 71.39999999999999,
+      "land": 71.99999999999999,
+      "buffs": [
+        "Primal Ruination Ready",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 65,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 73.8,
+      "snapshot": 73.8,
+      "land": 74.39999999999999,
+      "buffs": [
+        "Inner Release",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 66,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 73.92,
+      "snapshot": 73.92,
+      "land": 74.52,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 67,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 76.2,
+      "snapshot": 76.2,
+      "land": 76.8,
+      "buffs": [
+        "Inner Release",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 68,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 77.28,
+      "snapshot": 77.28,
+      "land": 77.88,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 69,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 78.60000000000001,
+      "snapshot": 78.60000000000001,
+      "land": 79.2,
+      "buffs": [
+        "Inner Release",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 70,
+      "id": 36924,
+      "name": "Primal Wrath",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 79.2,
+      "snapshot": 79.2,
+      "land": 79.8,
+      "buffs": [
+        "Surging Tempest",
+        "Wrathful"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 71,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 80.64,
+      "snapshot": 80.64,
+      "land": 81.24,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 72,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 81.00000000000001,
+      "snapshot": 81.00000000000001,
+      "land": 81.60000000000001,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 73,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 83.40000000000002,
+      "snapshot": 83.40000000000002,
+      "land": 84.00000000000001,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 74,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 84,
+      "snapshot": 84,
+      "land": 84.6,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 75,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 85.80000000000003,
+      "snapshot": 85.80000000000003,
+      "land": 86.40000000000002,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 76,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 87.36,
+      "snapshot": 87.36,
+      "land": 87.96,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 77,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 88.20000000000003,
+      "snapshot": 88.20000000000003,
+      "land": 88.80000000000003,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 78,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 90.60000000000004,
+      "snapshot": 90.60000000000004,
+      "land": 91.20000000000003,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 79,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 90.72,
+      "snapshot": 90.72,
+      "land": 91.32,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 80,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 93.00000000000004,
+      "snapshot": 93.00000000000004,
+      "land": 93.60000000000004,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 81,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 94.08,
+      "snapshot": 94.08,
+      "land": 94.67999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 82,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 95.40000000000005,
+      "snapshot": 95.40000000000005,
+      "land": 96.00000000000004,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 83,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 97.44,
+      "snapshot": 97.44,
+      "land": 98.03999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 84,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 97.80000000000005,
+      "snapshot": 97.80000000000005,
+      "land": 98.40000000000005,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 85,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 98.40000000000005,
+      "snapshot": 98.40000000000005,
+      "land": 99.00000000000004,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 86,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 100.20000000000006,
+      "snapshot": 100.20000000000006,
+      "land": 100.80000000000005,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 87,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 100.8,
+      "snapshot": 100.8,
+      "land": 101.39999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 88,
+      "id": 7387,
+      "name": "Upheaval",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 420,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 100.80000000000005,
+      "snapshot": 100.80000000000005,
+      "land": 101.40000000000005,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 89,
+      "id": 45,
+      "name": "Storm's Eye",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 102.60000000000007,
+      "snapshot": 102.60000000000007,
+      "land": 103.20000000000006,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 90,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 104.16,
+      "snapshot": 104.16,
+      "land": 104.75999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 91,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 105.00000000000007,
+      "snapshot": 105.00000000000007,
+      "land": 105.60000000000007,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 92,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 107.40000000000008,
+      "snapshot": 107.40000000000008,
+      "land": 108.00000000000007,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 93,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 107.52,
+      "snapshot": 107.52,
+      "land": 108.11999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 94,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 109.80000000000008,
+      "snapshot": 109.80000000000008,
+      "land": 110.40000000000008,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 95,
+      "id": 52,
+      "name": "Infuriate",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 110.40000000000008,
+      "snapshot": 110.40000000000008,
+      "land": 111.00000000000007,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 96,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 110.88,
+      "snapshot": 110.88,
+      "land": 111.47999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 97,
+      "id": 16465,
+      "name": "Inner Chaos",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 112.20000000000009,
+      "snapshot": 112.20000000000009,
+      "land": 112.80000000000008,
+      "buffs": [
+        "Nascent Chaos",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 98,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 114.24,
+      "snapshot": 114.24,
+      "land": 114.83999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 99,
+      "id": 42,
+      "name": "Storm's Path",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 500,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 114.6000000000001,
+      "snapshot": 114.6000000000001,
+      "land": 115.20000000000009,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 100,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 115.20000000000009,
+      "snapshot": 115.20000000000009,
+      "land": 115.80000000000008,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 101,
+      "id": 3549,
+      "name": "Fell Cleave",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 580,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 117.0000000000001,
+      "snapshot": 117.0000000000001,
+      "land": 117.6000000000001,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 102,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 117.6,
+      "snapshot": 117.6,
+      "land": 118.19999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 103,
+      "id": 7386,
+      "name": "Onslaught",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": 150,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 117.6000000000001,
+      "snapshot": 117.6000000000001,
+      "land": 118.20000000000009,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 104,
+      "id": 52,
+      "name": "Infuriate",
+      "type": "ogcd",
+      "attackType": "Ability",
+      "potency": null,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 118.40000000000009,
+      "snapshot": 118.40000000000009,
+      "land": 119.00000000000009,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": false
+    },
+    {
+      "i": 105,
+      "id": 16465,
+      "name": "Inner Chaos",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 700,
+      "auto": false,
+      "forceCrit": true,
+      "forceDhit": true,
+      "start": 119.4000000000001,
+      "snapshot": 119.4000000000001,
+      "land": 120.0000000000001,
+      "buffs": [
+        "Nascent Chaos",
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 106,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 120.96,
+      "snapshot": 120.96,
+      "land": 121.55999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 107,
+      "id": 31,
+      "name": "Heavy Swing",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 240,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 121.80000000000011,
+      "snapshot": 121.80000000000011,
+      "land": 122.4000000000001,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 108,
+      "id": 37,
+      "name": "Maim",
+      "type": "gcd",
+      "attackType": "Weaponskill",
+      "potency": 340,
+      "auto": false,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 124.20000000000012,
+      "snapshot": 124.20000000000012,
+      "land": 124.80000000000011,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    },
+    {
+      "i": 109,
+      "id": 7,
+      "name": "Auto Attack",
+      "type": "autoattack",
+      "attackType": "Auto-attack",
+      "potency": 90,
+      "auto": true,
+      "forceCrit": false,
+      "forceDhit": false,
+      "start": 124.32,
+      "snapshot": 124.32,
+      "land": 124.91999999999999,
+      "buffs": [
+        "Surging Tempest"
+      ],
+      "milliDamageMultiplier": 1100,
+      "critBonusPermille": 0,
+      "directBonusPermille": 0,
+      "selected": true
+    }
+  ]
+}
